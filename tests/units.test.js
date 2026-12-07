@@ -2,23 +2,7 @@
 // Run with: node --test   (from the repo root; Node 18 or later)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-
-// Pulls top-level `const name=...` definitions out of index.html. A definition runs until the next line that starts
-// in the first column, so continuation lines must stay indented.
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-function load(...names) {
-  const code = names.map(name => {
-    const start = src.indexOf('\nconst ' + name + '=');
-    assert.ok(start >= 0, `index.html has no top-level const ${name}`);
-    const end = src.slice(start + 1).search(/\n(?=\S)/);
-    return src.slice(start + 1, start + 1 + end);
-  }).join('\n');
-  return new Function(code + `\nreturn {${names.join(',')}};`)();
-}
-
-const { headName, toISO, toPct } = load('noParens', 'headName', 'toISO', 'toPct');
+const { headName, toISO, toPct } = require('./core');
 
 test('stream name from a lead\'s title', () => {
   const cases = {
