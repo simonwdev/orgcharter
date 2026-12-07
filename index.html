@@ -713,8 +713,11 @@ const isVacant=n=>/yes/i.test(n.hiring)||VOCAB.vacant.test(n.person);
 // Strips bracketed asides, nested ones too: "Product Manager (Product Owner (Design))" is a Product Manager.
 const noParens=t=>{ let s=t; while(/\([^()]*\)/.test(s)) s=s.replace(/\s*\([^()]*\)\s*/g,' '); return s; };
 const roleName=t=>noParens(t).replace(/\s*\[.*?\]\s*/g,' ').replace(/\s+\d+(?:\.\d+)?%?\s*$/,'').replace(/\s+/g,' ').trim();
+// The stream a lead's title names: "Engineering Leader [Prem]" is Prem, "Quality Lead" is Quality, and comma-style titles
+// such as "Leader, UX Design" or "Assistant Director, Data & AI" lose the rank and the comma after it.
 const headName=t=>{ const m=t.match(/\[(.+?)\]/); if(m) return m[1].trim();
-  return noParens(t).replace(/\b(product delivery lead|lead|leader|director of|head of|director|head)\b/gi,'').replace(/\s+/g,' ').trim() || t; };
+  return noParens(t).replace(/\b(product delivery lead|lead|leader|(?:assistant |associate |deputy )?director(?: of)?|head(?: of)?)\b/gi,'')
+    .replace(/\s+/g,' ').replace(/^[\s,;:&/–—-]+|[\s,;:&/–—-]+$/g,'').replace(/\s+,/g,',') || t; };
 const sibs=(doc,pid)=>pid?doc.nodes[pid].kids:doc.roots;
 function walk(doc,fn){ const go=(id,d)=>{ const n=doc.nodes[id]; fn(n,d); n.kids.forEach(k=>go(k,d+1)); }; doc.roots.forEach(r=>go(r,0)); }
 
