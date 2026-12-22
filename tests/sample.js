@@ -34,11 +34,14 @@ const workbook = () => writeXlsx([
   { name: 'Cross-functional members', head: ['PersonID', 'Name', 'Team', 'Role', 'Allocation %'], rows: strings([[100, people[0].name, 'Stability', 'Lead', 60], [100, people[0].name, 'Launch', '', 60], [101, people[1].name, 'Stability', '', 50]]), num: [0, 4] },
 ]);
 
-// Everyone on the chart but one, and somebody new. One manager differs from the chart, and recent starters are on probation.
+// Everyone on the chart but one, and somebody new. Recent starters are on probation. Managers in HR are not the ones on the
+// chart: the first few report to Zoe Head and others to them, several levels deep. people[0] is a manager HR has no record
+// of, and Nia Newcomer one who is not on the chart.
+const mgrOf = i => i < 5 ? 'Zoe Head' : i > 25 ? people[i - 20].name : i % 5 === 4 ? 'Nia Newcomer' : people[i % 5].name;
 const HR = 'First name,Last name,Member ID,Employment start date,Termination date,Job title,Groups,Location,Primary manager,Probation end date';
 const hrRow = (name, id, start, end, title, dir, mgr, prob) => [name.split(' ')[0], name.split(' ').slice(1).join(' '), id, dmy(start), end ? dmy(end) : 'N/A', `"${title}"`, `Work Model | DIRECTORATE - ${dir} | STREAM - ${dir}`, 'QLD - Brisbane', mgr, dmy(prob)].join(',');
 const hrCSV = [HR, hrRow('Zoe Head', 499, '2019-01-01', '', 'CTO', people[0].dir, '', '2019-06-01'),
-  ...people.slice(1).map(p => hrRow(p.name, p.hr, p.start, p.end, p.title, p.dir, 'Zoe Head', p.start > '2021-03-01' ? day(170) : '2021-09-01')),
+  ...people.slice(1).map((p, i) => hrRow(p.name, p.hr, p.start, p.end, p.title, p.dir, mgrOf(i + 1), p.start > '2021-03-01' ? day(170) : '2021-09-01')),
   hrRow('Nia Newcomer', 900, day(-3), '', 'Software Engineer', people[1].dir, 'Zoe Head', day(177))].join('\n') + '\n';
 
 module.exports = { workbook, hrCSV, people };

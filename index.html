@@ -275,12 +275,16 @@ body.famspot .card.hit{box-shadow:0 0 0 3px var(--role)}   /* spotlighting a rol
 .gbody>.stack{display:flex;flex-direction:column;gap:6px}
 
 /* logical view: cross-functional teams */
-body.lx .org-only,body.dx .org-only,body:not(.lx) .lx-only,body:not(.dx) .dx-only{display:none}
-/* directorate view: the boxes wrap into rows, and a long stream into several columns; nothing can be dragged */
-body.dx #canvas{flex-wrap:wrap;max-width:3400px;gap:28px}
-body.dx .xnone{max-width:100%}
-body.dx .xnone .gbody{flex-wrap:wrap}
-body.dx .card,body.dx .thead{cursor:default}
+body.lx .org-only,body.hrx .org-only,body:not(.lx) .lx-only,body:not(.hrx) .hrx-only{display:none}
+/* the two views that follow HR: what they hold wraps into rows, and nothing can be dragged */
+body.hrx .card,body.hrx .thead{cursor:default}
+body.hrx #canvas{flex-wrap:wrap;max-width:3400px;gap:28px}
+body.hrx .xnone{max-width:100%}
+body.hrx .xnone .gbody{flex-wrap:wrap}
+.card.away{border-style:dashed;border-left-style:solid;background:none}
+/* reporting lines wrap too, but one that is wider than a row keeps its full width */
+body.hrx:not(.dx) #canvas{min-width:min-content;gap:40px}
+/* a long stream takes several columns */
 .dcol{flex:none}
 .dcol .tbody{flex-direction:row;align-items:flex-start}
 .dcol .dstack{display:flex;flex-direction:column;gap:6px;width:218px}
@@ -412,9 +416,10 @@ td.dim{color:var(--rule)}
     <button class="tb" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
     <button class="tb" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
     <div class="seg" id="viewsw" role="group" aria-label="Chart layout">
-      <button data-view="org" title="The reporting line: who reports to whom">Reporting</button>
-      <button data-view="logical" title="Cross-functional teams, with each member's allocation and where they sit in the reporting line">Logical</button>
-      <button data-view="dir" title="People by the directorate and stream HR has them in">Directorate</button>
+      <button data-view="org" title="Who reports to whom in your plan: drag people to move them">Plan</button>
+      <button data-view="logical" title="Cross-functional teams, with each member's allocation and where they sit in the reporting line">Cross-functional</button>
+      <button data-view="hr" title="Who reports to whom in HR, as of the last HR update">HR reporting lines</button>
+      <button data-view="dir" title="People by the directorate and stream HR has them in, as of the last HR update">HR directorate</button>
     </div>
     <input type="search" id="hlq" placeholder="Find name or title…" aria-label="Highlight by name or title">
     <div class="menu-wrap">
@@ -516,7 +521,7 @@ td.dim{color:var(--rule)}
         <div class="lx-only"><b>Drag</b> a card onto a team to move them into it, or onto <b>Not in a cross-functional team</b> to take them out</div>
         <div class="lx-only"><b>Ctrl+drag</b> to add them to a team as well, keeping the one they are in</div>
         <div class="lx-only">Reporting lines do not change here; click a card to set allocation and role</div>
-        <div class="dx-only">This layout follows HR, so nothing can be dragged. <b>Update from HR</b> in the ⋯ menu brings it up to date</div>
+        <div class="hrx-only">This layout follows HR, so nothing can be dragged. <b>Update from HR</b> in the ⋯ menu brings it up to date</div>
         <div><b>Scroll</b> or <b>right-drag</b> to pan, <b>Ctrl+scroll</b> to zoom</div>
         <div><b>Click</b> or <b>right-click</b> a card for its actions</div>
         <div><b>Ctrl+click</b>, or <b>drag a box</b> over empty space, to select several · <b>Ctrl+A</b> all (or all highlighted) · <b>Esc</b> clear</div>
@@ -1183,6 +1188,8 @@ function applyHR(doc,{links=[],left={},add:join=[]}){
     if(act==='remove') remove(doc,id);
     else if(act==='vacant') Object.assign(n,{notes:'Backfill for '+n.person,person:'Vacant',hiring:'Yes',start:'',end:'',...NO_HR}); });
 }
+// HR ID -> the seat of the person who has it, the first one if they are on the chart twice.
+function hrSeats(doc){ const seat={}; walk(doc,n=>{ if(n.type!=='team'&&n.hr&&!isVacant(n)&&!seat[n.hr]) seat[n.hr]=n.id; }); return seat; }
 // Compares each person's manager on the chart (the nearest person above them) with the one HR has. Returns, for each
 // person with a manager in HR, {kind, hr, chart, differs}: hr and chart are seats, or ''. kind is
 //   same     they agree (or HR's manager is not on the chart and the person is at the top of it)
@@ -1193,13 +1200,32 @@ function applyHR(doc,{links=[],left={},add:join=[]}){
 //   away     HR's manager is not on the chart
 //   unknown  HR's manager could not be identified
 function mgrCheck(doc){
-  const N=doc.nodes, seat={}, out={};
-  walk(doc,n=>{ if(n.type!=='team'&&n.hr&&!isVacant(n)&&!seat[n.hr]) seat[n.hr]=n.id; });
+  const N=doc.nodes, seat=hrSeats(doc), out={};
   walk(doc,n=>{ if(n.type==='team'||!n.hrMgr||isVacant(n)) return;
     let a=N[n.sup]; while(a&&a.type==='team') a=N[a.sup];
     const hr=seat[n.hrMgrId]||'', kind=!n.hrMgrId?'unknown':a&&!isVacant(a)&&a.hr===n.hrMgrId?'same':!hr?(a?'away':'same'):!a?'top':isVacant(a)?'vacant':isUnder(doc,a.id,hr)?'higher':'other';
     out[n.id]={kind,hr,chart:a?a.id:'',differs:kind!=='same'&&kind!=='unknown'}; });
   return out;
+}
+// The chart's people by who they report to in HR, whatever the chart says. Returns {tops, kids, none, open}, all in chart order:
+//   tops   where each line starts, the one with most people first: {id, kids, n}, or for a manager who is not on the chart
+//          {id: '', name, known, kids, n}, where known is false if HR's name for them could not be matched to one person
+//   kids   seat -> the seats that report to it, for those that have any
+//   none   people HR gives no manager, who manage nobody here either
+//   open   open seats, which HR does not have
+// People who manage each other in a circle start a line at the first of them.
+function hrLines(doc){
+  const seat=hrSeats(doc), up={}, kids={}, away={}, tops=[], none=[], open=[], ps=[];
+  walk(doc,n=>{ if(n.type==='team') return; if(isVacant(n)) return open.push(n.id); ps.push(n); up[n.id]=n.hrMgrId&&seat[n.hrMgrId]||''; });
+  ps.forEach(({id})=>{ const seen=new Set(); let a=up[id]; while(a&&a!==id&&!seen.has(a)){ seen.add(a); a=up[a]; } if(a===id) up[id]=''; });
+  ps.forEach(({id})=>{ if(up[id]) (kids[up[id]]=kids[up[id]]||[]).push(id); });
+  ps.forEach(n=>{ if(up[n.id]) return;
+    if(n.hrMgr&&!seat[n.hrMgrId]){ const k=n.hrMgrId||hrKey(n.hrMgr); if(!away[k]) tops.push(away[k]={id:'',name:n.hrMgr,known:!!n.hrMgrId,kids:[]}); away[k].kids.push(n.id); }
+    else if(kids[n.id]) tops.push({id:n.id,kids:kids[n.id]});
+    else none.push(n.id); });
+  const size=ids=>ids.reduce((s,k)=>s+1+size(kids[k]||[]),0);
+  tops.forEach(t=>{ t.n=size(t.kids); });
+  return {tops:tops.sort((a,b)=>b.n-a.n),kids,none,open};
 }
 // An HR ID belongs to a person: a seat that is vacant, or has become a team, has none.
 function pruneHR(doc){ Object.values(doc.nodes).forEach(n=>{ if(n.type==='team'||isVacant(n)) Object.assign(n,NO_HR); }); }
@@ -1257,10 +1283,11 @@ function roleColors(P){
 
 /* ---------- state ---------- */
 const S={many:new Set(),doc:null,skills:null,SK:{by:{},missing:[]},D:null,colors:null,undo:[],redo:[],sel:null,collapsed:new Set(),tab:'chart',headDirty:true,view:'org'};
-// Which layout the chart uses: the reporting line ('org'), the cross-functional teams ('logical') or HR's directorates
-// ('dir'). A per-browser preference. Only the reporting layout can change who reports to whom.
+// Which layout the chart uses: the plan of who reports to whom ('org'), the cross-functional teams ('logical'), HR's reporting
+// lines ('hr') or HR's directorates ('dir'). A per-browser preference. Only the plan can change who reports to whom.
 const VIEW_KEY=STORE+'.view';
-try{ const v=localStorage.getItem(VIEW_KEY); if(v==='logical'||v==='dir') S.view=v; }catch(e){}
+try{ const v=localStorage.getItem(VIEW_KEY); if(['logical','hr','dir'].includes(v)) S.view=v; }catch(e){}
+const followsHR=()=>S.view==='hr'||S.view==='dir';
 const V={x:0,y:0,k:1};
 const vp=$('#vp'), cv=$('#canvas'), ins=$('#ins');
 
@@ -1587,7 +1614,7 @@ $('#famedit').onclick=openFamDlg;
 document.addEventListener('click',e=>{ if(e.target.closest('[data-famedit]')) openFamDlg(); });
 function setView(v){
   S.view=v; try{ localStorage.setItem(VIEW_KEY,v); }catch(e){}
-  document.body.classList.toggle('lx',v==='logical'); document.body.classList.toggle('dx',v==='dir');
+  document.body.classList.toggle('lx',v==='logical'); document.body.classList.toggle('dx',v==='dir'); document.body.classList.toggle('hrx',followsHR());
   document.querySelectorAll('#viewsw button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
   $('#sortall').classList.toggle('hidden',v!=='org'); $('#xmenu').classList.toggle('hidden',v!=='logical');
   if(S.doc){ renderChart(); placeSel(); fit(); }
@@ -1746,7 +1773,7 @@ $('#pvac').onchange=e=>{ F.vacant=e.target.checked; filtersChanged(); };
 const hrShort=(vs,many)=>vs.length>2?`<span title="${esc(vs.join(', '))}">${vs.length} ${many}</span>`:esc(vs.join(', '));
 const placeName=(doc,id)=>{ const N=doc.nodes, a=N[N[id].sup]; return !a?'top level':a.type==='team'?a.title||'(unnamed team)':'under '+(a.person||a.title); };
 const probTag=p=>`<span class="tag prob" title="On probation until ${fmtDate(p.probISO)}, from the last HR update">Probation to ${fmtDate(p.probISO)}</span>`;
-// A seat's card. o: flag (tags marking changes) and tog (the collapse button) for the reporting layout;
+// A seat's card. o: flag (tags marking changes) and tog (the collapse button) for the plan;
 // xt (which cross-functional team this copy of the card is listed under) and meta (tags it adds) for the logical one.
 function seatCard(n,axis,o){
   const p=S.D.info[n.id], hl=hlActive();
@@ -1799,30 +1826,63 @@ function renderLogical(){
     (S.collapsed.has(key)?'':`<div class="gbody">${homes.map(h=>`<div class="team"><div class="thead"><span class="tn">${esc(h)}</span><span class="tc">${hm[h].length}</span></div><div class="tbody">${hm[h].map(p=>seatCard(N[p.id],'v',{xt:''})).join('')}</div></div>`).join('')}</div>`)+'</div>'); }
   cv.innerHTML=out.join('');
 }
-// The directorate layout: a box for each directorate HR has, and in it a column for each stream, listing people in chart
-// order with where they sit on this chart. It only shows what HR says. Open seats are not in HR, so they come last.
+// What the two layouts that follow HR share. They only show what HR says, as of the last HR update.
+const shut=k=>S.collapsed.has(k);
+const hrTog=(k,n)=>`<button class="tog" data-tog="${esc(k)}" title="${shut(k)?'Expand':'Collapse'}">${shut(k)?'+'+(n||''):'–'}</button>`;
+const hrHits=ps=>{ const n=hlActive()?ps.filter(hlMatch).length:0; return n?`<span class="tag vac" title="Highlighted here">${n}</span>`:''; };
+const hrIntro=(what,html)=>`<div class="xintro"><b>No ${what} yet.</b><br>${html}<br><button class="tb" data-hrgo="1">Update from HR…</button></div>`;
+const homeTag=p=>`<span class="tag loc" title="On this chart: ${esc(p.stream)}${p.team!==NO_TEAM?' · '+esc(p.team):''}">${esc(homeOf(p))}</span>`;
+// A box of cards, in more than one column when there are many. key is for collapsing it, or '' if it cannot be.
+const HR_PER=14, stacks=(xs,per)=>{ const cols=Math.ceil(xs.length/per), size=Math.ceil(xs.length/cols); return Array.from({length:cols},(_,i)=>xs.slice(i*size,(i+1)*size)); };
+const hrColumn=(key,name,ps,card,head)=>{ const cols=stacks(ps,HR_PER), off=key&&shut(key);
+  return `<div class="team dcol" style="width:${(off?1:cols.length)*224+9}px"><div class="thead"><span class="tn">${esc(name)}</span>${key?hrTog(key):''}${hrHits(ps)}${head}</div>`+
+    (off?'':`<div class="tbody">${cols.map(c=>`<div class="dstack">${c.map(card).join('')}</div>`).join('')}</div>`)+'</div>'; };
+// Open seats are not in HR, so they come last, by where they sit on this chart.
+function hrOpenSeats(){
+  const open=S.D.people.filter(p=>p.vacant), key='d:', hm={}; if(!open.length) return '';
+  open.forEach(p=>{ const h=p.stream+(p.team!==NO_TEAM?' · '+p.team:''); (hm[h]=hm[h]||[]).push(p); });
+  return `<div class="team group xnone"><div class="thead"><span class="tn">Open seats (not in HR)</span>${hrTog(key)}${hrHits(open)}<span class="tc">${open.length} open</span></div>`+
+    (shut(key)?'':`<div class="gbody">${Object.entries(hm).map(([h,ps])=>hrColumn('',h,ps,p=>seatCard(S.doc.nodes[p.id],'v',{}),`<span class="tc">${ps.length}</span>`)).join('')}</div>`)+'</div>';
+}
+// The HR reporting lines: a tree like the chart's own, with each person under their manager in HR and a tag on those the
+// chart has under someone else. A manager who is not on the chart heads their line as a dashed card that cannot be picked.
+function renderHRLines(){
+  const N=S.doc.nodes, info=S.D.info;
+  if(!S.D.people.some(p=>N[p.id].hrMgr)){ cv.innerHTML=hrIntro('HR reporting lines','They come from the HR system. Run <b>Update from HR</b> with a CSV export that has the <b>Primary manager</b> column, and everyone it finds gets their manager.'); return; }
+  const L=hrLines(S.doc), people=n=>n+(n===1?' person':' people');
+  const under=ids=>ids.reduce((s,k)=>s+1+under(L.kids[k]||[]),0);
+  const differs=id=>{ const m=S.mgr[id]; if(!m||!m.differs) return ''; const a=N[m.chart], note=mgrNote(id);
+    return `<span class="tag move" title="Their manager in the plan: ${esc(bossName(a))}${note?' · '+esc(note):''}">Plan: ${!a?'nobody above':isVacant(a)?'open seat':esc(a.person)}</span>`; };
+  const card=id=>{ const ks=L.kids[id]||[];
+    return seatCard(N[id],'v',{meta:(ks.length?`<span class="tag loc" title="${people(under(ks))} under them in HR, of those on this chart">${ks.length} report${ks.length>1?'s':''}</span>`:'')+differs(id),tog:ks.length?hrTog('h:'+id,under(ks)):''}); };
+  // People who manage nobody stack up first, then each manager has a column of their own.
+  const below=ids=>{ const own=ids.filter(k=>!L.kids[k]), leads=ids.filter(k=>L.kids[k]), cols=own.length?stacks(own,HR_PER).map(c=>c.map(card).join('')):[];
+    return !leads.length&&cols.length===1?`<div class="kids v">${cols[0]}</div>`
+      :`<div class="kids h">${[...cols.map(c=>`<div class="stack">${c}</div>`),...leads.map(k=>line(card(k),'h:'+k,L.kids[k]))].map(c=>`<div class="col">${c}</div>`).join('')}</div>`; };
+  const line=(head,key,ids)=>`<div class="node">${head}${shut(key)?'':below(ids)}</div>`;
+  const out=L.tops.map(t=>{ if(t.id) return line(card(t.id),'h:'+t.id,t.kids);
+    const key='h:@'+t.name;
+    return line(`<div class="card away"><div class="nm"><span>${esc(t.name)}</span></div><div class="ti">${t.known?'Not on this chart':'HR has nobody, or several people, by this name'}</div>${hrTog(key,t.n)}</div>`,key,t.kids); });
+  if(L.none.length){ const key='h:', ps=L.none.map(id=>info[id]), box=(name,list)=>list.length?hrColumn('',name,list,p=>seatCard(N[p.id],'v',{meta:homeTag(p)}),`<span class="tc">${list.length}</span>`):'';
+    out.push(`<div class="team group xnone"><div class="thead"><span class="tn">No manager in HR</span>${hrTog(key)}${hrHits(ps)}<span class="tc">${people(ps.length)}</span></div>`+
+      (shut(key)?'':`<div class="gbody">${box('In HR, without a manager',ps.filter(p=>N[p.id].hr))}${box('Not matched to anyone in HR',ps.filter(p=>!N[p.id].hr))}</div>`)+'</div>'); }
+  cv.innerHTML=out.join('')+hrOpenSeats();
+}
+// The HR directorate layout: a box for each directorate HR has, and in it a column for each stream, listing people in chart
+// order with where they sit on this chart.
 function renderDirView(){
-  const N=S.doc.nodes, hl=hlActive(), P=S.D.people.filter(p=>!p.vacant), open=S.D.people.filter(p=>p.vacant), shut=k=>S.collapsed.has(k);
-  if(!S.hrCols.includes('hrdir')){ cv.innerHTML='<div class="xintro"><b>No directorates yet.</b><br>They come from the HR system. Run <b>Update from HR</b> with its CSV export, and everyone it finds gets their directorate, stream and program.<br><button class="tb" data-hrgo="1">Update from HR…</button></div>'; return; }
-  const tog=k=>`<button class="tog" data-tog="${esc(k)}" title="${shut(k)?'Expand':'Collapse'}">${shut(k)?'+':'–'}</button>`;
-  const hits=ps=>{ const n=hl?ps.filter(hlMatch).length:0; return n?`<span class="tag vac" title="Highlighted here">${n}</span>`:''; };
+  const N=S.doc.nodes, P=S.D.people.filter(p=>!p.vacant);
+  if(!S.hrCols.includes('hrdir')){ cv.innerHTML=hrIntro('directorates','They come from the HR system. Run <b>Update from HR</b> with its CSV export, and everyone it finds gets their directorate, stream and program.'); return; }
   const count=ps=>{ const l=ps.filter(p=>p.leaving).length; return `<span class="tc">${ps.length} ${ps.length===1?'person':'people'}${l?` · ${l} leaving`:''}</span>`; };
-  const card=(p,home)=>seatCard(N[p.id],'v',{meta:(home?`<span class="tag loc" title="On this chart: ${esc(p.stream)}${p.team!==NO_TEAM?' · '+esc(p.team):''}">${esc(homeOf(p))}</span>`:'')+
-    (home&&p.hrDir.length>1?`<span class="tag">${hrShort(p.hrDir,'directorates')}</span>`:'')+(home&&p.hrStream.length>1?`<span class="tag">${hrShort(p.hrStream,'streams')}</span>`:'')});
-  const PER=14, column=(key,name,ps,home,head)=>{ const cols=Math.ceil(ps.length/PER), size=Math.ceil(ps.length/cols);
-    return `<div class="team dcol" style="width:${(key&&shut(key)?1:cols)*224+9}px"><div class="thead"><span class="tn">${esc(name)}</span>${key?tog(key):''}${hits(ps)}${head}</div>`+
-      (key&&shut(key)?'':`<div class="tbody">${Array.from({length:cols},(_,i)=>`<div class="dstack">${ps.slice(i*size,(i+1)*size).map(p=>card(p,home)).join('')}</div>`).join('')}</div>`)+'</div>'; };
-  const out=byDir(P).map(({d,streams})=>{ const key='d:'+d, all=streams.flatMap(x=>x.ps);
-    return `<div class="team group"><div class="thead"><span class="tn">${esc(d)}</span>${tog(key)}${hits(all)}${count(all)}</div>`+
-      (shut(key)?'':`<div class="gbody">${streams.map(x=>column(key+'|'+x.s,x.s,x.ps,true,count(x.ps))).join('')}</div>`)+'</div>'; });
-  if(open.length){ const key='d:', hm={}; open.forEach(p=>{ const h=p.stream+(p.team!==NO_TEAM?' · '+p.team:''); (hm[h]=hm[h]||[]).push(p); });
-    out.push(`<div class="team group xnone"><div class="thead"><span class="tn">Open seats (not in HR)</span>${tog(key)}${hits(open)}<span class="tc">${open.length} open</span></div>`+
-      (shut(key)?'':`<div class="gbody">${Object.entries(hm).map(([h,ps])=>column('',h,ps,false,`<span class="tc">${ps.length}</span>`)).join('')}</div>`)+'</div>'); }
-  cv.innerHTML=out.join('');
+  const card=p=>seatCard(N[p.id],'v',{meta:homeTag(p)+(p.hrDir.length>1?`<span class="tag">${hrShort(p.hrDir,'directorates')}</span>`:'')+(p.hrStream.length>1?`<span class="tag">${hrShort(p.hrStream,'streams')}</span>`:'')});
+  cv.innerHTML=byDir(P).map(({d,streams})=>{ const key='d:'+d, all=streams.flatMap(x=>x.ps);
+    return `<div class="team group"><div class="thead"><span class="tn">${esc(d)}</span>${hrTog(key)}${hrHits(all)}${count(all)}</div>`+
+      (shut(key)?'':`<div class="gbody">${streams.map(x=>hrColumn(key+'|'+x.s,x.s,x.ps,card,count(x.ps))).join('')}</div>`)+'</div>'; }).join('')+hrOpenSeats();
 }
 cv.addEventListener('click',e=>{ if(e.target.closest('[data-hrgo]')) $('#hrpick').click(); });
 function renderChart(){
   if(S.view==='logical') return renderLogical();
+  if(S.view==='hr') return renderHRLines();
   if(S.view==='dir') return renderDirView();
   const d=S.doc, N=d.nodes, info=S.D.info, hl=hlActive();
   const seatsUnder=n=>n.kids.reduce((s,k)=>s+(N[k].type==='team'?0:1)+seatsUnder(N[k]),0);
@@ -1942,7 +2002,7 @@ function endMarquee(){
 // Dragging a card that is part of a multi-selection takes the whole selection along, in chart order. Anything already
 // under another selected item travels with that item rather than separately.
 function startDrag(e){
-  if(S.view==='dir') return;   // letting go still selects the card
+  if(followsHR()) return;   // letting go still selects the card
   if(S.view==='logical') return startXDrag(e);
   let ids=[pend.id];
   if(isMulti()&&S.many.has(pend.id)){ const all=[]; walk(S.doc,n=>{ if(S.many.has(n.id)) all.push(n.id); }); ids=all.filter(id=>!all.some(o=>o!==id&&isUnder(S.doc,id,o))); }
@@ -2173,6 +2233,7 @@ $('#sortsel').onchange=e=>{ const k=e.target.value; e.target.value=''; sortSel(k
 document.querySelectorAll('[data-sortall]').forEach(b=>b.onclick=()=>commit(()=>sortKids(S.doc,'',b.dataset.sortall,true)));
 $('#collapse').onclick=()=>{
   if(S.view==='logical') S.doc.xf.teams.forEach(t=>S.collapsed.add('xt:'+t.name));
+  else if(S.view==='hr'){ const {kids}=hrLines(S.doc); Object.keys(kids).forEach(id=>{ if(kids[id].every(k=>!kids[k])) S.collapsed.add('h:'+id); }); }   // managers whose reports manage nobody
   else if(S.view==='dir') cv.querySelectorAll('.dcol [data-tog]').forEach(b=>S.collapsed.add(b.dataset.tog));
   else Object.values(S.doc.nodes).forEach(n=>{ if(n.type==='team') S.collapsed.add(n.id); });
   renderChart(); applyView(); };
@@ -2587,7 +2648,7 @@ $('#hrno').onclick=()=>hrdlg.close();
 $('#hrok').onclick=()=>{
   const P=hrPlan(); hrdlg.close();
   commit(()=>{ applyHR(S.doc,P); S.skills.rows=S.skills.rows.filter(r=>P.left[r.id]!=='vacant'); });   // skills go with the person
-  if(S.tab==='chart'&&(P.add.length||S.view==='dir')) fit();
+  if(S.tab==='chart'&&(P.add.length||followsHR())) fit();
 };
 hrdlg.addEventListener('close',()=>{ H=null; hrbody.innerHTML=''; });
 

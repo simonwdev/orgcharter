@@ -1,7 +1,7 @@
 // Updating the chart from an HR extract: reading it, finding each person, what is offered, and what applying it does.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseCSV, toDoc, toCSV, readHR, isHRHead, matchHR, hrChanges, hrNew, applyHR, pruneHR, copy, changes, move, byDir, mgrCheck, ehUrl, onProbation, derive, isoDay, upgradeDoc, SIG_KEYS, HR_FIELDS } = require('./core');
+const { parseCSV, toDoc, toCSV, readHR, isHRHead, matchHR, hrChanges, hrNew, applyHR, pruneHR, copy, changes, move, byDir, mgrCheck, hrLines, ehUrl, onProbation, derive, isoDay, upgradeDoc, SIG_KEYS, HR_FIELDS } = require('./core');
 
 const TODAY = '2026-12-22';
 const HEAD = 'First name,Last name,Member ID,Employment start date,Termination date,Job title,Groups,Location,Tenure,Probation end date';
@@ -225,6 +225,32 @@ test('moving someone on the chart updates the check, and never the other way rou
   const sup = Object.values(doc.nodes).map(n => n.sup);
   applyHR(doc, { links: [{ id: '3', r: mhr(...STAFF).people[1], ch: [{ f: 'hrMgr', to: 'Annabel Moss' }] }] });
   assert.deepEqual(Object.values(doc.nodes).map(n => n.sup), sup);
+});
+
+test('reporting lines follow HR, not the chart, and keep a manager who is not on it', () => {
+  const doc = withManagers();
+  assert.deepEqual(hrLines(doc), { tops: [{ id: '', name: 'Zed Out', known: true, kids: ['1'], n: 6 }], kids: { 1: ['3', '5', '6', '8'], 5: ['4'] }, none: [], open: ['7'] });
+  move(doc, '4', '3');
+  assert.deepEqual(hrLines(doc).kids, { 1: ['3', '5', '6', '8'], 5: ['4'] });
+});
+
+test('people without a manager in HR are listed apart, unless they manage someone', () => {
+  const doc = withManagers(); doc.nodes['1'].hrMgr = doc.nodes['1'].hrMgrId = '';
+  ['3', '8'].forEach(id => { doc.nodes[id].hrMgr = doc.nodes[id].hrMgrId = ''; });
+  Object.assign(doc.nodes['6'], { hrMgr: 'No One', hrMgrId: '' });
+  const { tops, none } = hrLines(doc);
+  assert.deepEqual(tops, [{ id: '1', kids: ['5'], n: 2 }, { id: '', name: 'No One', known: false, kids: ['6'], n: 1 }]);
+  assert.deepEqual(none, ['3', '8']);
+  const before = hrLines(chart());
+  assert.deepEqual([before.tops, before.none, before.open], [[], ['1', '2', '3', '5'], ['4']]);
+});
+
+test('people who manage each other, or themselves, in HR are still each drawn once', () => {
+  const doc = withManagers();
+  Object.assign(doc.nodes['1'], { hrMgr: 'Dee Fox', hrMgrId: '13' }); Object.assign(doc.nodes['8'], { hrMgr: 'Flo Kay', hrMgrId: '15' });
+  const { tops, kids, none } = hrLines(doc);
+  assert.deepEqual(tops, [{ id: '1', kids: ['3', '5', '6'], n: 4 }]);
+  assert.deepEqual([kids, none], [{ 1: ['3', '5', '6'], 5: ['4'] }, ['8']]);
 });
 
 test('a new manager in HR is offered as a change, and their ID goes with it', () => {

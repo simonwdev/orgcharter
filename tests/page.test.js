@@ -39,6 +39,11 @@ test('the page draws and works in a browser', async t => {
   await page.size(1200, 900);
   await load('sample.xlsx', await workbook().arrayBuffer()); await loaded('sample.xlsx');
 
+  await t.test('the views that follow HR say what they need before the first update', async () => {
+    for (const view of ['hr', 'dir']) { await page.run(click, `[data-view=${view}]`); assert.match(await page.run($text, '#canvas'), /^No (HR reporting lines|directorates) yet.*Update from HR/); }
+    await page.run(click, '[data-view=org]');
+  });
+
   await t.test('an HR update applies', async () => {
     await load('hr.csv', hrCSV);
     await until('the HR dialog', () => page.run(() => document.querySelector('#hrdlg').open));
@@ -49,10 +54,10 @@ test('the page draws and works in a browser', async t => {
 
   for (const [w, h] of [[1000, 800], [1200, 900], [1700, 1000]]) {
     await page.size(w, h);
-    for (const view of ['org', 'logical', 'dir']) await t.test(`${view} view at ${w}px`, async () => {
+    for (const view of ['org', 'logical', 'hr', 'dir']) await t.test(`${view} view at ${w}px`, async () => {
       await page.run(click, '#tabs [data-tab=chart]'); await page.run(click, `[data-view=${view}]`);
       assert.ok(await page.run(() => document.querySelectorAll('#canvas .card').length) > 0);
-      if (view === 'dir') assert.ok(await page.run(() => document.querySelector('#canvas').offsetWidth) < 4000, 'the Directorate view wraps into rows');
+      if (view === 'hr' || view === 'dir') assert.ok(await page.run(() => document.querySelector('#canvas').offsetWidth) < 4000, 'the views that follow HR wrap into rows');
       await clean('nothing selected');
       // Fonts come from the network, which the test has none of, so a long name in a small window stands in for wider text.
       await page.run(() => { const c = document.querySelector('#canvas .card[data-id="116"]') || document.querySelector('#canvas .card'); const o = { bubbles: true, button: 0, pointerId: 1, clientX: 5, clientY: 5 }; ['pointerdown', 'pointerup', 'click'].forEach(k => c.dispatchEvent(new PointerEvent(k, o))); });
@@ -92,6 +97,24 @@ test('the page draws and works in a browser', async t => {
     await pick(101); await page.run(click, '#skpanel [data-go="21"]'); assert.equal(await page.run($text, '#skpanel h4'), 'Team 2');
     await page.run(click, '#skpanel [data-go="101"]'); assert.equal(await page.run($text, '#skpanel h4'), 'Bram Quill');
     await page.run(click, '#skclose');
+  });
+
+  await t.test('the HR reporting lines follow HR, and nothing there can be dragged', async () => {
+    await page.run(click, '#tabs [data-tab=chart]'); await page.run(click, '[data-view=hr]');
+    const drawn = () => page.run(() => [...document.querySelectorAll('#canvas .card[data-id]')].map(c => c.dataset.id).sort());
+    const seats = await drawn();
+    assert.deepEqual(seats, [...new Set(seats)]); assert.equal(seats.length, people.length + 1 + 4 + 8, 'everyone and every open seat is drawn once');
+    // Who a card hangs from: the card at the head of the branch it is in.
+    const up = {}; for (const id of [101, 106, 126, 109]) up[id] = await page.run(id => { const c = document.querySelector(`#canvas .card[data-id="${id}"]`), own = c.parentElement.classList.contains('node') ? c.parentElement : c; return own.closest('.kids').parentElement.firstElementChild.querySelector('.nm').lastElementChild.textContent; }, id);
+    assert.deepEqual(up, { 101: 'Zoe Head', 106: people[1].name, 126: people[6].name, 109: 'Nia Newcomer' });
+    assert.match(await page.run($text, '#canvas [data-id="101"]'), /Plan: Lead Person B/);
+    const before = await status();
+    await page.run(() => { const at = id => { const r = document.querySelector(`#canvas .card[data-id="${id}"]`).getBoundingClientRect(); return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }; }, a = document.querySelector('#canvas .card[data-id="106"]'), o = { bubbles: true, button: 0, pointerId: 1 };
+      a.dispatchEvent(new PointerEvent('pointerdown', { ...o, ...at(106) })); ['pointermove', 'pointermove', 'pointerup'].forEach(k => a.dispatchEvent(new PointerEvent(k, { ...o, ...at(102) }))); });
+    assert.equal(await status(), before); assert.equal(await page.run(() => document.querySelectorAll('.ghost').length), 0);
+    await page.run(click, '#collapse'); assert.ok((await drawn()).length < seats.length); await clean('collapsed');
+    await page.run(click, '#expand'); assert.deepEqual(await drawn(), seats);
+    if (await page.run(() => !!document.querySelector('#skclose'))) await page.run(click, '#skclose');
   });
 
   await t.test('Headcount lists the HR checks', async () => {
