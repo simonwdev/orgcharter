@@ -118,9 +118,8 @@ test('a newcomer fills an open seat or gets a new one; a leaver\'s seat can be o
   assert.equal(doc.nodes['5'], undefined);
 });
 
-test('HR details are saved with the chart, but not sent to Miro', () => {
+test('HR details are saved with the chart', () => {
   assert.equal(toCSV(chart()), CHART);
-  assert.doesNotMatch(toCSV(chart(), true, true), /HR ID|HR Title|Software Developer/);
 });
 
 test('an HR ID stays with a copy of the person, and goes when the seat is vacant', () => {
@@ -147,7 +146,6 @@ test('they are filled in on the first update, saved in the workbook and read bac
   applyHR(doc, { links: [{ id: '2', r, ch: [] }] });
   const back = toDoc(toCSV(doc), 'test.csv').nodes['2'];
   assert.deepEqual([back.hrDir, back.hrStream, back.hrProg], ['Product', 'Apps', 'Omni; Premier']);
-  assert.doesNotMatch(toCSV(doc, true, true), /HR |Omni/);   // the Miro export leaves them out
 });
 
 test('a later change in HR is offered, including a group that was taken away', () => {
@@ -353,4 +351,11 @@ test('an edit made before the upgrade is still seen as a change', () => {
   old.nodes['2'].title = 'Architect';
   upgradeDoc(old);
   assert.equal(changes(old).edited, 1);
+});
+
+test('a kept chart that was read with titles under Name is saved the right way round, with its teams marked', () => {
+  const old = toDoc('PersonID,SupervisorID,Name,Job Title\n1,,Jess,CTO\n2,1,(TEAM),Mobile\n3,2,Alex,Engineer\n', 't');
+  Object.assign(old, { swapped: true }); Object.assign(old.cols, { person: 'Job Title', title: 'Name' }); old.nodes['2'].person = 'Add a description';
+  upgradeDoc(old); upgradeDoc(old);
+  assert.equal(toCSV(old), 'PersonID,SupervisorID,Name,Job Title\n1,,Jess,CTO\n2,1,(TEAM),Mobile\n3,2,Alex,Engineer\n');
 });

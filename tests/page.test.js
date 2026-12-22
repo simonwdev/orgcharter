@@ -37,11 +37,25 @@ test('the page draws and works in a browser', async t => {
   const loaded = name => until(name + ' to load', async () => (await status()).startsWith(name + ' · no changes'));
 
   await page.size(1200, 900);
+  await t.test('only a workbook opens a chart', async () => {
+    const said = async (name, text, msg) => { await load(name, Buffer.from(text)); await until('a message about ' + name, async () => msg.test(await page.run($text, '#droperr'))); assert.equal(await page.run(() => document.querySelector('#app').checkVisibility()), false); };
+    await said('chart.csv', 'PersonID,SupervisorID,Name,Job Title\n1,,Jess,CTO\n', /chart\.csv: the chart opens from an Excel workbook/);
+    await said('skills.csv', 'PersonID,Skill\n100,Go\n', /skills\.csv: open the workbook first/);
+    await said('other.csv', 'A,B\n1,2\n', /other\.csv: it has neither/);
+    assert.deepEqual(page.errors, []);
+  });
   await load('sample.xlsx', await workbook().arrayBuffer()); await loaded('sample.xlsx');
 
   await t.test('the views that follow HR say what they need before the first update', async () => {
     for (const view of ['hr', 'dir']) { await page.run(click, `[data-view=${view}]`); assert.match(await page.run($text, '#canvas'), /^No (HR reporting lines|directorates) yet.*Update from HR/); }
     await page.run(click, '[data-view=org]');
+  });
+
+  await t.test('a skills file replaces the skills', async () => {
+    await load('skills.csv', Buffer.from('PersonID,Skill\n100,Juggling\n'));
+    await page.run(click, '#tabs [data-tab=skills]'); await until('the skills', async () => /Juggling/.test(await page.run($text, '#skills')));
+    assert.doesNotMatch(await page.run($text, '#skills'), /Premier/);
+    await load('sample.xlsx', await workbook().arrayBuffer()); await loaded('sample.xlsx');
   });
 
   await t.test('an HR update applies', async () => {

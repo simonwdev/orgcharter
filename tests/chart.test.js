@@ -30,12 +30,10 @@ test('a file without PersonID and SupervisorID is refused', () => {
   assert.throws(() => toDoc('Name,Job Title\nAlex,Engineer\n'), /Missing columns: PersonID, SupervisorID/);
 });
 
-test('a Miro export, with titles under Name, is read the right way round', () => {
-  const doc = toDoc('PersonID,SupervisorID,Name,Job Title\n1,,CTO,Jess\n2,1,Mobile,(TEAM)\n3,2,Software Engineer,Alex\n4,2,Software Engineer,Kim\n');
-  assert.equal(doc.nodes['3'].person, 'Alex');
-  assert.equal(doc.nodes['3'].title, 'Software Engineer');
-  assert.equal(doc.nodes['2'].type, 'team');
-  assert.equal(doc.swapped, true);
+test('names come from Name and titles from Job Title, whatever is in them', () => {
+  const doc = toDoc('PersonID,SupervisorID,Job Title,Name\n1,,Lead,Sam\n2,1,Engineer,\n3,1,Vacant,Kim\n4,2,Tester,Sam\n5,4,Tester,Lee\n');
+  assert.deepEqual(Object.values(doc.nodes).map(n => [n.type, n.person, n.title]), [['seat', 'Sam', 'Lead'], ['seat', '', 'Engineer'], ['seat', 'Kim', 'Vacant'], ['seat', 'Sam', 'Tester'], ['seat', 'Lee', 'Tester']]);
+  assert.throws(() => toDoc('PersonID,SupervisorID,Name\n1,,Sam\n'), /Expected a Name column and a Job Title column/);
 });
 
 test('(TEAM) rows become teams and everyone else is a seat', () => {

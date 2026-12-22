@@ -59,7 +59,6 @@ header .btn{padding:.3rem .8rem;font-size:.9rem}
 .mi:hover{background:var(--marine-soft)}
 .pop hr{border:0;border-top:1px solid var(--rule);margin:.3rem 0}
 .pop .mlabel{font-size:.75rem;color:var(--ink-2);padding:.2rem .6rem .1rem}
-.pop .mnote{font-size:.78rem;color:var(--ink-2);margin:0;padding:0 .5rem .3rem;max-width:19rem;white-space:normal}
 #hlpop{width:min(36rem,92vw);max-height:65vh;overflow:auto;padding:.5rem .7rem .7rem}
 #hlpop .hgroup{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.15rem}
 #hlpop .hlabel{font-size:.75rem;color:var(--ink-2);margin-top:.5rem}
@@ -106,7 +105,6 @@ header .btn{padding:.3rem .8rem;font-size:.9rem}
 /* empty state */
 .drop{margin:2rem auto;max-width:1080px;padding:3rem 1.5rem;border:2px dashed var(--rule);border-radius:8px;text-align:center;color:var(--ink-2);background:var(--panel)}
 .drop.over{border-color:var(--marine);background:var(--marine-soft)}
-.drop .ok{color:var(--fern);margin:.6rem 0 0;max-width:none}
 .drop .err{color:var(--rose);margin:.6rem 0 0;max-width:none}
 .drop strong{display:block;color:var(--ink);font-family:"Source Serif 4",serif;font-size:1.3rem;margin-bottom:.4rem}
 .drop code{background:var(--paper);padding:.1em .35em;border-radius:3px}
@@ -463,7 +461,7 @@ td.dim{color:var(--rule)}
   <div class="menu-wrap hidden" id="morewrap">
     <button class="tb" data-pop="morepop" aria-label="More" title="More">⋯</button>
     <div class="pop hidden" id="morepop">
-      <button class="mi" id="pick2">Open workbook, Miro CSV or skills file…</button>
+      <button class="mi" id="pick2">Open workbook or skills file…</button>
       <button class="mi" id="hrpick" title="Compare the HR system's CSV export with the chart, and choose which changes to accept">Update from HR…</button>
       <button class="mi hidden" id="rmskills">Remove all skills</button>
       <button class="mi" id="clear">Clear chart</button>
@@ -474,16 +472,13 @@ td.dim{color:var(--rule)}
     <button class="btn" id="exportopt" data-pop="exportpop" aria-label="More export options" title="More export options">▾</button>
     <div class="pop hidden" id="exportpop">
       <button class="mi" id="saveas">Save workbook as…</button>
-      <button class="mi" id="exmiro">Export CSV for Miro…</button>
-      <p class="mnote">The chart in Miro's layout: titles under Name and names under Job Title.</p>
     </div>
   </div>
 </header>
 
 <div class="drop" id="drop">
-  <strong>Drop a saved workbook here, or the Miro org-chart CSV</strong>
-  A workbook saved from this planner holds the chart and the skills together. A Miro export needs the columns <code>PersonID, SupervisorID, Name, Job Title, Hiring, Location</code>, plus an optional <code>Notes</code> column. Rows whose name is <code>(TEAM)</code> are treated as teams. Streams, roles and locations are inferred from the file. The skills file is optional: a CSV or Excel workbook with one row per person per skill and the columns <code>PersonID, Skill</code>, plus optional <code>Skill Group</code> and <code>Detail</code>. Once a chart is open, drop the HR system's CSV on it to see what has changed. Nothing leaves your browser.
-  <p class="ok hidden" id="dropnote"></p>
+  <strong>Drop a saved workbook here</strong>
+  The Excel workbook holds the chart and the skills together. The chart is a sheet called <code>Org</code> with the columns <code>PersonID, SupervisorID, Name, Job Title, Hiring, Location</code>, plus an optional <code>Notes</code> column. Rows whose name is <code>(TEAM)</code> are teams. Streams, roles and locations are inferred from it. Once a chart is open, you can also drop a skills file (a CSV or Excel workbook with one row per person per skill and the columns <code>PersonID, Skill</code>, plus optional <code>Skill Group</code> and <code>Detail</code>), or the HR system's CSV to see what has changed. Nothing leaves your browser.
   <p class="err hidden" id="droperr"></p>
 </div>
 
@@ -732,7 +727,6 @@ function parseCSV(text){
 // The only vocabulary the page relies on. Everything else is inferred from the file's structure and values.
 const VOCAB={
   team:/^\(team\)$/i,                                    // person value marking a team row
-  placeholder:/^(add a description)?$/i,                 // Miro's default text on container (team) nodes
   vacant:/^vacant$/i,                                    // person value meaning an open seat (or Hiring = Yes)
   streamHead:/\b(lead|leader|director|head)\b/i,         // titles that can head a stream
   leaving:/\bleav/i, finish:/\bfinish(?:es|ing)?\s*([^)\];]+)/i, start:/\b(?:start(?:s|ing)?\s*([^)\];]*)|(\d+\s+\w+)\s+new)/i,
@@ -751,8 +745,10 @@ const hrList=v=>String(v||'').split(';').map(x=>x.trim()).filter(Boolean);
 const SIG_KEYS=['title','person','hiring','loc','notes','start','end','tags',...Object.keys(HR_FIELDS)];
 const sig=n=>SIG_KEYS.map(k=>n[k]).join('\u0001');
 // A chart kept by an earlier version of the planner: gives it the columns added since, as blanks, without that looking
-// like a change. New HR_FIELDS are covered as they are.
+// like a change. New HR_FIELDS are covered as they are. One that was read from a file with titles under Name and names under
+// Job Title (swapped) gets those columns the right way round.
 function upgradeDoc(d){
+  if(d.swapped){ const c=d.cols; [c.title,c.person]=[c.person,c.title]; } delete d.swapped;
   const cols={start:'Start Date',end:'End Date',tags:'Tags',...HR_FIELDS}, miss=Object.keys(cols).filter(k=>!d.cols[k]); if(!miss.length) return;
   const had=SIG_KEYS.filter(k=>!miss.includes(k));
   miss.forEach(k=>{ d.cols[k]=cols[k]; });
@@ -783,10 +779,9 @@ const headName=t=>{ const m=t.match(/\[(.+?)\]/); if(m) return m[1].trim();
 const sibs=(doc,pid)=>pid?doc.nodes[pid].kids:doc.roots;
 function walk(doc,fn){ const go=(id,d)=>{ const n=doc.nodes[id]; fn(n,d); n.kids.forEach(k=>go(k,d+1)); }; doc.roots.forEach(r=>go(r,0)); }
 
-// CSV text -> document: teams and seats, each with an ordered list of children (file order = sibling order).
-function toDoc(text,name){ return tableToDoc(parseCSV(text),name,/\r\n/.test(text)?'\r\n':'\n',/[\r\n]$/.test(text)); }
-// The same from a table (a header row plus row objects), which is also what a workbook sheet gives.
-function tableToDoc({head,rows},name,eol,trail){
+// Table (a header row plus row objects, as a workbook sheet gives) -> document: teams and seats, each with an ordered list
+// of children (sheet order = sibling order).
+function tableToDoc({head,rows},name){
   const col=(k,dflt)=>head.find(h=>h.toLowerCase()===k)||dflt;
   const cId=col('personid'), cSup=col('supervisorid');
   const need=[!cId&&'PersonID',!cSup&&'SupervisorID'].filter(Boolean);
@@ -794,17 +789,9 @@ function tableToDoc({head,rows},name,eol,trail){
   const cols={id:cId,sup:cSup,hiring:col('hiring','Hiring'),loc:col('location','Location'),notes:col('notes','Notes'),start:col('start date','Start Date'),end:col('end date','End Date'),tags:col('tags','Tags')};
   Object.entries(HR_FIELDS).forEach(([k,h])=>{ cols[k]=col(h.toLowerCase(),h); });
   const fixed=new Set(Object.values(cols));
-  const free=head.filter(h=>!fixed.has(h)&&!/^team$/i.test(h));
-  const named=free.filter(h=>/name|title|role/i.test(h));
-  const [a,b]=named.length>=2?named:free;
+  const free=head.filter(h=>!fixed.has(h)), a=free.find(h=>/name/i.test(h)), b=free.find(h=>h!==a&&/title|role/i.test(h));
   if(!a||!b) throw new Error('Expected a Name column and a Job Title column');
-  // Which of the two holds people? The one carrying (TEAM)/Vacant markers; failing that, titles repeat and names mostly don't.
-  const marks=c=>rows.filter(r=>VOCAB.team.test(r[c])||VOCAB.vacant.test(r[c])).length;
-  const plain=rows.filter(r=>![a,b].some(c=>VOCAB.team.test(r[c])||VOCAB.vacant.test(r[c])||!r[c]));
-  const repeat=c=>{const v=plain.map(r=>r[c]);return 1-new Set(v).size/Math.max(v.length,1);};
-  const isTitle=h=>+/title|role/i.test(h);
-  const aIsPerson=(marks(a)-marks(b)||repeat(b)-repeat(a)||isTitle(b)-isTitle(a))>0 || (marks(a)===marks(b)&&repeat(a)===repeat(b)&&isTitle(a)===isTitle(b)&&/name/i.test(a));
-  cols.person=aIsPerson?a:b; cols.title=aIsPerson?b:a;
+  cols.person=a; cols.title=b;
 
   const nodes={},order=[];
   rows.forEach(r=>{ const id=r[cId]; if(!id||nodes[id]) return;
@@ -818,30 +805,19 @@ function tableToDoc({head,rows},name,eol,trail){
   roots.forEach(mark);
   order.forEach(id=>{ if(seen.has(id)) return; const n=nodes[id], k=nodes[n.sup].kids; k.splice(k.indexOf(id),1); n.sup=''; roots.push(id); mark(id); });
 
-  // Teams: the (TEAM) marker, Miro's placeholder text, or a person value reused on several nodes that have reports
-  // (Miro fills new containers with the board owner's name).
-  const reuse={}; order.forEach(id=>{ const n=nodes[id]; if(n.kids.length&&n.person&&!isVacant(n)) reuse[n.person]=(reuse[n.person]||0)+1; });
-  order.forEach(id=>{ const n=nodes[id];
-    if(VOCAB.team.test(n.person) || (!isVacant(n) && (VOCAB.placeholder.test(n.person) || (n.kids.length>0&&reuse[n.person]>1)))) n.type='team'; });
+  order.forEach(id=>{ if(VOCAB.team.test(nodes[id].person)) nodes[id].type='team'; });
 
   const orig={}; order.forEach(id=>{ orig[id]={sup:nodes[id].sup,sig:sig(nodes[id])}; });
-  return {name:name||'org-chart.csv',eol:eol||'\r\n',trail:!!trail,head,cols,
-    swapped:/name/i.test(cols.title)&&/title|role/i.test(cols.person),nodes,roots,orig,xf:blankXF()};
+  return {name:name||'org-chart.xlsx',head,cols,nodes,roots,orig,xf:blankXF()};
 }
 
 // The chart as a header row plus data rows in display order, in the column layout it was loaded with.
-// swap exchanges what sits under the two text headers: a Miro export has titles under Name and names under Job Title,
-// the workbook has them the right way round. doc.swapped says which way the loaded file was. noHR leaves out the HR columns.
-function orgTable(doc,swap,noHR){
-  const c=doc.cols, HF=Object.keys(HR_FIELDS), all=Object.values(doc.nodes), head=doc.head.filter(h=>!noHR||!HF.some(k=>h===c[k])), rows=[];
-  [['hiring',c.hiring],['loc',c.loc],['notes',c.notes],['start',c.start],['end',c.end],['tags',c.tags],...(noHR?[]:HF.map(k=>[k,c[k]]))].forEach(([k,h])=>{ if(!head.includes(h)&&all.some(n=>n[k])) head.push(h); });
-  walk(doc,n=>{ const row={...n.extra,[c.id]:n.id,[c.sup]:n.sup,[c.title]:swap?n.person:n.title,[c.person]:swap?n.title:n.person,[c.hiring]:n.hiring,[c.loc]:n.loc,[c.notes]:n.notes,[c.start]:n.start,[c.end]:n.end,[c.tags]:n.tags||'',...Object.fromEntries(HF.map(k=>[c[k],n[k]||'']))};
+function orgTable(doc){
+  const c=doc.cols, HF=Object.keys(HR_FIELDS), all=Object.values(doc.nodes), head=[...doc.head], rows=[];
+  [['hiring',c.hiring],['loc',c.loc],['notes',c.notes],['start',c.start],['end',c.end],['tags',c.tags],...HF.map(k=>[k,c[k]])].forEach(([k,h])=>{ if(!head.includes(h)&&all.some(n=>n[k])) head.push(h); });
+  walk(doc,n=>{ const row={...n.extra,[c.id]:n.id,[c.sup]:n.sup,[c.title]:n.title,[c.person]:n.type==='team'?TEAM_MARK:n.person,[c.hiring]:n.hiring,[c.loc]:n.loc,[c.notes]:n.notes,[c.start]:n.start,[c.end]:n.end,[c.tags]:n.tags||'',...Object.fromEntries(HF.map(k=>[c[k],n[k]||'']))};
     rows.push(head.map(h=>String(row[h]??''))); });
   return {head,rows};
-}
-function toCSV(doc,swap,noHR){
-  const {head,rows}=orgTable(doc,swap,noHR), q=v=>/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
-  return [head,...rows].map(r=>r.map(q).join(',')).join(doc.eol)+(doc.trail?doc.eol:'');
 }
 
 // Everything the headcount tables and cards need, worked out from the current tree. Teams are never counted as people.
@@ -2668,15 +2644,11 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.data
 function setDoc(doc){
   S.doc=doc; S.undo=[]; S.redo=[]; S.base=0; setSel([]); S.collapsed=new Set(); S.editSk=false; S.handle=null;
   if(!S.skills) S.skills=blankSkills();
-  ['#app','#tabs','#status','#morewrap','#exportwrap'].forEach(s=>$(s).classList.remove('hidden')); ['#drop','#pick','#droperr','#dropnote'].forEach(s=>$(s).classList.add('hidden'));
+  ['#app','#tabs','#status','#morewrap','#exportwrap'].forEach(s=>$(s).classList.remove('hidden')); ['#drop','#pick','#droperr'].forEach(s=>$(s).classList.add('hidden'));
   setTab('chart'); refresh(); fit(true);
 }
 const SKSTORE=STORE+'.skills';
-function setSkills(sk){
-  S.skills=sk;
-  if(S.doc) refresh(); else try{ localStorage.setItem(SKSTORE,JSON.stringify(sk)); }catch(e){}
-}
-// A saved workbook, a Miro CSV, a skills file and an HR extract can be picked or dropped in any combination; the headers say which is which.
+// A saved workbook, a skills file and an HR extract can be picked or dropped in any combination; the headers say which is which.
 const isOrgHead=head=>{ const k=head.map(headKey); return k.includes('personid')&&k.includes('supervisorid'); };
 // The cross-functional sheets: found by name, or failing that by their columns.
 const XT_SHEET='Cross-functional teams', XM_SHEET='Cross-functional members';
@@ -2694,8 +2666,9 @@ async function readFile(file){
     const named=(nm,ok)=>sheets.find(t=>t.name.toLowerCase()===nm.toLowerCase()&&ok(t.head))||sheets.find(t=>ok(t.head));
     return {kind:org?'chart':'skills',org,scens:orgs.filter(t=>t!==org&&isScn(t)).length,table,xt:named(XT_SHEET,isXTeamsHead),xm:named(XM_SHEET,isXMembersHead),list:sheets.find(t=>t!==table&&t!==org&&t.head.some(h=>headKey(h)==='skill')&&!t.head.some(h=>headKey(h)==='personid'))};
   }
-  const text=await file.text(), table=parseCSV(text);
-  return isHRHead(table.head)?{kind:'hr',table}:isSkillsHead(table.head)?{kind:'skills',table}:{kind:'chart',text};
+  const table=parseCSV(await file.text()), kind=isHRHead(table.head)?'hr':isSkillsHead(table.head)?'skills':'';
+  if(!kind) throw new Error(isOrgHead(table.head)?'the chart opens from an Excel workbook (.xlsx), not a CSV':'it has neither the skills columns (PersonID, Skill) nor those of an HR extract');
+  return {kind,table};
 }
 // entries: [{file, handle}]. handle is the browser's link back to the file on disk, when it gave us one; it is what
 // lets Save overwrite the workbook that was opened.
@@ -2707,25 +2680,23 @@ async function loadFiles(entries){
   for(const g of got){
     try{
       if(g.kind==='hr'){ const hr=readHR(g.table); if(!S.doc) throw new Error('open the workbook first, then the HR file'); openHR(hr,g.file.name); }
-      else if(g.kind==='skills') setSkills(toSkills(g.table,g.file.name,g.list));
-      else if(g.org){ const doc=tableToDoc(g.org,g.file.name);   // a workbook is the whole picture
+      else if(g.kind==='skills'){ const sk=toSkills(g.table,g.file.name,g.list); if(!S.doc) throw new Error('open the workbook first, then the skills file'); S.skills=sk; refresh(); }
+      else { const doc=tableToDoc(g.org,g.file.name);   // a workbook is the whole picture
         if(g.xt||g.xm) toXF(g.xt,g.xm,doc);
         S.skills=g.table?toSkills(g.table,g.file.name,g.list):blankSkills(); setDoc(doc); S.handle=handleOf.get(g.file); }
-      else setDoc(toDoc(g.text,g.file.name));                                                                                              // a Miro CSV replaces the chart and keeps the skills
-    }catch(e){ errs.push(g.file.name+': '+e.message+(g.kind==='chart'&&!g.org?'. Check it is the Miro org-chart CSV export':'')); }
+    }catch(e){ errs.push(g.file.name+': '+e.message); }
   }
   const sk=got.some(g=>g.table&&g.kind!=='hr')&&S.skills, miss=S.doc&&sk?S.SK.missing:[], scens=got.reduce((n,g)=>n+(g.scens||0),0);
   if(errs.length){ const msg='Could not read '+errs.join('; ')+'.';
     if(S.doc) ask('Could not load that file',msg,'OK',null); else { $('#droperr').textContent=msg; $('#droperr').classList.remove('hidden'); } }
   else if(scens) ask('Scenarios were left out',`This workbook has ${scens} scenario sheet${scens>1?'s':''}, which the planner no longer uses. Saving over it will remove ${scens>1?'them':'it'}, so use "Save workbook as" if you want to keep the original.`,'OK',null);
   else if(miss.length) ask('Skills loaded',`${S.skills.rows.length} skill rows read. ${miss.length} PersonID${miss.length>1?'s are':' is'} not on the chart, so ${miss.length>1?'their':'its'} rows are not shown and will not be saved: ${miss.join(', ')}.`,'OK',null);
-  if(sk&&!S.doc){ $('#dropnote').textContent=`Skills loaded from ${S.skills.name} (${S.skills.rows.length} rows). Now add the org-chart CSV.`; $('#dropnote').classList.remove('hidden'); }
 }
 // Chrome and Edge can open files in a way that allows saving back to them; elsewhere the plain file input is used.
 async function pickFiles(){
   if(window.showOpenFilePicker){
     try{
-      const hs=await showOpenFilePicker({multiple:true,types:[{description:'Workbook, Miro CSV, skills file or HR extract',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx'],'text/csv':['.csv']}}]});
+      const hs=await showOpenFilePicker({multiple:true,types:[{description:'Workbook, skills file or HR extract',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx'],'text/csv':['.csv']}}]});
       return loadFiles(await Promise.all(hs.map(async handle=>({file:await handle.getFile(),handle}))));
     }catch(e){ if(e.name==='AbortError') return; }
   }
@@ -2765,7 +2736,7 @@ async function saveTo(blob,suggest,ext,label,handle,quiet){
   download(name,blob); return {name,handle:null};
 }
 async function saveBook(asNew){
-  const d=S.doc, sk=skillsTables(d,S.skills), xt=xfTables(d), anyX=xt.teams.rows.length>0, t=orgTable(d,d.swapped);
+  const d=S.doc, sk=skillsTables(d,S.skills), xt=xfTables(d), anyX=xt.teams.rows.length>0, t=orgTable(d);
   const blob=writeXlsx([{name:'Org',...t,num:[d.cols.id,d.cols.sup,d.cols.hr,d.cols.hrMgrId].map(h=>t.head.indexOf(h))},{name:'Skills',...sk.skills,num:[0]},{name:'Skill list',...sk.list},
     ...(anyX?[{name:XT_SHEET,...xt.teams},{name:XM_SHEET,...xt.members,num:[0,4]}]:[])]);
   const to=await saveTo(blob,baseName()+'.xlsx','.xlsx','Excel workbook',asNew?null:S.handle,!asNew);
@@ -2777,7 +2748,6 @@ async function saveBook(asNew){
 }
 $('#export').onclick=()=>saveBook(false);
 $('#saveas').onclick=()=>saveBook(true);
-$('#exmiro').onclick=()=>saveTo(new Blob([toCSV(S.doc,!S.doc.swapped,true)],{type:'text/csv;charset=utf-8'}),baseName()+' for Miro.csv','.csv','CSV for Miro',null);
 $('#clear').onclick=()=>S.undo.length?ask('Clear the chart?','Changes that have not been saved will be lost.','Clear',clearDoc):clearDoc();
 function clearDoc(){
   try{ localStorage.removeItem(STORE); localStorage.removeItem(SKSTORE); }catch(e){}

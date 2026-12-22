@@ -9,4 +9,10 @@ if (start < 0 || end < start) throw new Error('index.html has no /*core*/ ... /*
 const code = src.slice(start, end);
 const names = [...code.matchAll(/^(?:function|const) (\w+)/gm)].map(m => m[1]);
 
-module.exports = new Function(code + `\nreturn {${names.join(',')}};`)();
+const core = new Function(code + `\nreturn {${names.join(',')}};`)();
+
+// The page reads and writes charts as workbook sheets. For tests, the same as CSV text, which is easier to read.
+const toDoc = (text, name) => core.tableToDoc(core.parseCSV(text), name);
+const toCSV = doc => { const { head, rows } = core.orgTable(doc), q = v => /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; return [head, ...rows].map(r => r.map(q).join(',') + '\n').join(''); };
+
+module.exports = { ...core, toDoc, toCSV };
