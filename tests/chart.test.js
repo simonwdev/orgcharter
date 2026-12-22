@@ -1,7 +1,7 @@
-// Loading a chart, reading it, editing it, tracking changes and carrying baseline fixes into scenarios.
+// Loading a chart, reading it, editing it, and tracking changes.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseCSV, toDoc, toCSV, derive, move, remove, copy, add, newId, changes, flow } = require('./core');
+const { parseCSV, toDoc, toCSV, derive, move, remove, copy, add, newId, changes, editsOf, howLong } = require('./core');
 
 // CTO > Engineering Leader [Apps] > Mobile team (Alex, an open seat, Kim who is leaving), plus Lee reporting straight
 // to the lead. Rows are in chart order, so writing the chart back out gives the same text.
@@ -113,12 +113,11 @@ test('copying a team gives new IDs and leaves the original alone', () => {
 test('new IDs are never reused', () => {
   const doc = load();
   assert.equal(newId(doc), '8');
-  assert.equal(newId(doc, new Set(['8'])), '9');   // taken in another scenario
   remove(doc, '7');
   assert.equal(newId(doc), '8');                   // 7 was on the loaded chart, so it is not handed out again
 });
 
-// ---------- change tracking and scenarios ----------
+// ---------- change tracking ----------
 
 test('each kind of change is counted once', () => {
   const doc = load();
@@ -129,17 +128,15 @@ test('each kind of change is counted once', () => {
   assert.deepEqual(changes(doc), { moved: 1, added: 1, edited: 1, removed: 1 });
 });
 
-test('a baseline fix reaches a scenario, unless the scenario changed that seat itself', () => {
-  const base = load(), scenario = load();
-  scenario.nodes['4'].loc = 'Sydney';                        // the scenario's own plan
-  const was = JSON.parse(JSON.stringify(base.nodes));
-  base.nodes['4'].loc = 'Melbourne';                         // fixes in the baseline
-  base.nodes['6'].title = 'Senior Software Engineer';
-  remove(base, '5');
-  const added = add(base, '2', 'seat');
-  flow(was, base, scenario);
-  assert.equal(scenario.nodes['4'].loc, 'Sydney');
-  assert.equal(scenario.nodes['6'].title, 'Senior Software Engineer');
-  assert.equal(scenario.nodes['5'], undefined);
-  assert.equal(scenario.nodes[added].sup, '2');
+test('what changed on one seat is listed with what it was', () => {
+  const doc = load();
+  assert.deepEqual(editsOf(doc, '4'), []);
+  Object.assign(doc.nodes['4'], { loc: 'Brisbane', notes: 'Back in May' });
+  assert.deepEqual(editsOf(doc, '4'), [{ k: 'loc', was: 'Bundaberg' }, { k: 'notes', was: '' }]);
+  assert.equal(editsOf(doc, add(doc, '2', 'seat')), null, 'a new seat');
+});
+
+test('the time between two dates, in words', () => {
+  for (const [a, b, words] of [['2026-12-22', '2026-12-22', '0 days'], ['2026-12-21', '2026-12-22', '1 day'], ['2027-01-11', '2026-12-22', '20 days'], ['2026-01-31', '2026-02-28', '28 days'],
+    ['2026-11-22', '2026-12-22', '1 month'], ['2021-03-01', '2026-12-22', '5 years 9 months'], ['2024-02-29', '2025-02-28', '11 months'], ['2025-12-22', '2026-12-22', '1 year']]) assert.equal(howLong(a, b), words, `${a} to ${b}`);
 });

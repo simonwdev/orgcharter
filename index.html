@@ -91,10 +91,11 @@ header .btn{padding:.3rem .8rem;font-size:.9rem}
 .pfilters{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.45rem .9rem;border-bottom:1px solid var(--rule);background:var(--panel)}
 .pfilters .pop{left:0;right:auto;min-width:15rem;max-height:60vh;overflow:auto}
 #pcount{font-size:.85rem;color:var(--ink-2)}
-#loc-body{padding-top:.9rem;max-width:1360px}
+#loc-body{padding-top:.9rem;max-width:1640px}
 .ptable th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .ptable th button:hover{color:var(--marine)}
 .ptable tr[data-edit]{cursor:pointer}
+.ptable .tag.tg{white-space:normal}
 .ptable td.go{text-align:right;width:1%}
 .ptable td.go .tb{padding:.1rem .5rem;font-size:.8rem}
 .ptable tr.starter td:first-child{box-shadow:inset 4px 0 var(--fern)}
@@ -126,7 +127,8 @@ select.tb{padding:.28rem .3rem}
 body.chart-mode{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 body.chart-mode #app{flex:1;min-height:0;display:flex;flex-direction:column}
 #chartview{flex:1;min-height:0;display:flex;flex-direction:column}
-#vp{flex:1;min-height:0;position:relative;overflow:hidden;cursor:default;touch-action:none;user-select:none;-webkit-user-select:none;
+#chartrow{flex:1;min-height:0;display:flex}
+#vp{flex:1;min-width:0;min-height:0;position:relative;overflow:hidden;cursor:default;touch-action:none;user-select:none;-webkit-user-select:none;
   background-image:radial-gradient(var(--rule) 1px,transparent 1px);background-size:22px 22px}
 #vp.panning{cursor:grabbing}
 #canvas{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content;padding:10px;display:flex;gap:40px;align-items:flex-start}
@@ -158,7 +160,7 @@ body.chart-mode #app{flex:1;min-height:0;display:flex;flex-direction:column}
 .tag.tg{background:color-mix(in srgb,var(--tc) 26%,var(--panel));color:var(--ink);box-shadow:inset 3px 0 var(--tc);padding-left:.6em}
 .tag.tg .x{font:inherit;border:0;background:none;color:inherit;cursor:pointer;padding:0 0 0 .25em;opacity:.7}
 .tag.tg .x:hover{opacity:1}
-#skpanel .tag{font-size:.76rem}
+#skpanel .tag{font-size:.76rem;white-space:normal;overflow-wrap:anywhere}
 #tagq{width:100%;margin-top:.35rem;font:inherit;font-size:.78rem;padding:.2rem .4rem;border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--ink)}
 .card.sel,.team.sel{outline:2.5px solid var(--marine);outline-offset:1px}
 .card.into,.team.into{outline:2.5px solid var(--fern);outline-offset:1px;background:var(--fern-soft)}
@@ -214,14 +216,18 @@ body.famspot .card.hit{box-shadow:0 0 0 3px var(--role)}   /* spotlighting a rol
 .ghost.copy::after{content:"+ Copy";position:absolute;right:-8px;top:-10px;background:var(--fern);color:#fff;font:600 11px/1 "IBM Plex Sans",sans-serif;padding:3px 6px;border-radius:9px}
 .ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;opacity:.9;box-shadow:0 6px 18px rgba(0,0,0,.25);margin:0}
 #ins{position:fixed;z-index:40;background:var(--fern);border-radius:2px;pointer-events:none}
-#selbar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:.1rem;padding:.2rem;background:var(--panel);border:1px solid var(--rule);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:default}
+#selbar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:flex;flex-wrap:wrap;align-items:center;width:max-content;max-width:calc(100% - 24px);gap:.1rem;padding:.2rem;background:var(--panel);border:1px solid var(--rule);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:default}
 #selbar .tb,#zoombox .tb{border-color:transparent;padding:.2rem .5rem;font-size:.82rem;white-space:nowrap}
 #selbar select{width:5rem}
 #selbar .danger{color:var(--rose)}
 #sellabel{font-size:.82rem;font-weight:600;padding:0 .5rem 0 .4rem;max-width:14rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--rule);margin-right:.15rem}
-#skpanel{position:absolute;right:12px;top:12px;width:272px;max-height:calc(100% - 84px);overflow:auto;z-index:4;padding:.6rem .7rem .7rem;font-size:.82rem;background:var(--panel);border:1px solid var(--rule);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:default}
+/* Who or what is selected, down the whole right side. The chart makes room for it, so it covers nothing. */
+#skpanel{flex:none;width:320px;overflow:auto;padding:.6rem .9rem 1rem;font-size:.82rem;background:var(--panel);border-left:1px solid var(--rule)}
+#skclose{position:sticky;top:0;z-index:2;float:right;margin:-.2rem -.4rem 0 .3rem;padding:.1rem .5rem;border-color:transparent;font-size:1.05rem;line-height:1.3}
+@media (max-width:700px){ #chartrow{flex-direction:column} #skpanel{width:auto;max-height:45%;border-left:0;border-top:1px solid var(--rule)} }
 #skpanel h4{margin:0;font:600 .98rem "Source Serif 4",Georgia,serif}
 #skpanel .sub2{color:var(--ink-2)}
+#skpanel .eh{color:var(--marine)}
 #skpanel .hc{display:flex;align-items:center;gap:.65rem;margin:.55rem 0 .15rem;padding:.4rem .65rem;border:1px solid var(--rule);border-radius:6px}
 #skpanel .hc b{font:600 1.55rem "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums;line-height:1}
 #skpanel .span{font-size:.84rem;color:var(--ink-2);margin:.25rem 0 0}
@@ -231,7 +237,18 @@ body.famspot .card.hit{box-shadow:0 0 0 3px var(--role)}   /* spotlighting a rol
 #skpanel .hgroup{display:flex;flex-wrap:wrap;gap:.25rem}
 #skpanel .chip{font-size:.76rem;padding:.08rem .45rem}
 #skpanel .pedit{margin-top:.6rem}
-.skedit{position:sticky;top:-.6rem;z-index:1;display:flex;gap:.3rem;margin:.3rem 0 0;padding:.3rem 0;background:var(--panel)}
+#skpanel .psec{margin:.85rem 0 .35rem;padding-top:.65rem;border-top:1px solid var(--rule);font-weight:600}
+#skpanel .ptags{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.35rem}
+#skpanel dl{display:grid;grid-template-columns:4.9rem minmax(0,1fr);gap:.2rem .6rem;margin:0}
+#skpanel dt{color:var(--ink-2)}
+#skpanel dd{margin:0;overflow-wrap:break-word;white-space:pre-line}
+#skpanel dd .aside,#skpanel .prow .aside{color:var(--ink-2)}
+#skpanel dd .lnk,#skpanel .prow .lnk{color:var(--marine);font-weight:600}
+#skpanel dd .lnk~.aside{display:block}
+#skpanel .prow{padding:.14rem 0;line-height:1.35}
+#skpanel summary{cursor:pointer;color:var(--ink-2)}
+#skpanel summary:hover{color:var(--marine)}
+.skedit{position:sticky;top:-.6rem;z-index:1;display:flex;gap:.3rem;margin:.3rem 0 0;padding:.3rem 1.9rem .3rem 0;background:var(--panel)}
 .skedit input,.skrow .skd{font:inherit;border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--ink)}
 .skedit input{flex:1;min-width:0;padding:.2rem .4rem}
 .skrow{display:flex;align-items:center;gap:.35rem;padding:.12rem 0;cursor:pointer}
@@ -258,7 +275,15 @@ body.famspot .card.hit{box-shadow:0 0 0 3px var(--role)}   /* spotlighting a rol
 .gbody>.stack{display:flex;flex-direction:column;gap:6px}
 
 /* logical view: cross-functional teams */
-body.lx .org-only,body:not(.lx) .lx-only{display:none}
+body.lx .org-only,body.dx .org-only,body:not(.lx) .lx-only,body:not(.dx) .dx-only{display:none}
+/* directorate view: the boxes wrap into rows, and a long stream into several columns; nothing can be dragged */
+body.dx #canvas{flex-wrap:wrap;max-width:3400px;gap:28px}
+body.dx .xnone{max-width:100%}
+body.dx .xnone .gbody{flex-wrap:wrap}
+body.dx .card,body.dx .thead{cursor:default}
+.dcol{flex:none}
+.dcol .tbody{flex-direction:row;align-items:flex-start}
+.dcol .dstack{display:flex;flex-direction:column;gap:6px;width:218px}
 .seg{display:flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
 .seg button{font:inherit;font-size:.85rem;padding:.25rem .6rem;border:0;background:var(--panel);color:var(--ink-2);cursor:pointer}
 .seg button+button{border-left:1px solid var(--rule)}
@@ -295,22 +320,6 @@ dialog textarea{display:block;width:100%;font:inherit;padding:.4rem .5rem;border
 #mtagq{width:100%;margin-top:.35rem;font:inherit;font-size:.78rem;padding:.2rem .4rem;border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--ink)}
 dialog .mixed{font-style:italic;color:var(--amber)}
 
-/* scenarios */
-.card.ghostc{opacity:.6;background:transparent;border-style:dashed;cursor:default}
-.card.ghostc.gone .nm{text-decoration:line-through}
-.card.mvin:not(.hit){box-shadow:0 0 0 2px var(--marine)}
-#scpop{left:0;right:auto;min-width:16rem}
-.mi.danger{color:var(--rose)}
-.scstrip{background:var(--amber-soft);color:var(--ink);border-bottom-color:var(--amber)}
-.scstrip b{font-weight:600}
-#scinfo{color:var(--ink-2)}
-#compare{padding-bottom:4rem}
-#cmp-body{padding-top:.9rem;max-width:1360px}
-.ctable td .sub3{display:block;font-size:.8rem;color:var(--ink-2)}
-.ctable td .tag{margin:0 .2rem .2rem 0}
-.ctable tr[data-go]{cursor:pointer}
-.ctable tr[data-go]:hover td{background:var(--marine-soft)}
-.ctable td.num,.ctable th.num{white-space:nowrap;width:auto}
 
 /* dialog */
 dialog{border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);padding:1.1rem 1.25rem;width:min(26rem,92vw)}
@@ -329,6 +338,25 @@ dialog label.chk{display:flex;gap:.4rem;align-items:center}
 .mlist small{color:var(--ink-2);margin-left:.45rem}
 .mlist p{padding:.6rem}
 .drow{display:flex;flex-direction:row-reverse;gap:.5rem;margin-top:.8rem}
+#hrdlg{width:min(60rem,95vw)}
+#hrbody{max-height:62vh;overflow:auto;margin-top:.7rem;border:1px solid var(--rule);border-radius:6px}
+#hrbody>p{padding:.7rem .8rem;max-width:none}
+#hrbody details+details{border-top:1px solid var(--rule)}
+#hrbody summary{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.5rem;padding:.5rem .8rem;background:var(--team);cursor:pointer}
+#hrbody summary::after{content:'▸';margin-left:auto;color:var(--ink-2)}
+#hrbody details[open]>summary::after{content:'▾'}
+#hrbody summary>i,.hrr label>i{flex:none;width:13px}
+#hrbody summary span{color:var(--ink-2);font-size:.85rem}
+#hrbody details>p{padding:.45rem .8rem .3rem 2.1rem;font-size:.86rem;max-width:none}
+#hrbody input[type=checkbox]{flex:none;width:13px;height:13px;margin:0}
+.hrr{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:.3rem .9rem;align-items:center;padding:.35rem .8rem;border-top:1px solid var(--rule);font-size:.88rem}
+.hrr label{display:flex;align-items:center;gap:.5rem;margin:0;color:var(--ink)}
+.hrr small{display:block;color:var(--ink-2);font-size:.8rem}
+.hrr select{font:inherit;font-size:.86rem;max-width:100%;padding:.2rem .3rem;border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--ink)}
+#hrdlg .drow{align-items:center}
+#hrok:disabled{opacity:.45;cursor:default}
+#hrcount{color:var(--ink-2);font-size:.88rem}
+@media (max-width:640px){ .hrr{grid-template-columns:1fr} .hrr>div{padding-left:1.35rem} }
 
 /* hero: stacked headcount bars per stream */
 .hero{margin:1.75rem 0 2.25rem}
@@ -353,7 +381,7 @@ tr:last-child td{border-bottom:0}
 tr.total td{font-weight:600;border-top:2px solid var(--ink)}
 td.dim{color:var(--rule)}
 .tag{display:inline-block;padding:.08em .5em;border-radius:3px;font-size:.82rem;font-weight:500;white-space:nowrap}
-.card .tag{font-size:11px}
+.card .tag{font-size:11px;white-space:normal}
 .tag.vac{background:var(--amber-soft);color:var(--amber)}
 .card.vac .tag.vac{background:var(--panel)}
 .tag.nz{background:var(--fern-soft);color:var(--fern)}
@@ -361,6 +389,7 @@ td.dim{color:var(--rule)}
 .tag.over{background:var(--rose-soft);color:var(--rose);font-weight:600}
 .tag.move{background:var(--marine-soft);color:var(--marine)}
 .tag.loc{background:var(--paper);color:var(--ink-2)}
+.tag.prob{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink-2)}
 .kpis{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;margin:.5rem 0 1rem}
 .kpis b{font-family:"Source Serif 4",serif;font-size:1.4rem;font-weight:600;margin-right:.25em}
 .kpis span{color:var(--ink-2)}
@@ -376,11 +405,7 @@ td.dim{color:var(--rule)}
 <body>
 <header>
   <span class="brand">Orgcharter</span>
-  <nav class="tabs hidden" id="tabs"><button data-tab="chart" class="on">Chart</button><button data-tab="head">Headcount</button><button data-tab="people">People</button><button data-tab="skills" id="tabskills">Skills</button><button data-tab="compare" id="tabcmp" class="hidden">Compare</button></nav>
-  <div class="menu-wrap hidden" id="scwrap">
-    <button class="tb" id="scbtn" data-pop="scpop" title="The baseline is the chart as it is. Scenarios are proposed versions of it.">Baseline ▾</button>
-    <div class="pop hidden" id="scpop"></div>
-  </div>
+  <nav class="tabs hidden" id="tabs"><button data-tab="chart" class="on">Chart</button><button data-tab="head">Headcount</button><button data-tab="people">People</button><button data-tab="skills" id="tabskills">Skills</button></nav>
   <span id="status" class="hidden"></span>
   <span class="grow"></span>
   <div class="tools hidden" id="tools">
@@ -389,6 +414,7 @@ td.dim{color:var(--rule)}
     <div class="seg" id="viewsw" role="group" aria-label="Chart layout">
       <button data-view="org" title="The reporting line: who reports to whom">Reporting</button>
       <button data-view="logical" title="Cross-functional teams, with each member's allocation and where they sit in the reporting line">Logical</button>
+      <button data-view="dir" title="People by the directorate and stream HR has them in">Directorate</button>
     </div>
     <input type="search" id="hlq" placeholder="Find name or title…" aria-label="Highlight by name or title">
     <div class="menu-wrap">
@@ -405,9 +431,12 @@ td.dim{color:var(--rule)}
         <label class="chkrow"><input type="checkbox" data-show="title"> Title</label>
         <label class="chkrow"><input type="checkbox" data-show="badge"> Role badge</label>
         <label class="chkrow"><input type="checkbox" data-show="loc"> Location</label>
+        <label class="chkrow"><input type="checkbox" data-show="hrdir"> Directorate (from HR)</label>
+        <label class="chkrow"><input type="checkbox" data-show="hrstream"> HR stream</label>
         <label class="chkrow"><input type="checkbox" data-show="tags"> Tags</label>
         <label class="chkrow"><input type="checkbox" data-show="skills"> Skill count</label>
         <label class="chkrow"><input type="checkbox" data-show="dates"> Start and end dates</label>
+        <label class="chkrow"><input type="checkbox" data-show="prob"> Probation (from HR)</label>
         <label class="chkrow"><input type="checkbox" data-show="notes"> Notes</label>
         <button class="mi" id="famedit">Role groups…</button>
         <div id="sortall">
@@ -430,35 +459,30 @@ td.dim{color:var(--rule)}
     <button class="tb" data-pop="morepop" aria-label="More" title="More">⋯</button>
     <div class="pop hidden" id="morepop">
       <button class="mi" id="pick2">Open workbook, Miro CSV or skills file…</button>
+      <button class="mi" id="hrpick" title="Compare the HR system's CSV export with the chart, and choose which changes to accept">Update from HR…</button>
       <button class="mi hidden" id="rmskills">Remove all skills</button>
       <button class="mi" id="clear">Clear chart</button>
     </div>
   </div>
   <div class="menu-wrap split hidden" id="exportwrap">
-    <button class="btn" id="export" title="Save the chart, its scenarios and the skills as one Excel workbook (Ctrl+S). It overwrites the workbook you opened; if there is none yet, it asks for a name and place.">Save workbook</button>
+    <button class="btn" id="export" title="Save the chart and the skills as one Excel workbook (Ctrl+S). It overwrites the workbook you opened; if there is none yet, it asks for a name and place.">Save workbook</button>
     <button class="btn" id="exportopt" data-pop="exportpop" aria-label="More export options" title="More export options">▾</button>
     <div class="pop hidden" id="exportpop">
       <button class="mi" id="saveas">Save workbook as…</button>
       <button class="mi" id="exmiro">Export CSV for Miro…</button>
-      <p class="mnote">The chart you are looking at (the baseline or a scenario), in Miro's layout: titles under Name and names under Job Title.</p>
+      <p class="mnote">The chart in Miro's layout: titles under Name and names under Job Title.</p>
     </div>
   </div>
 </header>
 
 <div class="drop" id="drop">
   <strong>Drop a saved workbook here, or the Miro org-chart CSV</strong>
-  A workbook saved from this planner holds the chart, its scenarios and the skills together. A Miro export needs the columns <code>PersonID, SupervisorID, Name, Job Title, Hiring, Location</code>, plus an optional <code>Notes</code> column. Rows whose name is <code>(TEAM)</code> are treated as teams. Streams, roles and locations are inferred from the file. The skills file is optional: a CSV or Excel workbook with one row per person per skill and the columns <code>PersonID, Skill</code>, plus optional <code>Skill Group</code> and <code>Detail</code>. Nothing leaves your browser.
+  A workbook saved from this planner holds the chart and the skills together. A Miro export needs the columns <code>PersonID, SupervisorID, Name, Job Title, Hiring, Location</code>, plus an optional <code>Notes</code> column. Rows whose name is <code>(TEAM)</code> are treated as teams. Streams, roles and locations are inferred from the file. The skills file is optional: a CSV or Excel workbook with one row per person per skill and the columns <code>PersonID, Skill</code>, plus optional <code>Skill Group</code> and <code>Detail</code>. Once a chart is open, drop the HR system's CSV on it to see what has changed. Nothing leaves your browser.
   <p class="ok hidden" id="dropnote"></p>
   <p class="err hidden" id="droperr"></p>
 </div>
 
 <div id="app" class="hidden">
-  <div class="strip scstrip hidden" id="scstrip">
-    <span>Scenario <b id="scname"></b> · edits here leave the baseline as it is</span><span id="scinfo"></span>
-    <span class="grow"></span>
-    <button class="tb" id="scdiff" title="Mark on the chart what differs from the baseline">Hide changes</button>
-    <button class="tb" id="scback">Show the baseline</button>
-  </div>
   <div class="strip hidden" id="hlstrip">
     <span>Highlighting</span><span class="picks" id="hlpicks"></span><span id="hlcount"></span>
     <button class="tb" id="hlsel" title="Select everyone highlighted, to tag or edit them together (Ctrl+A)">Select these</button>
@@ -466,9 +490,9 @@ td.dim{color:var(--rule)}
   </div>
 
   <div id="chartview">
+    <div id="chartrow">
     <div id="vp">
       <div id="canvas"></div>
-      <div id="skpanel" class="hidden"></div>
       <div id="selbar" class="hidden">
         <span id="sellabel"></span>
         <button class="tb" id="edit" title="Edit (Enter or double-click)">Edit</button>
@@ -492,6 +516,7 @@ td.dim{color:var(--rule)}
         <div class="lx-only"><b>Drag</b> a card onto a team to move them into it, or onto <b>Not in a cross-functional team</b> to take them out</div>
         <div class="lx-only"><b>Ctrl+drag</b> to add them to a team as well, keeping the one they are in</div>
         <div class="lx-only">Reporting lines do not change here; click a card to set allocation and role</div>
+        <div class="dx-only">This layout follows HR, so nothing can be dragged. <b>Update from HR</b> in the ⋯ menu brings it up to date</div>
         <div><b>Scroll</b> or <b>right-drag</b> to pan, <b>Ctrl+scroll</b> to zoom</div>
         <div><b>Click</b> or <b>right-click</b> a card for its actions</div>
         <div><b>Ctrl+click</b>, or <b>drag a box</b> over empty space, to select several · <b>Ctrl+A</b> all (or all highlighted) · <b>Esc</b> clear</div>
@@ -505,6 +530,8 @@ td.dim{color:var(--rule)}
         <button class="tb" id="zfit" title="Fit the whole chart (0)">Fit</button>
         <button class="tb" id="help" aria-label="Mouse and keyboard help" title="Mouse and keyboard help">?</button>
       </div>
+    </div>
+    <aside id="skpanel" class="hidden" aria-label="Details of what is selected"></aside>
     </div>
   </div>
 
@@ -527,6 +554,25 @@ td.dim{color:var(--rule)}
       <div id="x-body"></div>
     </section>
 
+    <section id="dsec" class="hidden">
+      <h2>Directorates</h2>
+      <p class="note">People by the directorate and stream HR has them in, as of the last HR update, and the stream they are in on this chart. Open seats are not in HR, so they are not counted.</p>
+      <div id="d-body"></div>
+    </section>
+
+    <section id="msec" class="hidden">
+      <h2>Managers that differ from HR</h2>
+      <p class="note" id="m-note"></p>
+      <div id="m-body"></div>
+      <button class="tb" id="m-csv" title="A CSV of this list with everyone's HR ID, to send to HR">Export this list…</button>
+    </section>
+
+    <section id="psec" class="hidden">
+      <h2>On probation</h2>
+      <p class="note" id="p-note"></p>
+      <div id="p-body"></div>
+    </section>
+
     <section id="vacancies">
       <h2>Vacant roles</h2>
       <div id="vac-body"></div>
@@ -547,6 +593,9 @@ td.dim{color:var(--rule)}
       <div class="menu-wrap"><button class="tb" data-pop="pf-role" title="The job title with qualifiers like (Delivery) or 0.3 removed, as on the Headcount tab">Role ▾</button><div class="pop pfpop hidden" id="pf-role"></div></div>
       <div class="menu-wrap"><button class="tb" data-pop="pf-stream">Stream ▾</button><div class="pop pfpop hidden" id="pf-stream"></div></div>
       <div class="menu-wrap"><button class="tb" data-pop="pf-team">Team ▾</button><div class="pop pfpop hidden" id="pf-team"></div></div>
+      <div class="menu-wrap hidden" data-hrpf="hrdir"><button class="tb" data-pop="pf-hrdir" title="From the last HR update">Directorate ▾</button><div class="pop pfpop hidden" id="pf-hrdir"></div></div>
+      <div class="menu-wrap hidden" data-hrpf="hrstream"><button class="tb" data-pop="pf-hrstream" title="The stream HR has them in, which can differ from the stream on the chart">HR stream ▾</button><div class="pop pfpop hidden" id="pf-hrstream"></div></div>
+      <div class="menu-wrap hidden" data-hrpf="hrprog"><button class="tb" data-pop="pf-hrprog" title="From the last HR update">Program ▾</button><div class="pop pfpop hidden" id="pf-hrprog"></div></div>
       <div class="menu-wrap"><button class="tb" data-pop="pf-status">Status ▾</button><div class="pop pfpop hidden" id="pf-status"></div></div>
       <div class="menu-wrap hidden" id="pfxwrap"><button class="tb" data-pop="pf-xteam">Cross-functional ▾</button><div class="pop pfpop hidden" id="pf-xteam"></div></div>
       <div class="menu-wrap hidden" id="pftagwrap"><button class="tb" data-pop="pf-tag">Tag ▾</button><div class="pop pfpop hidden" id="pf-tag"></div></div>
@@ -570,16 +619,6 @@ td.dim{color:var(--rule)}
       <span id="sknote"></span>
     </div>
     <div class="wrap" id="skills-body"></div>
-  </main>
-
-  <main id="compare" class="hidden">
-    <div class="pfilters">
-      <label class="fix">Compare <select class="tb" id="cmpa"></select></label>
-      <label class="fix">with <select class="tb" id="cmpb"></select></label>
-      <button class="tb" id="cmpswap" title="Swap the two" aria-label="Swap the two">⇄</button>
-      <label class="fix"><input type="checkbox" id="cmpall"> Show unchanged teams</label>
-    </div>
-    <div class="wrap" id="cmp-body"></div>
   </main>
 </div>
 
@@ -630,13 +669,11 @@ td.dim{color:var(--rule)}
     <div class="drow"><button class="btn" value="ok">Save</button><button class="btn quiet" value="cancel" formnovalidate>Cancel</button><span class="grow"></span><button class="btn quiet danger hidden" value="del" id="xddel" formnovalidate>Delete team</button></div>
   </form>
 </dialog>
-<dialog id="scdlg">
-  <form method="dialog" id="scform">
-    <h3 id="sch"></h3>
-    <label>Name <input type="text" name="sname" maxlength="20" autocomplete="off" required></label>
-    <p id="scnote"></p>
-    <div class="drow"><button class="btn" value="ok">Save</button><button class="btn quiet" value="cancel" formnovalidate>Cancel</button></div>
-  </form>
+<dialog id="hrdlg" aria-labelledby="hrh">
+  <h3 id="hrh">Update from HR</h3>
+  <p id="hrsum"></p>
+  <div id="hrbody"></div>
+  <div class="drow"><button type="button" class="btn" id="hrok">Apply to the chart</button><button type="button" class="btn quiet" id="hrno">Cancel</button><span class="grow"></span><span id="hrcount" role="status"></span></div>
 </dialog>
 <dialog id="mdlg">
   <form method="dialog" id="mform">
@@ -697,7 +734,25 @@ const VOCAB={
   move:/\b(reloc\w*|moving)\b[^)\];]*/i
 };
 const TEAM_MARK='(TEAM)', NO_TEAM='Shared in stream';
-const sig=n=>[n.title,n.person,n.hiring,n.loc,n.notes,n.start,n.end,n.tags].join('\u0001');
+// What HR says about a person: field -> workbook column. Only an HR update writes these; the directorate, stream and
+// program can hold several values, separated by "; ". NO_HR is a seat with none of it.
+const HR_FIELDS={hr:'HR ID',hrTitle:'HR Title',hrDir:'HR Directorate',hrStream:'HR Stream',hrProg:'HR Program',hrMgr:'HR Manager',hrMgrId:'HR Manager ID',hrProb:'HR Probation End'};
+const NO_HR=Object.fromEntries(Object.keys(HR_FIELDS).map(k=>[k,'']));
+// A person's page in Employment Hero: its number is their HR ID. '' when there is no usable ID.
+const EH_ORG='57570';
+const ehUrl=id=>/^\d+$/.test(id||'')?`https://secure.employmenthero.com/app/v2/organisations/${EH_ORG}/employee_files/${id}`:'';
+const hrList=v=>String(v||'').split(';').map(x=>x.trim()).filter(Boolean);
+// A seat's own details, joined into one text to tell whether any of them has changed since the file was loaded.
+const SIG_KEYS=['title','person','hiring','loc','notes','start','end','tags',...Object.keys(HR_FIELDS)];
+const sig=n=>SIG_KEYS.map(k=>n[k]).join('\u0001');
+// A chart kept by an earlier version of the planner: gives it the columns added since, as blanks, without that looking
+// like a change. New HR_FIELDS are covered as they are.
+function upgradeDoc(d){
+  const cols={start:'Start Date',end:'End Date',tags:'Tags',...HR_FIELDS}, miss=Object.keys(cols).filter(k=>!d.cols[k]); if(!miss.length) return;
+  const had=SIG_KEYS.filter(k=>!miss.includes(k));
+  miss.forEach(k=>{ d.cols[k]=cols[k]; });
+  Object.values(d.orig).forEach(o=>{ const v=o.sig.split('\u0001'); o.sig=SIG_KEYS.map(k=>v[had.indexOf(k)]||'').join('\u0001'); });
+}
 // Tags are free labels on a person (a project, a working group), kept in one Tags column separated by semicolons.
 const tagList=v=>[...new Set(String(v||'').split(/[;,]/).map(t=>t.trim().replace(/\s+/g,' ')).filter(Boolean))];
 const allTags=doc=>[...new Set(Object.values(doc.nodes).flatMap(n=>tagList(n.tags)))].sort((a,b)=>a.localeCompare(b));
@@ -708,6 +763,8 @@ const toISO=v=>{ v=String(v||'').trim(); let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1
 const isoDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmtDate=iso=>{ if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number); return d+' '+MONTHS[m-1]+(y!==new Date().getFullYear()?' '+y:''); };
+// On probation: from the day they start to the probation end date HR has, that day included. Someone yet to start is not.
+const onProbation=(p,today)=>!!p.probISO&&p.probISO>=today&&!(p.startISO>today)&&!(p.endISO&&p.endISO<today);
 const NEW_DAYS=30;   // someone counts as a new starter until this many days after their start date
 const isVacant=n=>/yes/i.test(n.hiring)||VOCAB.vacant.test(n.person);
 // Strips bracketed asides, nested ones too: "Product Manager (Product Owner (Design))" is a Product Manager.
@@ -730,6 +787,7 @@ function tableToDoc({head,rows},name,eol,trail){
   const need=[!cId&&'PersonID',!cSup&&'SupervisorID'].filter(Boolean);
   if(need.length) throw new Error('Missing columns: '+need.join(', '));
   const cols={id:cId,sup:cSup,hiring:col('hiring','Hiring'),loc:col('location','Location'),notes:col('notes','Notes'),start:col('start date','Start Date'),end:col('end date','End Date'),tags:col('tags','Tags')};
+  Object.entries(HR_FIELDS).forEach(([k,h])=>{ cols[k]=col(h.toLowerCase(),h); });
   const fixed=new Set(Object.values(cols));
   const free=head.filter(h=>!fixed.has(h)&&!/^team$/i.test(h));
   const named=free.filter(h=>/name|title|role/i.test(h));
@@ -746,7 +804,7 @@ function tableToDoc({head,rows},name,eol,trail){
   const nodes={},order=[];
   rows.forEach(r=>{ const id=r[cId]; if(!id||nodes[id]) return;
     const extra={}; head.forEach(h=>{ if(!fixed.has(h)&&h!==a&&h!==b&&r[h]) extra[h]=r[h]; });
-    nodes[id]={id,sup:r[cSup]||'',type:'seat',title:r[cols.title]||'',person:r[cols.person]||'',hiring:r[cols.hiring]||'',loc:r[cols.loc]||'',notes:r[cols.notes]||'',start:toISO(r[cols.start])||r[cols.start]||'',end:toISO(r[cols.end])||r[cols.end]||'',tags:tagList(r[cols.tags]).join('; '),extra,kids:[]};
+    nodes[id]={id,sup:r[cSup]||'',type:'seat',title:r[cols.title]||'',person:r[cols.person]||'',hiring:r[cols.hiring]||'',loc:r[cols.loc]||'',notes:r[cols.notes]||'',start:toISO(r[cols.start])||r[cols.start]||'',end:toISO(r[cols.end])||r[cols.end]||'',tags:tagList(r[cols.tags]).join('; '),...Object.fromEntries(Object.keys(HR_FIELDS).map(k=>[k,r[cols[k]]||''])),extra,kids:[]};
     order.push(id); });
   const roots=[];
   order.forEach(id=>{ const n=nodes[id]; if(n.sup&&nodes[n.sup]&&n.sup!==id) nodes[n.sup].kids.push(id); else { n.sup=''; roots.push(id); } });
@@ -768,16 +826,16 @@ function tableToDoc({head,rows},name,eol,trail){
 
 // The chart as a header row plus data rows in display order, in the column layout it was loaded with.
 // swap exchanges what sits under the two text headers: a Miro export has titles under Name and names under Job Title,
-// the workbook has them the right way round. doc.swapped says which way the loaded file was.
-function orgTable(doc,swap){
-  const c=doc.cols, all=Object.values(doc.nodes), head=doc.head.slice(), rows=[];
-  [['hiring',c.hiring],['loc',c.loc],['notes',c.notes],['start',c.start],['end',c.end],['tags',c.tags]].forEach(([k,h])=>{ if(!head.includes(h)&&all.some(n=>n[k])) head.push(h); });
-  walk(doc,n=>{ const row={...n.extra,[c.id]:n.id,[c.sup]:n.sup,[c.title]:swap?n.person:n.title,[c.person]:swap?n.title:n.person,[c.hiring]:n.hiring,[c.loc]:n.loc,[c.notes]:n.notes,[c.start]:n.start,[c.end]:n.end,[c.tags]:n.tags||''};
+// the workbook has them the right way round. doc.swapped says which way the loaded file was. noHR leaves out the HR columns.
+function orgTable(doc,swap,noHR){
+  const c=doc.cols, HF=Object.keys(HR_FIELDS), all=Object.values(doc.nodes), head=doc.head.filter(h=>!noHR||!HF.some(k=>h===c[k])), rows=[];
+  [['hiring',c.hiring],['loc',c.loc],['notes',c.notes],['start',c.start],['end',c.end],['tags',c.tags],...(noHR?[]:HF.map(k=>[k,c[k]]))].forEach(([k,h])=>{ if(!head.includes(h)&&all.some(n=>n[k])) head.push(h); });
+  walk(doc,n=>{ const row={...n.extra,[c.id]:n.id,[c.sup]:n.sup,[c.title]:swap?n.person:n.title,[c.person]:swap?n.title:n.person,[c.hiring]:n.hiring,[c.loc]:n.loc,[c.notes]:n.notes,[c.start]:n.start,[c.end]:n.end,[c.tags]:n.tags||'',...Object.fromEntries(HF.map(k=>[c[k],n[k]||'']))};
     rows.push(head.map(h=>String(row[h]??''))); });
   return {head,rows};
 }
-function toCSV(doc,swap){
-  const {head,rows}=orgTable(doc,swap), q=v=>/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+function toCSV(doc,swap,noHR){
+  const {head,rows}=orgTable(doc,swap,noHR), q=v=>/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
   return [head,...rows].map(r=>r.map(q).join(',')).join(doc.eol)+(doc.trail?doc.eol:'');
 }
 
@@ -790,7 +848,7 @@ function derive(doc){
   const personKids=n=>n.kids.flatMap(k=>isTeam(N[k])?personKids(N[k]):[N[k]]);
   // Stream heads: a titled lead whose reports are not themselves stream heads
   walk(doc,n=>{ if(isTeam(n)) return;
-    const p={id:n.id,title:n.title,person:n.person,loc:n.loc,notes:n.notes,hiring:/yes/i.test(n.hiring),startISO:toISO(n.start),endISO:toISO(n.end),tags:tagList(n.tags)};
+    const p={id:n.id,title:n.title,person:n.person,loc:n.loc,notes:n.notes,hiring:/yes/i.test(n.hiring),startISO:toISO(n.start),endISO:toISO(n.end),tags:tagList(n.tags),hrDir:hrList(n.hrDir),hrStream:hrList(n.hrStream),hrProg:hrList(n.hrProg),probISO:toISO(n.hrProb)};
     p.isHead=canHead(n) && !personKids(n).some(canHead);
     info[n.id]=p; people.push(p); });
   people.forEach(n=>{
@@ -812,11 +870,21 @@ function derive(doc){
     const sm=t.match(VOCAB.start), fin=(t.match(VOCAB.finish)||[])[1];
     n.startTag = n.startISO ? (n.startISO>=since?(n.startISO>today?'Starts ':'Started ')+fmtDate(n.startISO):'') : sm?('Starting '+(sm[1]||sm[2]||'')).trim():'';
     n.endTag = n.endISO ? (n.endISO>=today?'Ends ':'Ended ')+fmtDate(n.endISO) : fin?'Finishes '+fin.trim():VOCAB.leaving.test(t)?'Leaving':'';
-    n.starting=!!n.startTag; n.leaving=!!n.endTag;
+    n.starting=!!n.startTag; n.leaving=!!n.endTag; n.onProb=!n.vacant&&onProbation(n,today);
     const mm=t.match(VOCAB.move); n.moving=!!mm; n.moveNote=mm?mm[0].replace(/^\w/,c=>c.toUpperCase()).replace(/\bbris\b/i,'Brisbane'):'';
     n.roleName = roleName(n.title);
   });
   return {people,info};
+}
+
+// People (from derive) by HR directorate and stream: [{d, n, streams: [{s, ps}]}], biggest first. Everyone is listed
+// once: someone HR has in more than one goes under "Several", and those and the unknowns come last.
+const dirOf=p=>{ const one=(vs,many)=>vs.length>1?many:vs[0]||'Not known'; return [one(p.hrDir,'Several directorates'),one(p.hrStream,'Several streams')]; };
+function byDir(people){
+  const D={}, last=k=>/^(Several (directorates|streams)|Not known)$/.test(k);
+  people.forEach(p=>{ const [d,s]=dirOf(p), g=D[d]=D[d]||{d,n:0,by:{}}; g.n++; (g.by[s]=g.by[s]||[]).push(p); });
+  return Object.values(D).sort((a,b)=>last(a.d)-last(b.d)||b.n-a.n||a.d.localeCompare(b.d)).map(({d,n,by})=>({d,n,
+    streams:Object.entries(by).map(([s,ps])=>({s,ps})).sort((a,b)=>last(a.s)-last(b.s)||b.ps.length-a.ps.length||a.s.localeCompare(b.s))}));
 }
 
 /* ---------- edits (each mutates the document in place) ---------- */
@@ -835,26 +903,26 @@ function remove(doc,id){
   n.kids.forEach(k=>{doc.nodes[k].sup=n.sup;});
   s.splice(s.indexOf(id),1,...n.kids); delete doc.nodes[id];
 }
-// taken, if given, is a set of IDs in use elsewhere (other scenarios), so the same ID never means two different seats.
-function newId(doc,taken){
-  const all=Object.keys(doc.nodes).concat(Object.keys(doc.orig),[...(taken||[])]), used=new Set(all);
+// IDs from the loaded chart are not reused either, so an ID never comes to mean a different seat.
+function newId(doc){
+  const all=Object.keys(doc.nodes).concat(Object.keys(doc.orig)), used=new Set(all);
   let i=1+Math.max(0,...all.map(Number).filter(Number.isFinite)); while(used.has(String(i))) i++;
   return String(i);
 }
 // Copies a node and everything under it, with fresh IDs, into pid at idx (end when omitted). map, if given, collects old ID -> new ID.
-function copy(doc,id,pid,idx,map,taken){
+function copy(doc,id,pid,idx,map){
   pid=pid||'';
   const src=JSON.parse(JSON.stringify(doc.nodes));
-  const clone=(sid,sup)=>{ const nid=newId(doc,taken), o=src[sid]; doc.nodes[nid]={...o,id:nid,sup,extra:{...o.extra},kids:[]}; if(map) map[sid]=nid;
+  const clone=(sid,sup)=>{ const nid=newId(doc), o=src[sid]; doc.nodes[nid]={...o,id:nid,sup,extra:{...o.extra},kids:[]}; if(map) map[sid]=nid;
     doc.nodes[nid].kids=o.kids.map(k=>clone(k,nid)); return nid; };
   const nid=clone(id,pid), to=sibs(doc,pid);
   to.splice(idx==null?to.length:idx,0,nid); return nid;
 }
-function add(doc,pid,type,taken){
-  const id=newId(doc,taken);
+function add(doc,pid,type){
+  const id=newId(doc);
   doc.nodes[id]=type==='team'
-    ?{id,sup:pid||'',type,title:'New team',person:TEAM_MARK,hiring:'',loc:'',notes:'',start:'',end:'',tags:'',extra:{},kids:[]}
-    :{id,sup:pid||'',type:'seat',title:'New role',person:'Vacant',hiring:'Yes',loc:'',notes:'',start:'',end:'',tags:'',extra:{},kids:[]};
+    ?{id,sup:pid||'',type,title:'New team',person:TEAM_MARK,hiring:'',loc:'',notes:'',start:'',end:'',tags:'',...NO_HR,extra:{},kids:[]}
+    :{id,sup:pid||'',type:'seat',title:'New role',person:'Vacant',hiring:'Yes',loc:'',notes:'',start:'',end:'',tags:'',...NO_HR,extra:{},kids:[]};
   sibs(doc,pid).push(id); return id;
 }
 // Turns a team into a seat or a seat into a team, in place, keeping its ID, position and everything under it.
@@ -862,7 +930,7 @@ function add(doc,pid,type,taken){
 function convert(doc,id){
   const n=doc.nodes[id];
   if(n.type==='team') Object.assign(n,{type:'seat',person:'Vacant',hiring:'Yes'});
-  else Object.assign(n,{type:'team',person:TEAM_MARK,hiring:'',loc:'',notes:'',start:'',end:'',tags:''});
+  else Object.assign(n,{type:'team',person:TEAM_MARK,hiring:'',loc:'',notes:'',start:'',end:'',tags:'',...NO_HR});
 }
 // Teams first (by name), then seats by the chosen keys. Open seats sort after named people.
 function sortKids(doc,pid,key,deep){
@@ -874,30 +942,23 @@ function sortKids(doc,pid,key,deep){
     return 0; };
   if(deep){ doc.roots.sort(cmp); Object.values(N).forEach(n=>n.kids.sort(cmp)); } else sibs(doc,pid).sort(cmp);
 }
-// ref is what the chart is measured against: ID -> {sup, sig}. By default the last load or save.
-function changes(doc,ref){
-  ref=ref||doc.orig;
-  const c={moved:0,added:0,edited:0,removed:0};
+// What has changed since the last load or save.
+function changes(doc){
+  const ref=doc.orig, c={moved:0,added:0,edited:0,removed:0};
   Object.values(doc.nodes).forEach(n=>{ const o=ref[n.id]; if(!o) c.added++; else { if(o.sup!==n.sup) c.moved++; if(o.sig!==sig(n)) c.edited++; } });
   Object.keys(ref).forEach(id=>{ if(!doc.nodes[id]) c.removed++; });
   return c;
 }
-const refOf=doc=>{ const r={}; Object.values(doc.nodes).forEach(n=>{ r[n.id]={sup:n.sup,sig:sig(n)}; }); return r; };
-// A correction made in the baseline is copied into a scenario wherever the scenario still has what the baseline had:
-// an edited field, a new manager, a new seat (placed under the same manager), a removed seat. What the scenario
-// changed itself is left alone. was is the baseline's nodes from before the edit.
-const FIELDS=['title','person','hiring','loc','notes','start','end','tags'];
-function flow(was,base,doc){
-  const N=base.nodes, D=doc.nodes, home=n=>n.sup&&D[n.sup]?n.sup:'';
-  // Where id goes among pid's children: after the nearest earlier sibling (in the baseline) that the scenario also has there.
-  const at=(id,pid)=>{ const k=sibs(base,pid), to=sibs(doc,pid); for(let i=k.indexOf(id)-1;i>=0;i--){ const j=to.indexOf(k[i]); if(j>=0) return j+1; } return 0; };
-  Object.keys(was).forEach(id=>{ if(!N[id]&&D[id]) remove(doc,id); });
-  walk(base,n=>{ if(was[n.id]||D[n.id]) return; const pid=home(n);
-    D[n.id]={...n,sup:pid,extra:{...n.extra},kids:[]}; sibs(doc,pid).splice(at(n.id,pid),0,n.id); });
-  Object.keys(was).forEach(id=>{ const o=was[id], n=N[id], d=D[id]; if(!n||!d) return;
-    ['type',...FIELDS].forEach(f=>{ if(o[f]!==n[f]&&d[f]===o[f]) d[f]=n[f]; });
-    if(o.sup!==n.sup&&d.sup===o.sup){ const pid=home(n); if(pid!==d.sup&&!(pid&&isUnder(doc,pid,id))) move(doc,id,pid,at(id,pid)); }
-  });
+// What has changed on one seat or team since then: [{k, was}] by field, or null when it is new.
+function editsOf(doc,id){
+  const o=doc.orig[id], n=doc.nodes[id]; if(!o) return null;
+  const v=o.sig.split('\u0001'); return SIG_KEYS.map((k,i)=>({k,was:v[i]||''})).filter(x=>x.was!==String(n[x.k]||''));
+}
+// The time between two ISO dates, in words: "12 days", "5 months", "3 years 2 months".
+function howLong(a,b){
+  const [[y,m,d],[Y,M,D]]=[a,b].sort().map(x=>x.split('-').map(Number)), mo=(Y-y)*12+M-m-(D<d?1:0), of=(n,w)=>n?`${n} ${w}${n===1?'':'s'}`:'';
+  if(mo<1) return of(Math.round((Date.UTC(Y,M-1,D)-Date.UTC(y,m-1,d))/864e5),'day')||'0 days';
+  return [of(Math.floor(mo/12),'year'),of(mo%12,'month')].filter(Boolean).join(' ');
 }
 // Skills file: one row per person per skill. Needs PersonID and Skill columns; Skill Group and Detail are optional.
 // A row with no PersonID still registers its skill, so skills nobody holds can be listed. list is an optional catalogue table.
@@ -936,25 +997,23 @@ function editSkill(sk,old,name,group){
     if(first){ if(!first.detail) first.detail=r.detail; return false; } seen[key]=r; return true; });
 }
 function dropSkill(sk,name){ delete sk.groups[name]; sk.rows=sk.rows.filter(r=>r.skill!==name); }
-// The Skills and Skill list sheets: only people on the charts (the baseline first, then seats only in a scenario),
-// in chart order, with names taken from the chart.
-function skillsTables(docs,sk){
-  const order=Object.keys(sk.groups), by={}, rows=[], done=new Set();
+// The Skills and Skill list sheets: only people on the chart, in chart order, with names taken from the chart.
+function skillsTables(doc,sk){
+  const order=Object.keys(sk.groups), by={}, rows=[];
   sk.rows.forEach(r=>{ (by[r.id]=by[r.id]||[]).push(r); });
-  docs.forEach(doc=>walk(doc,n=>{ if(n.type==='team'||!by[n.id]||done.has(n.id)) return; done.add(n.id);
-    by[n.id].slice().sort((a,b)=>order.indexOf(a.skill)-order.indexOf(b.skill)).forEach(r=>rows.push([n.id,n.person,sk.groups[r.skill]||'Other',r.skill,r.detail||''])); }));
+  walk(doc,n=>{ if(n.type==='team'||!by[n.id]) return;
+    by[n.id].slice().sort((a,b)=>order.indexOf(a.skill)-order.indexOf(b.skill)).forEach(r=>rows.push([n.id,n.person,sk.groups[r.skill]||'Other',r.skill,r.detail||''])); });
   return {skills:{head:['PersonID','Name','Skill Group','Skill','Detail'],rows},list:{head:['Skill Group','Skill'],rows:order.map(k=>[sk.groups[k],k])}};
 }
 
 /* ---------- cross-functional teams ---------- */
-// Teams that cut across the reporting line: squads, working groups, initiatives. Unlike skills, each chart (the baseline
-// and every scenario) keeps its own, so a scenario can plan who goes where:
+// Teams that cut across the reporting line: squads, working groups, initiatives.
 // doc.xf = {teams: [{name, group, purpose}] in display order, rows: [{id, team, role, pct}], orig (signature at load or save)}.
 // A person can be in several teams; pct is the share of their time a team gets, so a total over 100 is over-allocation.
 const blankXF=()=>({teams:[],rows:[],orig:[]});
 const xfSig=xf=>[...xf.teams.map(t=>['T',t.name,t.group,t.purpose].join('\u0001')),...xf.rows.map(r=>['M',r.id,r.team,r.role,r.pct].join('\u0001'))];
-// How many teams and memberships were added, removed or changed compared with a signature (the last load or save, or
-// another chart's). A changed allocation is one change, not a removal plus an addition.
+// How many teams and memberships were added, removed or changed compared with a signature (the last load or save).
+// A changed allocation is one change, not a removal plus an addition.
 function xfChanges(xf,ref){
   const by=sigs=>{ const m={}; sigs.forEach(k=>{ const f=k.split('\u0001'); m[f[0]==='T'?'T\u0001'+f[1]:'M\u0001'+f[1]+'\u0001'+f[2]]=k; }); return m; };
   const o=by(ref||[]), c=by(xfSig(xf)); let n=0;
@@ -980,43 +1039,170 @@ function setMember(xf,id,team,on,v){
 // Memberships for seats that are gone (or became teams), and for teams that are gone, go with them.
 function pruneXF(doc){ const x=doc.xf, names=new Set(x.teams.map(t=>t.name)), seat=id=>doc.nodes[id]&&doc.nodes[id].type!=='team';
   x.rows=x.rows.filter(r=>seat(r.id)&&names.has(r.team)); }
-// The same rule as flow(): a change made in the baseline is copied into a scenario wherever the scenario still has what the
-// baseline had, so a scenario keeps its own plans. was is the baseline's xf from before the edit; xf is the scenario's.
-function flowXF(was,base,xf){
-  const J=JSON.stringify, mk=r=>r.id+'\u0001'+r.team;
-  const sync=(key,list)=>{ const by=x=>Object.fromEntries(x[list].map(v=>[key(v),v])), w=by(was), b=by(base), d=by(xf), to=xf[list];
-    [...new Set([...Object.keys(w),...Object.keys(b)])].forEach(k=>{ const o=w[k], n=b[k], x=d[k];
-      if(J(o)===J(n)||J(x)!==J(o)) return;
-      if(!n) to.splice(to.indexOf(x),1); else if(!x) to.push({...n}); else Object.assign(x,n); }); };
-  sync(t=>t.name,'teams'); sync(mk,'rows');
+// The two workbook sheets. Members are written in chart order.
+function xfTables(doc){
+  const x=doc.xf, order=x.teams.map(t=>t.name), by={}, members=[];
+  x.rows.forEach(r=>{ (by[r.id]=by[r.id]||[]).push(r); });
+  walk(doc,n=>{ if(n.type==='team'||!by[n.id]) return;
+    by[n.id].slice().sort((a,b)=>order.indexOf(a.team)-order.indexOf(b.team)).forEach(r=>members.push([n.id,n.person,r.team,r.role,String(r.pct)])); });
+  return {teams:{head:['Team','Group','Purpose'],rows:x.teams.map(t=>[t.name,t.group,t.purpose])},members:{head:['PersonID','Name','Team','Role','Allocation %'],rows:members}};
 }
-// The two workbook sheets. Each row says which chart it belongs to, so the baseline and every scenario round-trip.
-// list: [{name, doc}], the baseline first. Members are written in chart order.
-function xfTables(list){
-  const teams=[], members=[];
-  list.forEach(({name,doc})=>{ const x=doc.xf, order=x.teams.map(t=>t.name), by={};
-    x.teams.forEach(t=>teams.push([name,t.name,t.group,t.purpose]));
-    x.rows.forEach(r=>{ (by[r.id]=by[r.id]||[]).push(r); });
-    walk(doc,n=>{ if(n.type==='team'||!by[n.id]) return;
-      by[n.id].slice().sort((a,b)=>order.indexOf(a.team)-order.indexOf(b.team)).forEach(r=>members.push([name,n.id,n.person,r.team,r.role,String(r.pct)])); }); });
-  return {teams:{head:['Scenario','Team','Group','Purpose'],rows:teams},members:{head:['Scenario','PersonID','Name','Team','Role','Allocation %'],rows:members}};
-}
-// Reads those sheets into each chart's xf. A row's Scenario names its chart (blank or the baseline's name means the
-// baseline); without a Scenario column every row applies to every chart. A team named only in the members sheet is added.
-function toXF(tt,mt,list){
-  const find=(t,...ks)=>t&&t.head.find(h=>ks.includes(headKey(h)));
-  const docsFor=(t,r)=>{ const c=find(t,'scenario'); if(!c) return list.map(s=>s.doc); const v=String(r[c]||'').trim().toLowerCase();
-    return !v||v===list[0].name.toLowerCase()?[list[0].doc]:list.filter(s=>s.name.toLowerCase()===v).map(s=>s.doc); };
-  list.forEach(s=>{ s.doc.xf=blankXF(); });
+// Reads those sheets into the chart's xf. A team named only in the members sheet is added. Workbooks saved when the
+// planner had scenarios say in a Scenario column which chart a row is for; only the main chart's rows are read.
+function toXF(tt,mt,doc){
+  const find=(t,...ks)=>t&&t.head.find(h=>ks.includes(headKey(h))), xf=doc.xf=blankXF();
+  const rows=t=>{ const c=find(t,'scenario'); return t.rows.filter(r=>!c||/^(baseline)?$/i.test(String(r[c]||'').trim())); };
   const cT=find(tt,'team','name'), cG=find(tt,'group'), cP=find(tt,'purpose');
-  if(cT) tt.rows.forEach(r=>{ const name=String(r[cT]||'').trim(); if(name) docsFor(tt,r).forEach(d=>addXTeam(d.xf,name,cG&&r[cG],cP&&r[cP])); });
+  if(cT) rows(tt).forEach(r=>{ const name=String(r[cT]||'').trim(); if(name) addXTeam(xf,name,cG&&r[cG],cP&&r[cP]); });
   const cI=find(mt,'personid'), cM=find(mt,'team'), cR=find(mt,'role','roleinteam'), cA=find(mt,'allocation%','allocation','percent','pct','%');
-  if(cI&&cM) mt.rows.forEach(r=>{ const id=String(r[cI]||'').trim(), team=String(r[cM]||'').trim(); if(!id||!team) return;
-    docsFor(mt,r).forEach(d=>{ if(!d.nodes[id]||d.nodes[id].type==='team') return;
-      addXTeam(d.xf,team); const name=xfTeam(d.xf,team).name;
-      if(!d.xf.rows.some(x=>x.id===id&&x.team===name)) d.xf.rows.push({id,team:name,role:cR?r[cR]||'':'',pct:toPct(cA?r[cA]:'')}); }); });
-  list.forEach(s=>{ s.doc.xf.orig=xfSig(s.doc.xf); });
+  if(cI&&cM) rows(mt).forEach(r=>{ const id=String(r[cI]||'').trim(), team=String(r[cM]||'').trim(); if(!id||!team||!doc.nodes[id]||doc.nodes[id].type==='team') return;
+    addXTeam(xf,team); const name=xfTeam(xf,team).name;
+    if(!xf.rows.some(x=>x.id===id&&x.team===name)) xf.rows.push({id,team:name,role:cR?r[cR]||'':'',pct:toPct(cA?r[cA]:'')}); });
+  xf.orig=xfSig(xf);
 }
+/* ---------- HR extract ---------- */
+// The HR system's CSV, one row per person. The chart keeps each person's HR ID, so later extracts find the same person
+// whatever name the chart uses. The extract is only compared with the chart, never stored: a seat keeps the HR ID, the
+// HR job title, directorate, stream, program, manager and probation end date (so a change to them can be noticed), and the dates and location that
+// were accepted.
+const HR_COLS={id:'Member ID',first:'First name',last:'Last name',start:'Employment start date',end:'Termination date',title:'Job title',loc:'Location'};
+const isHRHead=head=>{ const k=head.map(headKey); return ['memberid','firstname','lastname'].every(x=>k.includes(x)); };
+const hrKey=v=>String(v||'').normalize('NFKD').toLowerCase().replace(/-/g,' ').replace(/[^\p{L} ]/gu,'').replace(/\s+/g,' ').trim();
+// "QLD - Brisbane" is Brisbane on the chart; "NSW - Other" is just NSW.
+const hrLoc=v=>{ const m=String(v||'').trim().match(/^([A-Z]{2,3})\s*-\s*(.+)$/); return !m?String(v||'').trim():/^other$/i.test(m[2])?m[1]:m[2].trim(); };
+const realDay=iso=>{ const d=new Date(iso+'T00:00:00Z'); return !isNaN(d)&&d.toISOString().slice(0,10)===iso; };
+// The parts of the Groups column that are read, such as "DIRECTORATE - Partnerships". Everything else in it is ignored:
+// some of it is private (visas, flexible work), and entries starting "ZZ -" are retired groups.
+const HR_PARTS={hrDir:/^directorate\s*-\s*(.+)$/i,hrStream:/^stream\s*-\s*(.+)$/i,hrProg:/^program\s*-\s*(.+)$/i};
+// HR's own details that an update offers when they change. The manager comes from the Primary manager column.
+const HR_KEEP=[...Object.keys(HR_PARTS),'hrMgr','hrProb'];
+// Table -> {people: [{id, name, title, loc, start, end, hrDir, hrStream, hrProg, hrMgr, hrMgrId, hrProb}], warn: [messages]}.
+// The parts from Groups, the manager and the probation end date are left out if the file has no such column, so they are not mistaken for blanks.
+function readHR({head,rows}){
+  const at=want=>head.find(h=>headKey(h)===headKey(want)), h={}, need=[], warn=[], badDates=[], count={};
+  Object.entries(HR_COLS).forEach(([k,want])=>{ h[k]=at(want); if(!h[k]) need.push(want); });
+  if(need.length) throw new Error('Missing columns: '+need.join(', '));
+  const grp=at('Groups'), mgr=at('Primary manager'), prob=at('Probation end date'), cell=(r,c)=>String(r[c]||'').trim();
+  const day=(v,who)=>{ if(!v||/^n\/?a$/i.test(v)) return ''; const iso=toISO(v); if(iso&&realDay(iso)) return iso; badDates.push(who+' ('+v+')'); return ''; };
+  const people=rows.filter(r=>cell(r,h.id)).map(r=>{ const name=(cell(r,h.first)+' '+cell(r,h.last)).trim().replace(/\s+/g,' '), id=cell(r,h.id);
+    count[id]=(count[id]||0)+1;
+    return {id,name,title:cell(r,h.title),loc:hrLoc(cell(r,h.loc)),start:day(cell(r,h.start),name),end:day(cell(r,h.end),name),
+      ...(grp?Object.fromEntries(Object.entries(HR_PARTS).map(([k,re])=>[k,[...new Set(cell(r,grp).split('|').map(g=>(g.trim().match(re)||[])[1]).filter(Boolean).map(v=>v.trim()))].join('; ')])):{}),...(mgr?{hrMgr:cell(r,mgr).replace(/\s+/g,' '),hrMgrId:''}:{}),...(prob?{hrProb:day(cell(r,prob),name)}:{})}; });
+  const twice=Object.keys(count).filter(id=>count[id]>1);
+  if(twice.length) throw new Error(`${twice.length} HR ID${twice.length>1?'s are':' is'} in the file more than once. Export it again with one row for each person`);
+  if(!people.length) throw new Error('No people in the file');
+  // The file names managers without their IDs. A name that fits nobody, or more than one current person, stays without one.
+  if(mgr){ const byName={}, today=isoDay(new Date()), lost=new Set(); people.forEach(r=>{ const k=hrKey(r.name); (byName[k]=byName[k]||[]).push(r); });
+    people.forEach(r=>{ if(!r.hrMgr) return; const all=byName[hrKey(r.hrMgr)]||[], act=all.filter(x=>hrActive(x,today)), one=act.length?act:all;
+      if(one.length===1) r.hrMgrId=one[0].id; else if(hrActive(r,today)) lost.add(r.hrMgr); });
+    if(lost.size) warn.push('Managers that could not be told apart or found, so not checked: '+[...lost].join(', ')+'.'); }
+  if(people.length<rows.length) warn.push(`${rows.length-people.length} rows have no Member ID and were left out.`);
+  if(badDates.length) warn.push('Dates that could not be read were left out: '+badDates.join(', ')+'.');
+  return {people,warn};
+}
+const hrActive=(r,today)=>!r.end||r.end>=today;
+// How alike a seat and an HR record are when the names differ: a nickname, a middle name, or a single name on the chart.
+// 0 means not a candidate. It only ranks suggestions; someone still has to confirm them.
+function hrScore(n,r,today){
+  const a=hrKey(n.person).split(' '), b=hrKey(r.name).split(' '), one=a.length===1;
+  const near=(x,y)=>x===y?3:x.length>2&&y.length>2&&(x.includes(y)||y.includes(x)||x.slice(0,3)===y.slice(0,3))?2:0;
+  const sur=!one&&a[a.length-1]===b[b.length-1], first=Math.max(...(b.length>1?b.slice(0,-1):b).map(t=>near(a[0],t)));
+  if(!sur&&!(one&&first)) return 0;
+  const words=t=>roleName(t).toLowerCase().split(/[^a-z]+/).filter(w=>w.length>2), tw=words(r.title), initials=(r.title.match(/\b[A-Z]/g)||[]).join('');
+  const job=n.title&&n.title===initials?2:+words(n.title).some(w=>tw.includes(w));
+  return (sur?3:0)+first+job+(n.loc&&n.loc.toLowerCase()===r.loc.toLowerCase()?1:0)+(hrActive(r,today)?2:0);
+}
+// Finds each named person's HR record: [{id, hr, how, options, was}], in chart order. how is
+//   linked   the seat's HR ID is in the file
+//   moved    it is, but that record has ended and the same person has a newer one (HR gives a new ID on a transfer)
+//   name     no link yet, and exactly one person has this name
+//   guess    no link yet; hr is the likeliest of options, to be confirmed
+//   none     nobody suitable (hr is empty)
+function matchHR(doc,people,today){
+  today=today||isoDay(new Date());
+  const byId={}, byName={}, out=[], todo=[], used=new Set();
+  people.forEach(r=>{ byId[r.id]=r; const k=hrKey(r.name); (byName[k]=byName[k]||[]).push(r); });
+  walk(doc,n=>{ if(n.type==='team'||isVacant(n)||!n.person) return;
+    const cur=n.hr&&byId[n.hr], m={id:n.id,hr:'',how:'none',options:[]}; out.push(m);
+    if(cur){
+      const next=cur.end?(byName[hrKey(cur.name)]||[]).filter(r=>r.id!==cur.id&&r.start>cur.start&&hrActive(r,today)).sort((a,b)=>b.start.localeCompare(a.start))[0]:null;
+      Object.assign(m,next?{hr:next.id,how:'moved',was:cur.id}:{hr:cur.id,how:'linked'});
+    }else{
+      const same=byName[hrKey(n.person)]||[], act=same.filter(r=>hrActive(r,today)), one=act.length?act:same;
+      if(one.length===1) Object.assign(m,{hr:one[0].id,how:'name'}); else todo.push({m,n,same});
+    }
+    if(m.hr) used.add(m.hr); if(m.was) used.add(m.was); });
+  // The best pairs first, so two people with one surname are not both offered the same record.
+  const pairs=todo.flatMap(({m,n,same})=>{ const c=(same.length?same:people).filter(r=>!used.has(r.id)).map(r=>({m,r,s:hrScore(n,r,today)||(same.length?1:0)})).filter(c=>c.s).sort((a,b)=>b.s-a.s);
+    m.options=c.slice(0,6).map(c=>c.r.id); return c; }).sort((a,b)=>b.s-a.s);
+  pairs.forEach(({m,r})=>{ if(m.hr||used.has(r.id)) return; Object.assign(m,{hr:r.id,how:'guess'}); used.add(r.id); if(!m.options.includes(r.id)) m.options.push(r.id); });
+  return out;
+}
+// What HR would change on a seat: [{f, from, to, on}]. on says whether to accept it unless told otherwise: blanks are
+// filled and end dates followed, but a start date or location that differs may be a plan on the chart, so it is only
+// offered. An end date HR does not have is kept, and the chart's own job title is never touched. was is the person's
+// previous HR record when they have a new one: dates that came from it are replaced.
+function hrChanges(n,r,was){
+  const out=[], s=toISO(n.start), e=toISO(n.end), add=(f,to,on)=>out.push({f,from:n[f]||'',to,on:!!on});
+  if(r.start&&r.start!==s) add('start',r.start,!n.start||(was&&s===was.start));
+  if(r.end&&r.end!==e) add('end',r.end,true);
+  else if(!r.end&&was&&was.end&&e===was.end) add('end','',true);
+  if(r.loc&&r.loc.toLowerCase()!==(n.loc||'').toLowerCase()) add('loc',r.loc,!n.loc);
+  if(r.title&&n.hrTitle&&r.title!==n.hrTitle) add('hrTitle',r.title,true);
+  HR_KEEP.forEach(k=>{ if(r[k]!==undefined&&n[k]&&r[k]!==n[k]) add(k,r[k],true); });
+  return out;
+}
+// HR's own details that the seat has none of yet. They are simply filled in, as they change nothing on the chart.
+// A manager's ID follows their name: it is also brought up to date when they were given a new one.
+const hrBlank=(n,r)=>[...[['hrTitle',r.title],...HR_KEEP.map(k=>[k,r[k]])].filter(([k,v])=>v&&!n[k]),
+  ...(r.hrMgr&&(!n.hrMgr||n.hrMgr===r.hrMgr)&&(n.hrMgrId||'')!==r.hrMgrId?[['hrMgrId',r.hrMgrId]]:[])];
+// Current people HR has and the chart does not, in directorates where at least half the people are on the chart.
+// used is the set of HR IDs the chart accounts for. others counts the rest.
+function hrNew(people,used,today){
+  today=today||isoDay(new Date());
+  const all={}, on={}, act=people.filter(r=>hrActive(r,today));
+  act.forEach(r=>hrList(r.hrDir).forEach(d=>{ all[d]=(all[d]||0)+1; if(used.has(r.id)) on[d]=(on[d]||0)+1; }));
+  const off=act.filter(r=>!used.has(r.id)), list=off.filter(r=>hrList(r.hrDir).some(d=>(on[d]||0)*2>=all[d]));
+  return {list,others:off.length-list.length};
+}
+// Makes the accepted changes. links: [{id, r, ch}] (seat, HR record, accepted hrChanges); left: {seat: 'vacant'|'remove'};
+// add: [{r, to}] with to a vacant seat's ID, 'under:' and a seat's ID for a new seat reporting to it, or 'new' for a new
+// seat in the team below, ready to be dragged into place.
+const HR_TEAM='New from HR';
+function applyHR(doc,{links=[],left={},add:join=[]}){
+  links.forEach(({id,r,ch})=>{ const n=doc.nodes[id]; if(!n) return; n.hr=r.id; hrBlank(n,r).forEach(([k,v])=>{ n[k]=v; }); (ch||[]).forEach(c=>{ n[c.f]=c.to; if(c.f==='hrMgr') n.hrMgrId=r.hrMgrId; }); });
+  join.forEach(({r,to})=>{
+    const seat=to!=='new'&&doc.nodes[to], v={person:r.name,hiring:'',...NO_HR,hr:r.id,...Object.fromEntries(hrBlank({},r)),start:r.start,end:r.end};
+    if(seat) return Object.assign(seat,v,{loc:r.loc||seat.loc});
+    const boss=to.startsWith('under:')&&to.slice(6);
+    if(boss&&doc.nodes[boss]) return Object.assign(doc.nodes[add(doc,boss,'seat')],v,{title:r.title||'TBC',loc:r.loc});
+    let t=Object.values(doc.nodes).find(n=>n.type==='team'&&n.title===HR_TEAM);
+    if(!t){ t=doc.nodes[add(doc,doc.roots[0]||'','team')]; t.title=HR_TEAM; }
+    Object.assign(doc.nodes[add(doc,t.id,'seat')],v,{title:r.title||'TBC',loc:r.loc}); });
+  Object.entries(left).forEach(([id,act])=>{ const n=doc.nodes[id]; if(!n) return;
+    if(act==='remove') remove(doc,id);
+    else if(act==='vacant') Object.assign(n,{notes:'Backfill for '+n.person,person:'Vacant',hiring:'Yes',start:'',end:'',...NO_HR}); });
+}
+// Compares each person's manager on the chart (the nearest person above them) with the one HR has. Returns, for each
+// person with a manager in HR, {kind, hr, chart, differs}: hr and chart are seats, or ''. kind is
+//   same     they agree (or HR's manager is not on the chart and the person is at the top of it)
+//   other    the chart has them under someone else
+//   vacant   the chart has them under an open seat
+//   higher   HR's manager is further up the same line
+//   top      the chart has them at the top, with nobody above
+//   away     HR's manager is not on the chart
+//   unknown  HR's manager could not be identified
+function mgrCheck(doc){
+  const N=doc.nodes, seat={}, out={};
+  walk(doc,n=>{ if(n.type!=='team'&&n.hr&&!isVacant(n)&&!seat[n.hr]) seat[n.hr]=n.id; });
+  walk(doc,n=>{ if(n.type==='team'||!n.hrMgr||isVacant(n)) return;
+    let a=N[n.sup]; while(a&&a.type==='team') a=N[a.sup];
+    const hr=seat[n.hrMgrId]||'', kind=!n.hrMgrId?'unknown':a&&!isVacant(a)&&a.hr===n.hrMgrId?'same':!hr?(a?'away':'same'):!a?'top':isVacant(a)?'vacant':isUnder(doc,a.id,hr)?'higher':'other';
+    out[n.id]={kind,hr,chart:a?a.id:'',differs:kind!=='same'&&kind!=='unknown'}; });
+  return out;
+}
+// An HR ID belongs to a person: a seat that is vacant, or has become a team, has none.
+function pruneHR(doc){ Object.values(doc.nodes).forEach(n=>{ if(n.type==='team'||isVacant(n)) Object.assign(n,NO_HR); }); }
 /*endcore*/
 
 const $=s=>document.querySelector(s);
@@ -1024,7 +1210,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const PALETTE=['#1C5C86','#2B7A58','#B8730F','#A8364B','#6E93B5','#8FB3A0','#D9A867','#7E6AA8','#4F8F8B','#C26B4C','#9A9AA3','#5B7F3B'];
 const STORE='orgcharter.session';
 // What the cards show (View > Show on cards). A per-browser preference, so it is kept apart from the chart.
-const SHOW_KEY=STORE+'.show', SHOW={title:true,badge:true,loc:true,tags:true,skills:true,dates:true,notes:true};
+const SHOW_KEY=STORE+'.show', SHOW={title:true,badge:true,loc:true,hrdir:false,hrstream:false,tags:true,skills:true,dates:true,prob:true,notes:true};
 try{ Object.assign(SHOW,JSON.parse(localStorage.getItem(SHOW_KEY)||'{}')); }catch(e){}
 // Role groups: every role falls in one of a few groups, each with a fixed colour, so a colour means the same thing on
 // every chart. The group comes from words in the role (first match wins, so "Quality Lead" is a lead and "Test &
@@ -1070,94 +1256,82 @@ function roleColors(P){
 }
 
 /* ---------- state ---------- */
-const S={many:new Set(),showDiff:true,plan:null,doc:null,ref:{},skills:null,SK:{by:{},missing:[]},D:null,colors:null,undo:[],redo:[],sel:null,collapsed:new Set(),tab:'chart',headDirty:true,view:'org'};
-// Which layout the chart uses: the reporting line ('org') or the cross-functional teams ('logical'). A per-browser preference.
+const S={many:new Set(),doc:null,skills:null,SK:{by:{},missing:[]},D:null,colors:null,undo:[],redo:[],sel:null,collapsed:new Set(),tab:'chart',headDirty:true,view:'org'};
+// Which layout the chart uses: the reporting line ('org'), the cross-functional teams ('logical') or HR's directorates
+// ('dir'). A per-browser preference. Only the reporting layout can change who reports to whom.
 const VIEW_KEY=STORE+'.view';
-try{ if(localStorage.getItem(VIEW_KEY)==='logical') S.view='logical'; }catch(e){}
+try{ const v=localStorage.getItem(VIEW_KEY); if(v==='logical'||v==='dir') S.view=v; }catch(e){}
 const V={x:0,y:0,k:1};
 const vp=$('#vp'), cv=$('#canvas'), ins=$('#ins');
 
-/* ---------- scenarios ---------- */
-// The plan holds the baseline (list[0], the chart as it is) and any number of named scenarios, each a full copy of the
-// chart. S.doc is always the one on screen, so everything else works on it unchanged. Skills are shared by all of them.
-// IDs are kept unique across the plan, so an ID means the same seat in every scenario.
-const BASE='Baseline', SCN_PREFIX='Scenario - ', SCN_MAX=31-SCN_PREFIX.length;   // a scenario is saved as a sheet; Excel allows 31 characters
-const baseDoc=()=>S.plan.list[0].doc;
-const inScenario=()=>S.plan.cur>0;
-const scName=()=>S.plan.list[S.plan.cur].name;
-const allDocs=()=>S.plan.list.map(s=>s.doc);
-const takenIds=()=>{ const t=new Set(); allDocs().forEach(d=>{ Object.keys(d.nodes).forEach(i=>t.add(i)); Object.keys(d.orig).forEach(i=>t.add(i)); }); return t; };
-const onAnyChart=id=>S.plan.list.some(s=>s.doc.nodes[id]);
-
-// One history for the whole plan and the skills, so an undo never leaves them out of step; undoing also goes back to the
-// scenario the change was made in. A chart a step did not touch reuses the previous step's text, to save memory.
+// One history for the chart and the skills, so an undo never leaves them out of step. Skills a step did not touch reuse
+// the previous step's text, to save memory.
 function snap(){
-  const top=S.undo[S.undo.length-1], reuse=s=>top&&(top.docs.find(x=>x===s)||(top.skills===s&&top.skills))||s;
-  return {cur:S.plan.cur,names:S.plan.list.map(s=>s.name),docs:S.plan.list.map(s=>reuse(JSON.stringify(s.doc))),skills:reuse(JSON.stringify(S.skills))};
+  const top=S.undo[S.undo.length-1], skills=JSON.stringify(S.skills);
+  return {doc:JSON.stringify(S.doc),skills:top&&top.skills===skills?top.skills:skills};
 }
 function commit(fn){
   S.undo.push(snap()); if(S.undo.length>200) S.undo.shift();
   S.redo=[];
-  const base=baseDoc(), was=!inScenario()&&S.plan.list.length>1?structuredClone(base.nodes):null, wasX=was&&structuredClone(base.xf), had=new Set(allDocs().flatMap(d=>Object.keys(d.nodes)));
+  const had=Object.keys(S.doc.nodes);
   fn();
-  if(was&&baseDoc()===base&&!inScenario()) S.plan.list.slice(1).forEach(s=>{ flow(was,base,s.doc); flowXF(wasX,base.xf,s.doc.xf); });
-  // Skills go with a seat once it is on none of the charts; cross-functional memberships as soon as it leaves that chart.
-  const gone=new Set([...had].filter(id=>!onAnyChart(id))); if(gone.size) S.skills.rows=S.skills.rows.filter(r=>!gone.has(r.id));
-  allDocs().forEach(pruneXF);
+  // Skills and cross-functional memberships go with a seat that has left the chart.
+  const gone=new Set(had.filter(id=>!S.doc.nodes[id])); if(gone.size) S.skills.rows=S.skills.rows.filter(r=>!gone.has(r.id));
+  pruneXF(S.doc); pruneHR(S.doc);
   refresh();
 }
 function step(from,to){
   if(!from.length) return; to.push(snap()); const x=from.pop();
-  S.plan={cur:x.cur,list:x.names.map((name,i)=>({name,doc:JSON.parse(x.docs[i])}))}; S.skills=JSON.parse(x.skills); refresh();
+  S.doc=JSON.parse(x.doc); S.skills=JSON.parse(x.skills); refresh();
 }
-// Joins the skills rows to the people on the chart by PersonID. Rows for anyone on none of the charts are counted, not shown.
+// Joins the skills rows to the people on the chart by PersonID. Rows for anyone not on the chart are counted, not shown.
 function indexSkills(){
   const by={}, miss=new Set();
   S.D.people.forEach(p=>{ p.skills=[]; });
-  S.skills.rows.forEach(r=>{ const p=S.D.info[r.id]; if(!p){ if(!onAnyChart(r.id)) miss.add(r.id); return; } (by[r.id]=by[r.id]||[]).push(r); p.skills.push(r.skill); });
+  S.skills.rows.forEach(r=>{ const p=S.D.info[r.id]; if(!p){ miss.add(r.id); return; } (by[r.id]=by[r.id]||[]).push(r); p.skills.push(r.skill); });
   S.SK={by,missing:[...miss]};
   $('#pfskillwrap').classList.toggle('hidden',!Object.keys(S.skills.groups).length); $('#rmskills').classList.toggle('hidden',!S.skills.rows.length);
 }
 const skillGroups=()=>S.skills?[...new Set(Object.values(S.skills.groups))]:[];
-// Each person's cross-functional memberships on the chart on screen, and their total allocation.
+// Each person's cross-functional memberships, and their total allocation.
 const NO_XT='Not in a cross-functional team';
 function indexXF(){
   S.D.people.forEach(p=>{ p.xf=[]; p.alloc=0; });
   S.doc.xf.rows.forEach(r=>{ const p=S.D.info[r.id]; if(p){ p.xf.push(r); p.alloc+=r.pct; } });
-  const any=allDocs().some(d=>d.xf.teams.length);
-  $('#pfxwrap').classList.toggle('hidden',!any);
+  $('#pfxwrap').classList.toggle('hidden',!S.doc.xf.teams.length);
 }
 // Where a person sits in the reporting line, in a few words.
+// Why the manager on the chart is not the one in HR, if there is more to say than their names, and whether HR's is leaving.
+const MGR_NOTE={vacant:'Open seat on the chart',higher:'HR\'s manager is further up the line',top:'Nobody above them on the chart',away:'HR\'s manager is not on the chart'};
+const mgrNote=id=>{ const m=S.mgr[id], b=m.hr&&S.D.info[m.hr]; return [MGR_NOTE[m.kind],b&&b.leaving&&`${b.person} ${b.endTag[0].toLowerCase()+b.endTag.slice(1)}`].filter(Boolean).join(' · '); };
 const homeOf=p=>p.team===NO_TEAM?p.stream:p.team;
 // The share of their time a new membership starts with: whatever is not yet allocated, or all of it.
 const freePct=id=>{ const a=xfAlloc(S.doc.xf,id); return a>0&&a<100?100-a:100; };
 const stays=p=>!p.endISO&&!p.leaving;
 const tagChip=(t,inner)=>`<span class="tag tg" style="--tc:${S.tagc[t]||'var(--line)'}">${esc(t)}${inner||''}</span>`;
 function refresh(){
-  const P=S.plan; if(P.cur>=P.list.length) P.cur=0;
-  P.list.forEach(s=>{ if(!s.doc.xf) s.doc.xf=blankXF(); });   // charts from before cross-functional teams
-  S.doc=P.list[P.cur].doc; S.ref=P.cur?refOf(baseDoc()):S.doc.orig;
+  if(!S.doc.xf) S.doc.xf=blankXF();   // a session from before cross-functional teams
   S.D=derive(S.doc); S.D.people.forEach(p=>{ p.family=famOf(p.roleName); }); S.colors=roleColors(S.D.people); indexSkills(); indexXF();
   S.tagc={}; allTags(S.doc).forEach((t,i)=>{ S.tagc[t]=PALETTE[i%PALETTE.length]; });
+  S.mgr=mgrCheck(S.doc);
+  S.hrCols=[['hrdir','hrDir'],['hrstream','hrStream'],['hrprog','hrProg']].filter(([,f])=>S.D.people.some(p=>p[f].length)).map(([k])=>k);   // the HR groupings anyone has
+  document.querySelectorAll('[data-hrpf]').forEach(e=>e.classList.toggle('hidden',!S.hrCols.includes(e.dataset.hrpf)));
   $('#pftagwrap').classList.toggle('hidden',!Object.keys(S.tagc).length);
   setSel([...S.many].filter(id=>S.doc.nodes[id]),S.doc.nodes[S.sel]?S.sel:undefined);
   renderHL(); renderChart(); S.headDirty=true; if(S.tab!=='chart') renderHead(); if(S.tab==='skills') renderSkills();
-  renderScen(); if(S.tab==='compare') P.list.length>1?renderCompare():setTab('chart');
   updateBar();
-  try{ localStorage.setItem(STORE,JSON.stringify(P)); localStorage.setItem(SKSTORE,JSON.stringify(S.skills)); }catch(e){}
+  try{ localStorage.setItem(STORE,JSON.stringify(S.doc)); localStorage.setItem(SKSTORE,JSON.stringify(S.skills)); }catch(e){}
 }
-// In a scenario the change count is measured against the baseline; in the baseline, against the last load or save.
+// The change count is measured against the last load or save.
 function updateBar(){
-  const d=S.doc, sc=inScenario(), c=changes(d,S.ref), all=Object.values(d.nodes), teams=all.filter(n=>n.type==='team').length;
+  const d=S.doc, c=changes(d), all=Object.values(d.nodes), teams=all.filter(n=>n.type==='team').length;
   const parts=[c.moved&&c.moved+' moved',c.added&&c.added+' added',c.edited&&c.edited+' edited',c.removed&&c.removed+' removed'].filter(Boolean);
-  const sn=sc?0:skillChanges(S.skills), xn=xfChanges(d.xf,sc?xfSig(baseDoc().xf):d.xf.orig), n=c.moved+c.added+c.edited+c.removed+sn+xn, st=$('#status');
+  const sn=skillChanges(S.skills), xn=xfChanges(d.xf,d.xf.orig), n=c.moved+c.added+c.edited+c.removed+sn+xn, st=$('#status');
   if(sn) parts.push(sn+' skill change'+(sn>1?'s':''));
   if(xn) parts.push(xn+' cross-functional change'+(xn>1?'s':''));
-  st.textContent=baseDoc().name+' · '+(sc?scName()+' · '+(n?n+' change'+(n>1?'s':'')+' from the baseline':'same as the baseline'):n?n+' change'+(n>1?'s':''):S.undo.length!==S.base?'unsaved changes':'no changes');   // reordering, or work in scenarios
+  st.textContent=d.name+' · '+(n?n+' change'+(n>1?'s':''):S.undo.length!==S.base?'unsaved changes':'no changes');   // reordering is not counted
   st.title=`${all.length-teams} seats in ${teams} teams`+(S.skills.rows.length?` · ${S.skills.rows.length} skill rows for ${Object.keys(S.SK.by).length} people`:'')+
-    (parts.length?' · '+parts.join(', ')+(sc?' compared with the baseline':' since the last load or save'):'')+(S.SK.missing.length?` · ${S.SK.missing.length} PersonIDs with skills are not on the chart`:'');
-  $('#scinfo').textContent=sc?'· '+(parts.length?parts.join(', ')+(S.showDiff?' · faded cards show where people were in the baseline':''):'no changes yet'):'';
-  $('#scdiff').textContent=S.showDiff?'Hide changes':'Show changes';
+    (parts.length?' · '+parts.join(', ')+' since the last load or save':'')+(S.SK.missing.length?` · ${S.SK.missing.length} PersonIDs with skills are not on the chart`:'');
   $('#undo').disabled=!S.undo.length; $('#redo').disabled=!S.redo.length;
   placeSel(); renderPanel();
 }
@@ -1181,6 +1355,55 @@ function headcount(ids,self){
   return {all:seen.size,vac,ppl:seen.size-vac};
 }
 const hcBlock=(h,what)=>`<div class="hc"><b>${h.all}</b><span>${what}<br>${h.ppl} filled · ${h.vac} vacant</span></div>`;
+// The pieces the side panel is built from. A row or section with nothing in it is left out.
+const nodeName=n=>n.type==='team'?(n.title||'(unnamed team)'):(n.person||'(no name)');
+const goTo=id=>`<button class="lnk" data-go="${esc(id)}" title="Show on the chart">${esc(nodeName(S.doc.nodes[id]))}</button>`;
+const aside=t=>t?` <span class="aside">${esc(t)}</span>`:'';
+const pRows=rs=>{ const on=rs.filter(r=>r&&r[1]); return on.length?`<dl>${on.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`:''; };
+const pSec=(t,html,tip)=>html?`<div class="psec"${tip?` title="${esc(tip)}"`:''}>${esc(t)}</div>${html}`:'';
+const dimChip=(k,v,c)=>`<button class="chip${F.sel[k].has(v)?' on':''}" data-dim="${k}" data-val="${esc(v)}" title="Highlight everyone with this">${esc(v)}${c?` <b>${c}</b>`:''}</button>`;
+// Names to click, one to a line; a long list starts closed.
+const LIST_MAX=12;
+const pList=(key,rows)=>rows.length>LIST_MAX?`<details data-k="${key}"><summary>Show all ${rows.length}</summary>${rows.join('')}</details>`:rows.join('');
+const seatRow=id=>{ const p=S.D.info[id], tags=statusTags(p); return `<div class="prow">${goTo(id)}${aside(p.title)}${tags?' '+tags:''}</div>`; };
+const teamRow=id=>{ const h=headcount([id]); return `<div class="prow">${goTo(id)}${aside(h.ppl+(h.vac?` + ${h.vac} vacant`:''))}</div>`; };
+// Who is in a group of seats: who is starting, leaving or on probation, then counts to click by role group, location and so on.
+// listed: the seats the panel already lists, with the same tags. The first part is left out when that covers everyone.
+function groupFacts(ids,listed){
+  const ps=ids.map(id=>S.D.info[id]).filter(p=>p&&!p.vacant), when=p=>p.endTag?p.endISO:p.startTag?p.startISO:p.probISO;
+  const going=ps.filter(p=>p.startTag||p.endTag||p.onProb).sort((a,b)=>(when(a)||'9').localeCompare(when(b)||'9'));
+  const counts=['family','loc','hrdir','hrstream','hrprog',...(isMulti()?[]:['xteam','tag'])].map(k=>{ const [,label,get]=DIMS.find(d=>d[0]===k), c={};
+    ps.forEach(p=>get(p).forEach(v=>{ if(v!==NO_XT) c[v]=(c[v]||0)+1; }));
+    const vs=Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b)); if(!vs.length||vs.join()==='(not set)') return '';
+    return `<div class="hlabel">${label}</div>${vs.length>LIST_MAX?`<details data-k="${k}"><summary>Show all ${vs.length}</summary>`:''}<div class="hgroup">${vs.map(v=>dimChip(k,v,c[v])).join('')}</div>${vs.length>LIST_MAX?'</details>':''}`; }).join('');
+  const shown=listed.length<=LIST_MAX&&going.every(p=>listed.includes(p.id));
+  return (shown?'':pSec('Starting, leaving or on probation',pList('going',going.map(p=>seatRow(p.id)))))+pSec('Who they are',counts);
+}
+const seatsUnderAll=id=>{ const out=[]; (function go(n){ n.kids.forEach(k=>{ if(S.doc.nodes[k].type!=='team') out.push(k); go(S.doc.nodes[k]); }); })(S.doc.nodes[id]); return out; };
+// Where it sits: the person it reports to, looking past teams, and the team it is in.
+function placeRows(n){
+  const N=S.doc.nodes, up=N[n.sup]; let boss=up; while(boss&&boss.type==='team') boss=N[boss.sup];
+  let head=boss; while(head&&!(S.D.info[head.id]&&S.D.info[head.id].isHead)) head=N[head.sup];
+  return [['Reports to',boss&&goTo(boss.id)+aside(boss.title)],[n.type==='team'?'Within':'Team',up&&up.type==='team'&&goTo(up.id)],['Stream',head&&esc(headName(head.title))]];
+}
+// What is different from the last load or save. Details filled in by an HR update are only named.
+const EDIT_LBL={title:'Title',person:'Name',hiring:'Hiring',loc:'Location',notes:'Notes',start:'Start date',end:'End date',tags:'Tags'};
+function changeRows(n){
+  const d=S.doc, o=d.orig[n.id], es=editsOf(d,n.id); if(!es) return [['New','Added since the last save']];
+  const was=o.sup!==n.sup&&(d.nodes[o.sup]?goTo(o.sup):o.sup?'someone since removed':'nobody'), hr=es.filter(e=>HR_FIELDS[e.k]&&e.k!=='hrMgrId');
+  const sk=skillChanges({...S.skills,rows:S.skills.rows.filter(r=>r.id===n.id),groups:{},orig:(S.skills.orig||[]).filter(x=>x.split('\u0001')[0]===n.id)});
+  return [['Moved',was&&'was under '+was],...es.filter(e=>EDIT_LBL[e.k]).map(e=>[EDIT_LBL[e.k],'was '+(e.was?esc(/^(start|end)$/.test(e.k)&&toISO(e.was)?fmtDate(toISO(e.was)):e.was):'blank')]),
+    ['From HR',esc(hr.map(e=>HR_FIELDS[e.k].replace(/^HR (?!ID)/,'')).join(', '))],['Skills',sk&&`${sk} change${sk>1?'s':''}`]];
+}
+const pChanges=n=>pSec('Changed since the last save',pRows(changeRows(n)));
+const extraRows=n=>Object.entries(n.extra||{}).map(([k,v])=>[k,esc(v)]);   // workbook columns the planner has no use for, but keeps
+// Redrawn after every edit, it stays where it was, with the same lists open; for someone else it starts from the top,
+// except while going from person to person ticking skills.
+function setPanel(el,html,top){
+  const key=[...S.many].join(), same=el.dataset.for===key, open=same?[...el.querySelectorAll('details[open]')].map(d=>d.dataset.k):[];
+  el.innerHTML=SK_CLOSE+html; el.dataset.for=key; el.querySelectorAll('details').forEach(d=>{ d.open=open.includes(d.dataset.k); }); el.scrollTop=same||S.editSk?top:0;
+}
+const SK_CLOSE='<button class="tb" id="skclose" title="Close (Esc)" aria-label="Close">×</button>';
 function renderPanel(){
   const el=$('#skpanel'), n=S.doc&&S.sel&&S.doc.nodes[S.sel];
   el.classList.toggle('hidden',!n); if(!n) return;
@@ -1192,16 +1415,27 @@ function renderPanel(){
   if(n.type==='team'){
     const seats=[]; (function go(x){ x.kids.forEach(k=>{ const p=S.D.info[k]; if(p&&!p.vacant) seats.push(p); go(S.doc.nodes[k]); }); })(n);
     const c={}; seats.forEach(p=>p.skills.forEach(k=>{ c[k]=(c[k]||0)+1; }));
-    html=`<h4>${esc(n.title||'(unnamed team)')}</h4>${hcBlock(headcount([n.id]),'headcount, including teams within it')}${spanLine(n)}<div class="hlabel">Skills held in this team</div>`+
+    html=`<h4>${esc(n.title||'(unnamed team)')}</h4>${hcBlock(headcount([n.id]),'headcount, including teams within it')}${spanLine(n)}`+
+      pSec('Details',pRows([...placeRows(n),['Location',esc(n.loc)],['Notes',esc(n.notes)],...extraRows(n)]))+pChanges(n)+
+      pSec('Teams within it',pList('teams',n.kids.filter(k=>S.doc.nodes[k].type==='team').map(teamRow)))+pSec('Members',pList('members',directSeats(n).map(seatRow)))+
+      groupFacts(seatsUnderAll(n.id),directSeats(n))+`<div class="psec">Skills held in this team</div>`+
       (skillGroups().map(g=>block(g,Object.keys(c).filter(k=>G[k]===g).sort((a,b)=>c[b]-c[a]||a.localeCompare(b)).map(k=>chip(k,` <b>${c[k]}</b>`)).join(''))).join('')||'<div class="hlabel">No skills recorded.</div>');
   }else{
     const rows=S.SK.by[n.id]||[], has={}; rows.forEach(r=>{ has[r.skill]=r; });
-    const mine=S.D.info[n.id].tags, low=mine.map(t=>t.toLowerCase());
+    const mineHR=S.D.info[n.id], mine=mineHR.tags, low=mine.map(t=>t.toLowerCase());
     const hc=headcount([n.id]);
-    html=`<h4>${esc(n.person||'(no name)')}</h4><div class="sub2">${esc(n.title)}</div>${hc.all?hcBlock(hc,'in their reporting line')+spanLine(n):''}<div class="hlabel">Tags</div><div class="hgroup">`+
+    const now=isoDay(new Date()), p=mineHR, m=S.mgr[n.id], gap=iso=>iso===now?'today':iso>now?'in '+howLong(now,iso):howLong(iso,now), tags=statusTags(p);
+    const day=(iso,raw,ago)=>iso?fmtDate(iso)+aside(gap(iso)+(iso<now?ago:'')):esc(raw);
+    html=`<h4>${esc(n.person||'(no name)')}</h4><div class="sub2">${esc(n.title)}</div>${tags?`<div class="ptags">${tags}</div>`:''}${hc.all?hcBlock(hc,'in their reporting line')+spanLine(n):''}`+
+      pSec('Details',pRows([...placeRows(n),['Role group',esc(FAM[p.family].label)],['Location',esc(n.loc)],[p.startISO>now?'Starts':'Started',day(p.startISO,n.start,'')],[p.endISO&&p.endISO<now?'Ended':'Ends',day(p.endISO,n.end,' ago')],['Notes',esc(n.notes)],...extraRows(n)]))+
+      (n.hr?pSec('From HR',pRows([['Title',esc(n.hrTitle)],['HR ID',esc(n.hr)],['Directorate',esc(p.hrDir.join(', '))],['Stream',esc(p.hrStream.join(', '))],['Program',esc(p.hrProg.join(', '))],
+        ['Manager',n.hrMgr&&(m&&m.hr?goTo(m.hr):esc(n.hrMgr))+(m&&m.differs?` <span class="tag move">differs from chart</span>${aside(mgrNote(n.id))}`:'')],['Probation',p.probISO>=now&&'until '+day(p.probISO,'','')]])+
+        (ehUrl(n.hr)?`<div class="prow"><a class="eh" href="${ehUrl(n.hr)}" target="_blank" rel="noopener noreferrer">Open in Employment Hero ↗</a></div>`:''),'From the last HR update'):'')+
+      pChanges(n)+pSec('Teams',pList('teams',n.kids.filter(k=>S.doc.nodes[k].type==='team').map(teamRow)))+pSec('Direct reports',pList('reports',directSeats(n).map(seatRow)))+(hc.all?groupFacts(seatsUnderAll(n.id),directSeats(n)):'')+
+      `<div class="psec">Tags</div><div class="hgroup">`+
       mine.map(t=>tagChip(t,` <button class="x" data-untag="${esc(t)}" title="Remove this tag" aria-label="Remove tag ${esc(t)}">×</button>`)).join('')+
       Object.keys(S.tagc).filter(t=>!low.includes(t.toLowerCase())).map(t=>`<button class="chip" data-addtag="${esc(t)}" title="Add this tag">+ ${esc(t)}</button>`).join('')+
-      `</div><input type="text" id="tagq" placeholder="New tag, then Enter" aria-label="New tag">`+xfPanel(n.id);
+      `</div><input type="text" id="tagq" placeholder="New tag, then Enter" aria-label="New tag">`+xfPanel(n.id)+'<div class="psec">Skills</div>';
     if(S.editSk) html+=`<div class="skedit"><input type="search" id="skq" placeholder="Find a skill…" aria-label="Find a skill" value="${esc(S.skq||'')}"><button class="tb" data-skedit="0">Done</button></div>`+
       skillGroups().map(g=>`<div class="skg"><div class="hlabel">${esc(g)}</div>`+Object.keys(G).filter(k=>G[k]===g).map(k=>`<label class="skrow" data-name="${esc(k.toLowerCase())}"><input type="checkbox" data-sk="${esc(k)}"${has[k]?' checked':''}><span>${esc(k)}</span>`+
         (has[k]?`<input type="text" class="skd" data-skd="${esc(k)}" value="${esc(has[k].detail||'')}" placeholder="detail" aria-label="Detail for ${esc(k)}">`:'')+'</label>').join('')+'</div>').join('')+
@@ -1209,7 +1443,7 @@ function renderPanel(){
     else html+=(skillGroups().map(g=>block(g,rows.filter(r=>G[r.skill]===g).map(r=>chip(r.skill,r.detail?` <b>(${esc(r.detail)})</b>`:'')).join(''))).join('')||'<div class="hlabel">No skills recorded.</div>')+
       '<div><button class="tb pedit" data-skedit="1">Edit skills</button></div>';
   }
-  el.innerHTML=html; el.scrollTop=top; filterSkillRows();
+  setPanel(el,html,top); filterSkillRows();
   if(typing&&$('#skq')){ const q=$('#skq'); q.focus(); q.setSelectionRange(q.value.length,q.value.length); }
 }
 // A person's cross-functional teams: each with its share of their time and their role in it, and a list to add another.
@@ -1221,13 +1455,15 @@ function xfPanel(id){
     `<input type="number" class="xpct" data-xpct="${esc(r.team)}" value="${r.pct}" min="0" max="100" step="5" aria-label="Allocation to ${esc(r.team)}, percent">%`+
     `<button class="x" data-xrm="${esc(r.team)}" title="Take them out of this team" aria-label="Remove from ${esc(r.team)}">×</button></div>`).join('');
   const free=x.teams.filter(t=>!mine.has(t.name));
-  return `<div class="hlabel">Cross-functional teams${p.alloc?` · <span class="${p.alloc>100?'over':''}" title="${p.alloc>100?'Over-allocated: more than all of their time':'Share of their time given to cross-functional teams'}">${p.alloc}% allocated</span>`:''}</div>`+rows+
+  return `<div class="psec">Cross-functional teams${p.alloc?` · <span class="${p.alloc>100?'over':''}" title="${p.alloc>100?'Over-allocated: more than all of their time':'Share of their time given to cross-functional teams'}">${p.alloc}% allocated</span>`:''}</div>`+rows+
     `<select class="tb" id="xjoin" aria-label="Add to a cross-functional team"><option value="">Add to a team…</option>`+
     free.map(t=>`<option value="${esc(t.name)}">${esc(t.name)}${t.group?' · '+esc(t.group):''}</option>`).join('')+'<option value="\u0001new">New team…</option></select>';
 }
 function filterSkillRows(){ const q=(S.skq||'').trim().toLowerCase(); document.querySelectorAll('#skpanel .skrow').forEach(r=>{ r.style.display=!q||r.dataset.name.includes(q)?'':'none'; });
   document.querySelectorAll('#skpanel .skg').forEach(g=>{ g.style.display=[...g.querySelectorAll('.skrow')].some(r=>!r.style.display)?'':'none'; }); }
 $('#skpanel').addEventListener('click',e=>{
+  if(e.target.closest('#skclose')) return select(null);
+  const go=e.target.closest('[data-go]'); if(go) return focusNode(go.dataset.go);
   const mt=e.target.closest('[data-mtag]'), ms=e.target.closest('[data-msk]'), mx=e.target.closest('[data-mxt]'), xr=e.target.closest('[data-xrm]');
   if(mt) return bulkTag(mt.dataset.mtag);
   if(ms) return bulkSkill(ms.dataset.msk);
@@ -1290,8 +1526,7 @@ function openXDlg(name,ctx){
   $('#xdh').textContent=t?'Edit cross-functional team':'New cross-functional team';
   f.value=t?t.name:''; xform.xgroup.value=t?t.group:(ctx&&ctx.group)||''; xform.xpurpose.value=t?t.purpose:'';
   $('#xgroups').innerHTML=[...new Set(x.teams.map(u=>u.group).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('');
-  $('#xdnote').textContent=t?(n?`${n} member${n>1?'s':''}. Deleting the team takes them out of it; it changes nothing in the reporting line.`:'Nobody is in this team yet.')
-    :inScenario()?`It is added to ${scName()} only.`:S.plan.list.length>1?'It is added to the baseline, and to the scenarios that have not changed their teams.':'';
+  $('#xdnote').textContent=t?(n?`${n} member${n>1?'s':''}. Deleting the team takes them out of it; it changes nothing in the reporting line.`:'Nobody is in this team yet.'):'';
   $('#xddel').classList.toggle('hidden',!t);
   f.oninput=()=>{ const v=f.value.trim(), o=v&&xfTeam(x,v); f.setCustomValidity(!v?'Give it a name':o&&o!==t?'There is already a team with this name':''); }; f.oninput();
   xdlg.returnValue=''; xdlg.showModal(); f.select();
@@ -1318,7 +1553,7 @@ document.addEventListener('click',e=>{
 const fdlg=$('#fdlg'), fform=$('#fform');
 function openFamDlg(){
   const n={}; S.D.people.forEach(p=>{ n[p.roleName]=(n[p.roleName]||0)+1; });
-  const roles=[...new Set(allDocs().flatMap(d=>Object.values(d.nodes).filter(x=>x.type!=='team').map(x=>roleName(x.title))))].filter(Boolean)
+  const roles=[...new Set(Object.values(S.doc.nodes).filter(x=>x.type!=='team').map(x=>roleName(x.title)))].filter(Boolean)
     .sort((a,b)=>FAMS.findIndex(f=>f.k===famOf(a))-FAMS.findIndex(f=>f.k===famOf(b))||(n[b]||0)-(n[a]||0)||a.localeCompare(b));
   $('#fbody').innerHTML=roles.map(r=>{ const auto=autoFam(r), set=FAM[FAM_SET[r]]?FAM_SET[r]:'';
     return `<tr><td>${esc(r)}</td><td class="n">${n[r]||'·'}</td><td><select data-role="${esc(r)}" class="${set?'':'auto'}" aria-label="Group for ${esc(r)}">`+
@@ -1352,9 +1587,9 @@ $('#famedit').onclick=openFamDlg;
 document.addEventListener('click',e=>{ if(e.target.closest('[data-famedit]')) openFamDlg(); });
 function setView(v){
   S.view=v; try{ localStorage.setItem(VIEW_KEY,v); }catch(e){}
-  document.body.classList.toggle('lx',v==='logical');
+  document.body.classList.toggle('lx',v==='logical'); document.body.classList.toggle('dx',v==='dir');
   document.querySelectorAll('#viewsw button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
-  $('#sortall').classList.toggle('hidden',v==='logical'); $('#xmenu').classList.toggle('hidden',v!=='logical');
+  $('#sortall').classList.toggle('hidden',v!=='org'); $('#xmenu').classList.toggle('hidden',v!=='logical');
   if(S.doc){ renderChart(); placeSel(); fit(); }
 }
 document.querySelectorAll('#viewsw button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
@@ -1365,9 +1600,9 @@ const selbar=$('#selbar');
 function placeSel(){
   const n=S.doc&&S.sel&&S.doc.nodes[S.sel], show=!!n&&S.tab==='chart'&&!drag, m=isMulti();
   selbar.classList.toggle('hidden',!show);
-  ['#addseat','#addteam','#sortsel','#convert'].forEach(s=>$(s).classList.toggle('hidden',m||S.view==='logical'));   // reporting-line edits
-  $('#movesel').classList.toggle('hidden',S.view==='logical');
-  if(show) $('#dup').classList.toggle('hidden',S.view==='logical'||!selSeats().length);
+  ['#addseat','#addteam','#sortsel','#convert'].forEach(s=>$(s).classList.toggle('hidden',m||S.view!=='org'));   // reporting-line edits
+  $('#movesel').classList.toggle('hidden',S.view!=='org');
+  if(show) $('#dup').classList.toggle('hidden',S.view!=='org'||!selSeats().length);
   if(show&&!m){ const t=n.type==='team', c=$('#convert');
     c.textContent=t?'→ Person':'→ Team';
     c.title=t?'Turn this team into a person, so it is drawn as a card with what is under it as reports':'Turn this person into a team, with their reports as its members'; }
@@ -1386,7 +1621,19 @@ function setSel(ids,primary){
 function select(id,add){
   if(add&&id){ const m=[...S.many]; if(S.many.has(id)){ const rest=m.filter(x=>x!==id); setSel(rest,S.sel===id?rest[rest.length-1]||null:S.sel); } else setSel([...m,id],id); }
   else setSel(id?[id]:[]);
-  markSel(); updateBar();
+  markSel(); updateBar(); if(id&&!add) reveal(id);
+}
+// The panel opening narrows the chart. If that cuts off the card just picked, the chart slides over; not at once, so that
+// a double-click still lands on the same card.
+let revealing=0;
+function reveal(id){
+  clearTimeout(revealing);
+  revealing=setTimeout(()=>{ const c=cv.querySelector(`.sel[data-id="${CSS.escape(id)}"],.sel>[data-id="${CSS.escape(id)}"]`);
+    if(S.sel!==id||drag||pan||pend||!c||!c.checkVisibility()||document.querySelector('dialog[open]')) return;
+    const r=c.getBoundingClientRect(), v=vp.getBoundingClientRect(), below=$('#skpanel').getBoundingClientRect().top>=v.bottom-1;   // on a phone the panel is underneath
+    const by=below?Math.min(r.bottom-v.bottom+16,r.top-v.top-16):Math.min(r.right-v.right+16,r.left-v.left-16); if(by<=0) return;
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches){ cv.style.transition='transform .25s'; setTimeout(()=>{ cv.style.transition=''; },300); }
+    V[below?'y':'x']-=by; applyView(); },350);
 }
 function markSel(){ cv.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
   S.many.forEach(id=>cv.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(e=>(e.closest('.thead')?e.parentElement:e).classList.add('sel'))); }   // the logical layout can list someone more than once
@@ -1412,7 +1659,8 @@ function renderMulti(el){
     if(skillGroups().length) html+=`<select class="tb" id="mskadd" aria-label="Give a skill to all selected"><option value="">Give all of them a skill…</option>`+
       skillGroups().map(g=>`<optgroup label="${esc(g)}">${Object.keys(G).filter(k=>G[k]===g&&sc[k]!==n).map(k=>`<option>${esc(k)}</option>`).join('')}</optgroup>`).join('')+'</select>';
   }
-  el.innerHTML=html+`<div class="mrow">${n?'<button class="tb" data-medit="1">Edit details…</button>':''}<button class="tb" data-mclear="1">Clear selection</button></div>`;
+  html+=pSec('Selected',pList('sel',[...S.many].filter(id=>S.doc.nodes[id]).map(id=>S.doc.nodes[id].type==='team'?teamRow(id):seatRow(id))))+(n?groupFacts(ids,S.many.size>LIST_MAX?S.D.people.map(p=>p.id):ids):'');
+  setPanel(el,html+`<div class="mrow">${n?'<button class="tb" data-medit="1">Edit details…</button>':''}<button class="tb" data-mclear="1">Clear selection</button></div>`,el.scrollTop);
 }
 function bulkTag(t){ const ids=selSeats(), lt=t.toLowerCase(), all=ids.every(id=>S.D.info[id].tags.some(x=>x.toLowerCase()===lt));
   commit(()=>ids.forEach(id=>setTag(S.doc,id,t,!all))); }
@@ -1424,11 +1672,12 @@ function bulkXT(t){ const ids=selSeats(), all=ids.every(id=>S.D.info[id].xf.some
 
 /* ---------- filters: one set of picks drives the chart highlight and the People list ---------- */
 // Picked values within a group are alternatives; groups combine. A group with nothing picked does not filter.
-const F={q:'',vacant:false,all:false,sel:{family:new Set(),loc:new Set(),role:new Set(),stream:new Set(),team:new Set(),xteam:new Set(),status:new Set(),tag:new Set(),skill:new Set()}};
-const isChanged=p=>{ const o=S.ref[p.id]; return !o||o.sup!==S.doc.nodes[p.id].sup; };
+const F={q:'',vacant:false,all:false,sel:{family:new Set(),loc:new Set(),role:new Set(),stream:new Set(),team:new Set(),hrdir:new Set(),hrstream:new Set(),hrprog:new Set(),xteam:new Set(),status:new Set(),tag:new Set(),skill:new Set()}};
+const isChanged=p=>{ const o=S.doc.orig[p.id]; return !o||o.sup!==S.doc.nodes[p.id].sup; };
 const DIMS=[['family','Role group',p=>[FAM[p.family].label]],['loc','Location',p=>[p.loc||'(not set)']],['role','Role',p=>[p.roleName]],['stream','Stream',p=>[p.stream]],['team','Team',p=>[p.team]],
+  ['hrdir','Directorate',p=>p.hrDir],['hrstream','HR stream',p=>p.hrStream],['hrprog','Program',p=>p.hrProg],   // from HR; open seats have none
   ['xteam','Cross-functional team',p=>p.xf.length?p.xf.map(r=>r.team):S.doc.xf.teams.length?[NO_XT]:[]],
-  ['status','Status',p=>[p.vacant&&'Vacant',p.starting&&'Starting',p.leaving&&'Leaving',p.moving&&'Relocating',isChanged(p)&&'Changed'].filter(Boolean)],
+  ['status','Status',p=>[p.vacant&&'Vacant',p.starting&&'Starting',p.leaving&&'Leaving',p.onProb&&'On probation',p.moving&&'Relocating',isChanged(p)&&'Changed',S.mgr[p.id]&&S.mgr[p.id].differs&&'Manager differs from HR'].filter(Boolean)],
   ['tag','Tag',p=>p.tags],
   ['skill','Skill',p=>p.skills||[]]];
 const hlActive=()=>!!F.q||DIMS.some(([k])=>F.sel[k].size);
@@ -1492,57 +1741,35 @@ document.querySelectorAll('.fclear').forEach(b=>b.onclick=()=>{ F.q=F.rawq=''; D
 $('#pvac').onchange=e=>{ F.vacant=e.target.checked; filtersChanged(); };
 
 /* ---------- chart ---------- */
-// In a scenario with "Show changes" on, the chart is marked against the baseline: a faded card where each seat or team
-// sat in the baseline but no longer does, "from …" on whatever moved in, "edited" on changed details, and team headers
-// with their headcount and skill changes. Nothing is marked in the baseline itself.
+// Where a seat or team sits, in a few words.
+// HR groupings in a small space: someone across more than two is summed up, with the full list on hover.
+const hrShort=(vs,many)=>vs.length>2?`<span title="${esc(vs.join(', '))}">${vs.length} ${many}</span>`:esc(vs.join(', '));
 const placeName=(doc,id)=>{ const N=doc.nodes, a=N[N[id].sup]; return !a?'top level':a.type==='team'?a.title||'(unnamed team)':'under '+(a.person||a.title); };
-const FLABEL={title:'Title',person:'Name',hiring:'Hiring',loc:'Location',notes:'Notes',start:'Start date',end:'End date',tags:'Tags'};
-function chartDiff(){
-  if(!inScenario()||!S.showDiff) return null;
-  const B=baseDoc(), BN=B.nodes, N=S.doc.nodes, after={}, by={};
-  // after[pid][prev] lists the baseline seats to show faded under pid, just after child prev ('' for first).
-  walk(B,o=>{ const n=N[o.id]; if(n&&n.sup===o.sup) return; const pid=o.sup; if(pid&&!N[pid]) return;
-    const k=sibs(B,pid), to=sibs(S.doc,pid); let prev='';
-    for(let i=k.indexOf(o.id)-1;i>=0;i--) if(to.includes(k[i])){ prev=k[i]; break; }
-    const a=after[pid]=after[pid]||{}; (a[prev]=a[prev]||[]).push(o.id); });
-  S.skills.rows.forEach(r=>{ (by[r.id]=by[r.id]||[]).push(r.skill); });
-  // People (not open seats) anywhere under a team, and how many of them hold each skill.
-  const agg=(doc,id)=>{ const r={ppl:0,sk:{}}; (function go(x){ x.kids.forEach(k=>{ const n=doc.nodes[k];
-    if(n.type!=='team'&&!isVacant(n)){ r.ppl++; (by[k]||[]).forEach(s=>{ r.sk[s]=(r.sk[s]||0)+1; }); } go(n); }); })(doc.nodes[id]); return r; };
-  return {B,after,agg};
-}
-// A seat's card. o: flag (tags marking changes), tog (the collapse button) and mv (moved in) for the reporting layout;
+const probTag=p=>`<span class="tag prob" title="On probation until ${fmtDate(p.probISO)}, from the last HR update">Probation to ${fmtDate(p.probISO)}</span>`;
+// A seat's card. o: flag (tags marking changes) and tog (the collapse button) for the reporting layout;
 // xt (which cross-functional team this copy of the card is listed under) and meta (tags it adds) for the logical one.
 function seatCard(n,axis,o){
   const p=S.D.info[n.id], hl=hlActive();
-  return `<div class="card${p.vacant?' vac':''}${S.many.has(n.id)?' sel':''}${p.endTag?' leaver':p.startTag?' starter':''}${hl?(hlMatch(p)?' hit':' dim'):''}${o.mv?' mvin':''}" data-id="${esc(n.id)}" data-axis="${axis}"${o.xt!=null?` data-xt="${esc(o.xt)}"`:''} style="--role:${S.colors.color[p.roleName]||'var(--line)'};--role-ink:var(--fi-${p.family},var(--panel))">`+
+  return `<div class="card${p.vacant?' vac':''}${S.many.has(n.id)?' sel':''}${p.endTag?' leaver':p.startTag?' starter':''}${hl?(hlMatch(p)?' hit':' dim'):''}" data-id="${esc(n.id)}" data-axis="${axis}"${o.xt!=null?` data-xt="${esc(o.xt)}"`:''} style="--role:${S.colors.color[p.roleName]||'var(--line)'};--role-ink:var(--fi-${p.family},var(--panel))">`+
     `<div class="nm">${SHOW.badge&&FAM[p.family].mono?`<span class="mono" title="${FAM[p.family].label}">${FAM[p.family].mono}</span>`:''}<span${SHOW.title?'':` title="${esc(n.title)}"`}>${esc(n.person||'(no name)')}</span></div>${SHOW.title?`<div class="ti">${esc(n.title)}</div>`:''}`+   // a hidden title still shows on hover
-    `<div class="meta">${o.meta||''}${SHOW.loc&&n.loc?`<span class="tag loc">${esc(n.loc)}</span>`:''}${p.vacant&&!VOCAB.vacant.test(n.person)?'<span class="tag vac">Hiring</span>':''}${SHOW.dates&&p.startTag?`<span class="tag nz">${esc(p.startTag)}</span>`:''}${SHOW.dates&&p.endTag?`<span class="tag gap">${esc(p.endTag)}</span>`:''}${SHOW.tags?p.tags.map(t=>tagChip(t)).join(''):''}${SHOW.skills&&p.skills.length?`<span class="tag sk" title="${esc(p.skills.join(', '))}">${p.skills.length} skill${p.skills.length>1?'s':''}</span>`:''}${o.flag||''}</div>`+
+    `<div class="meta">${o.meta||''}${SHOW.loc&&n.loc?`<span class="tag loc">${esc(n.loc)}</span>`:''}${SHOW.hrdir&&S.view!=='dir'&&p.hrDir.length?`<span class="tag">${hrShort(p.hrDir,'directorates')}</span>`:''}${SHOW.hrstream&&S.view!=='dir'&&p.hrStream.length?`<span class="tag">${hrShort(p.hrStream,'HR streams')}</span>`:''}${p.vacant&&!VOCAB.vacant.test(n.person)?'<span class="tag vac">Hiring</span>':''}${SHOW.dates&&p.startTag?`<span class="tag nz">${esc(p.startTag)}</span>`:''}${SHOW.dates&&p.endTag?`<span class="tag gap">${esc(p.endTag)}</span>`:''}${SHOW.prob&&p.onProb?probTag(p):''}${SHOW.tags?p.tags.map(t=>tagChip(t)).join(''):''}${SHOW.skills&&p.skills.length?`<span class="tag sk" title="${esc(p.skills.join(', '))}">${p.skills.length} skill${p.skills.length>1?'s':''}</span>`:''}${o.flag||''}</div>`+
     (SHOW.notes&&n.notes?`<div class="nt">${esc(n.notes)}</div>`:'')+(o.tog||'')+'</div>';
 }
 const fmtFte=v=>String(Math.round(v*10)/10);
 // The logical layout: the cross-functional teams side by side, those sharing a group boxed together, each listing its
 // members with their role, allocation and where they sit in the reporting line. Someone in two teams is listed in both.
-// Everyone in none comes last, grouped by their reporting team, ready to be dragged in. In a scenario with "Show changes"
-// on, it is marked against the baseline's teams: who joined, who left (faded), allocation and FTE changes.
+// Everyone in none comes last, grouped by their reporting team, ready to be dragged in.
 function renderLogical(){
   const d=S.doc, N=d.nodes, x=d.xf, info=S.D.info, hl=hlActive();
-  const B=inScenario()&&S.showDiff?baseDoc():null, mk=(id,t)=>id+'\u0001'+t, was={}, now={};
-  if(B) B.xf.rows.forEach(r=>{ was[mk(r.id,r.team)]=r; });
-  x.rows.forEach(r=>{ now[mk(r.id,r.team)]=r; });
   const by={}; x.rows.forEach(r=>{ if(info[r.id]) (by[r.team]=by[r.team]||[]).push(r); });
   const tog=key=>`<button class="tog" data-tog="${esc(key)}" title="${S.collapsed.has(key)?'Expand':'Collapse'}">${S.collapsed.has(key)?'+':'–'}</button>`;
   const order=(a,b)=>{ const p=info[a.id], q=info[b.id]; return (!a.role-!b.role)||a.role.localeCompare(b.role)||p.roleName.localeCompare(q.roleName)||p.vacant-q.vacant||p.person.localeCompare(q.person); };
   const fte=(rows,vac)=>rows.reduce((s,r)=>s+(vac(r)?0:r.pct),0)/100;
-  const member=r=>{ const p=info[r.id], o=B&&was[mk(r.id,r.team)], moved=o&&o.pct!==r.pct;
+  const member=r=>{ const p=info[r.id];
     const meta=(r.role?`<span class="tag xr">${esc(r.role)}</span>`:'')+
       `<span class="tag loc" title="In the reporting line: ${esc(p.stream)}${p.team!==NO_TEAM?' · '+esc(p.team):''}">${esc(homeOf(p))}</span>`+
-      (r.pct!==100||p.alloc>100||moved?`<span class="tag ${p.alloc>100?'gap':'move'}" title="${p.alloc>100?`Over-allocated: ${p.alloc}% across their teams`:`${p.alloc}% of their time is in cross-functional teams`}">${moved?o.pct+'% → ':''}${r.pct}%</span>`:'')+
-      (B&&!o?'<span class="tag nz" title="Not in this team in the baseline">joined</span>':'');
+      (r.pct!==100||p.alloc>100?`<span class="tag ${p.alloc>100?'gap':'move'}" title="${p.alloc>100?`Over-allocated: ${p.alloc}% across their teams`:`${p.alloc}% of their time is in cross-functional teams`}">${r.pct}%</span>`:'');
     return seatCard(N[r.id],'v',{xt:r.team,meta}); };
-  const left=r=>{ const o=B.nodes[r.id];
-    return `<div class="card ghostc${N[r.id]?'':' gone'}" title="In this team in the baseline"><div class="nm">${esc(o.person||'(no name)')}</div><div class="ti">${esc(o.title)}</div>`+
-      `<div class="meta"><span class="tag gap">${N[r.id]?'Left the team':'Removed'}</span></div></div>`; };
   const column=t=>{ const ms=(by[t.name]||[]).slice().sort(order), vac=r=>info[r.id].vacant, ppl=ms.filter(r=>!vac(r)), open=ms.length-ppl.length, key='xt:'+t.name;
     // The same coverage marking as a reporting team: with a skill picked, how many hold it and how many of those are staying.
     const cov=F.sel.skill.size>0&&ppl.length>0, pure=cov&&!F.q&&DIMS.every(([k])=>k==='skill'||!F.sel[k].size), hit=hl?ppl.filter(r=>hlMatch(info[r.id])):[], hits=hit.length, stay=hit.filter(r=>stays(info[r.id])).length;
@@ -1550,17 +1777,12 @@ function renderLogical(){
     // The role mix: a bar in the header, and under it each group's count.
     const fc={}; ppl.forEach(r=>{ const k=info[r.id].family; fc[k]=(fc[k]||0)+1; });
     const mix=FAMS.filter(f=>fc[f.k]).map(f=>`<span class="fam-${f.k}"><i></i>${f.label} ${fc[f.k]}</span>`).join('');
-    let diff='';
-    if(B){ const bt=xfTeam(B.xf,t.name), br=B.xf.rows.filter(r=>r.team===t.name), bv=r=>isVacant(B.nodes[r.id]), bf=fte(br,bv), nf=fte(ms,vac);
-      diff=!bt?'<span class="tag nz" title="Not in the baseline">new</span>':bf!==nf?`<span class="tag move" title="FTE in the baseline → in this scenario">${fmtFte(bf)} → ${fmtFte(nf)} FTE</span>`:''; }
-    const gone=B?B.xf.rows.filter(r=>r.team===t.name&&!now[mk(r.id,r.team)]):[];
-    const body=ms.map(member).join('')+gone.map(left).join('');
     return `<div class="team xteam${pure&&hits<2?' cov'+hits:''}" data-xteam="${esc(t.name)}"><div class="thead">`+
       `<span class="tn">${esc(t.name)}</span><button class="xe" data-xedit="${esc(t.name)}" title="Rename, regroup or delete this team" aria-label="Edit ${esc(t.name)}">✎</button>${tog(key)}`+
-      `${diff}${tag}<span class="tc">${ppl.length} ${ppl.length===1?'person':'people'} · ${fmtFte(fte(ms,vac))} FTE${open?' + '+open+' open':''}</span></div>`+
+      `${tag}<span class="tc">${ppl.length} ${ppl.length===1?'person':'people'} · ${fmtFte(fte(ms,vac))} FTE${open?' + '+open+' open':''}</span></div>`+
       (mix&&!S.collapsed.has(key)?`<div class="fkey">${mix}</div>`:'')+
       (t.purpose&&!S.collapsed.has(key)?`<div class="xp">${esc(t.purpose)}</div>`:'')+
-      (S.collapsed.has(key)?'':`<div class="tbody">${body||'<div class="empty">Drop people here</div>'}</div>`)+'</div>'; };
+      (S.collapsed.has(key)?'':`<div class="tbody">${ms.map(member).join('')||'<div class="empty">Drop people here</div>'}</div>`)+'</div>'; };
   // Teams without a group stand alone; a group's teams are boxed together where its first team is.
   const out=[], seen=new Set();
   x.teams.forEach(t=>{ if(!t.group) return out.push(column(t)); if(seen.has(t.group)) return; seen.add(t.group);
@@ -1569,7 +1791,7 @@ function renderLogical(){
     out.push(`<div class="team group"><div class="thead"><span class="tn">${esc(t.group)}</span>${tog(key)}<span class="tc">${ts.length} team${ts.length>1?'s':''} · ${[...ids].filter(id=>!info[id].vacant).length} people · ${fmtFte(f)} FTE</span></div>`+
       (S.collapsed.has(key)?'':`<div class="gbody">${ts.map(column).join('')}<button class="tb xadd" data-xadd="${esc(t.group)}" title="Add a team to ${esc(t.group)}">+ Team</button></div>`)+'</div>'); });
   out.push(x.teams.length?'<button class="tb xadd" data-xadd="" title="Add a cross-functional team">+ Cross-functional team</button>'
-    :'<div class="xintro"><b>No cross-functional teams yet.</b><br>Add one, then drag people into it from the list of everyone not in a team. Each person can be in several teams, with a share of their time in each. The teams are saved in the workbook alongside the chart, separately for each scenario.<br><button class="tb" data-xadd="">+ Cross-functional team</button></div>');
+    :'<div class="xintro"><b>No cross-functional teams yet.</b><br>Add one, then drag people into it from the list of everyone not in a team. Each person can be in several teams, with a share of their time in each. The teams are saved in the workbook alongside the chart.<br><button class="tb" data-xadd="">+ Cross-functional team</button></div>');
   // Everyone in no team, grouped by where they sit in the reporting line, in chart order.
   const none=S.D.people.filter(p=>!p.xf.length), homes=[], hm={};
   none.forEach(p=>{ const h=p.stream+(p.team!==NO_TEAM?' · '+p.team:''); if(!hm[h]){ hm[h]=[]; homes.push(h); } hm[h].push(p); });
@@ -1577,67 +1799,71 @@ function renderLogical(){
     (S.collapsed.has(key)?'':`<div class="gbody">${homes.map(h=>`<div class="team"><div class="thead"><span class="tn">${esc(h)}</span><span class="tc">${hm[h].length}</span></div><div class="tbody">${hm[h].map(p=>seatCard(N[p.id],'v',{xt:''})).join('')}</div></div>`).join('')}</div>`)+'</div>'); }
   cv.innerHTML=out.join('');
 }
+// The directorate layout: a box for each directorate HR has, and in it a column for each stream, listing people in chart
+// order with where they sit on this chart. It only shows what HR says. Open seats are not in HR, so they come last.
+function renderDirView(){
+  const N=S.doc.nodes, hl=hlActive(), P=S.D.people.filter(p=>!p.vacant), open=S.D.people.filter(p=>p.vacant), shut=k=>S.collapsed.has(k);
+  if(!S.hrCols.includes('hrdir')){ cv.innerHTML='<div class="xintro"><b>No directorates yet.</b><br>They come from the HR system. Run <b>Update from HR</b> with its CSV export, and everyone it finds gets their directorate, stream and program.<br><button class="tb" data-hrgo="1">Update from HR…</button></div>'; return; }
+  const tog=k=>`<button class="tog" data-tog="${esc(k)}" title="${shut(k)?'Expand':'Collapse'}">${shut(k)?'+':'–'}</button>`;
+  const hits=ps=>{ const n=hl?ps.filter(hlMatch).length:0; return n?`<span class="tag vac" title="Highlighted here">${n}</span>`:''; };
+  const count=ps=>{ const l=ps.filter(p=>p.leaving).length; return `<span class="tc">${ps.length} ${ps.length===1?'person':'people'}${l?` · ${l} leaving`:''}</span>`; };
+  const card=(p,home)=>seatCard(N[p.id],'v',{meta:(home?`<span class="tag loc" title="On this chart: ${esc(p.stream)}${p.team!==NO_TEAM?' · '+esc(p.team):''}">${esc(homeOf(p))}</span>`:'')+
+    (home&&p.hrDir.length>1?`<span class="tag">${hrShort(p.hrDir,'directorates')}</span>`:'')+(home&&p.hrStream.length>1?`<span class="tag">${hrShort(p.hrStream,'streams')}</span>`:'')});
+  const PER=14, column=(key,name,ps,home,head)=>{ const cols=Math.ceil(ps.length/PER), size=Math.ceil(ps.length/cols);
+    return `<div class="team dcol" style="width:${(key&&shut(key)?1:cols)*224+9}px"><div class="thead"><span class="tn">${esc(name)}</span>${key?tog(key):''}${hits(ps)}${head}</div>`+
+      (key&&shut(key)?'':`<div class="tbody">${Array.from({length:cols},(_,i)=>`<div class="dstack">${ps.slice(i*size,(i+1)*size).map(p=>card(p,home)).join('')}</div>`).join('')}</div>`)+'</div>'; };
+  const out=byDir(P).map(({d,streams})=>{ const key='d:'+d, all=streams.flatMap(x=>x.ps);
+    return `<div class="team group"><div class="thead"><span class="tn">${esc(d)}</span>${tog(key)}${hits(all)}${count(all)}</div>`+
+      (shut(key)?'':`<div class="gbody">${streams.map(x=>column(key+'|'+x.s,x.s,x.ps,true,count(x.ps))).join('')}</div>`)+'</div>'; });
+  if(open.length){ const key='d:', hm={}; open.forEach(p=>{ const h=p.stream+(p.team!==NO_TEAM?' · '+p.team:''); (hm[h]=hm[h]||[]).push(p); });
+    out.push(`<div class="team group xnone"><div class="thead"><span class="tn">Open seats (not in HR)</span>${tog(key)}${hits(open)}<span class="tc">${open.length} open</span></div>`+
+      (shut(key)?'':`<div class="gbody">${Object.entries(hm).map(([h,ps])=>column('',h,ps,false,`<span class="tc">${ps.length}</span>`)).join('')}</div>`)+'</div>'); }
+  cv.innerHTML=out.join('');
+}
+cv.addEventListener('click',e=>{ if(e.target.closest('[data-hrgo]')) $('#hrpick').click(); });
 function renderChart(){
   if(S.view==='logical') return renderLogical();
-  const d=S.doc, N=d.nodes, info=S.D.info, hl=hlActive(), X=chartDiff(), G=X?X.after:{};
+  if(S.view==='dir') return renderDirView();
+  const d=S.doc, N=d.nodes, info=S.D.info, hl=hlActive();
   const seatsUnder=n=>n.kids.reduce((s,k)=>s+(N[k].type==='team'?0:1)+seatsUnder(N[k]),0);
   const tog=n=>n.kids.length?`<button class="tog" data-tog="${esc(n.id)}" title="${S.collapsed.has(n.id)?'Expand':'Collapse'}">${S.collapsed.has(n.id)?'+'+seatsUnder(n):'–'}</button>`:'';
-  const movedIn=n=>{ const o=S.ref[n.id]; return !!o&&o.sup!==n.sup; };
-  const flag=n=>{ const o=S.ref[n.id]; if(!o) return '<span class="tag nz">new</span>';
-    if(X){ const b=X.B.nodes[n.id], ed=FIELDS.filter(f=>(b[f]||'')!==(n[f]||'')).map(f=>`${FLABEL[f]}: ${b[f]||'(blank)'} → ${n[f]||'(blank)'}`);
-      return (o.sup!==n.sup?`<span class="tag move" title="Where it was in the baseline">from ${esc(placeName(X.B,n.id))}</span>`:'')+(ed.length?`<span class="tag loc" title="${esc(ed.join('\n'))}">edited</span>`:''); }
+  const flag=n=>{ const o=d.orig[n.id]; if(!o) return '<span class="tag nz">new</span>';
     return o.sup!==n.sup?`<span class="tag move" title="Was under ${esc(o.sup&&N[o.sup]?(N[o.sup].type==='team'?N[o.sup].title:N[o.sup].person):'nobody')}">moved</span>`:''; };
-  // A child list with the baseline's faded seats placed among it: [{k: id} | {g: id}].
-  const at=(pid,prev)=>((G[pid]||{})[prev]||[]).map(g=>({g}));
-  const kidsOf=(pid,kids)=>[...at(pid,''),...kids.flatMap(k=>[{k},...at(pid,k)])];
-  const ghost=id=>{ const o=X.B.nodes[id], n=N[id], tm=o.type==='team';
-    return `<div class="card ghostc${n?'':' gone'}" title="${tm?'This team':'This seat'} was here in the baseline">`+
-      `<div class="nm">${esc(tm?o.title||'(unnamed team)':o.person||'(no name)')}</div><div class="ti">${esc(tm?'Team':o.title)}</div>`+
-      `<div class="meta">${n?`<span class="tag move">→ ${esc(placeName(d,id))}</span>`:'<span class="tag gap">Removed</span>'}</div></div>`; };
-  const card=(n,axis)=>seatCard(n,axis,{flag:spanTag(n)+flag(n),tog:tog(n),mv:X&&movedIn(n)});
-  // Against the baseline: the headcount if it changed, and skills the team loses, is down to one holder of, or gains.
-  const teamDiff=n=>{ if(!X||!X.B.nodes[n.id]) return '';
-    const a=X.agg(X.B,n.id), b=X.agg(d,n.id), t=[];
-    [...new Set([...Object.keys(a.sk),...Object.keys(b.sk)])].sort((x,y)=>x.localeCompare(y)).forEach(k=>{ const x=a.sk[k]||0, y=b.sk[k]||0;
-      if(x&&!y) t.push([0,'gap','Loses '+k]); else if(x>=2&&y===1) t.push([1,'vac',k+': 1 left']); else if(!x&&y) t.push([2,'nz','Gains '+k]); });
-    t.sort((p,q)=>p[0]-q[0]);
-    return (a.ppl!==b.ppl?`<span class="tag move" title="People in the baseline → in this scenario">${a.ppl} → ${b.ppl} people</span>`:'')+
-      t.slice(0,3).map(([,c,l])=>`<span class="tag ${c}">${esc(l)}</span>`).join('')+
-      (t.length>3?`<span class="tag loc" title="${esc(t.slice(3).map(x=>x[2]).join('\n'))}">+${t.length-3} more</span>`:''); };
+  const card=(n,axis)=>seatCard(n,axis,{flag:spanTag(n)+flag(n),tog:tog(n)});
   const team=(n,axis)=>{ const seats=[]; (function go(x){x.kids.forEach(k=>{ if(N[k].type!=='team') seats.push(info[k]); go(N[k]); });})(n);
     // With a skill picked, each team shows its coverage: how many hold it, how many of those are staying, and a tint for none or one.
     // The count is of people matching the whole highlight, the same people that are ringed. The none / one border is only
     // drawn when skills are the only thing picked, so narrowing by stream, tag or location does not paint other teams as gaps.
     const vac=seats.filter(p=>p.vacant).length, cov=F.sel.skill.size>0&&seats.length>vac, pure=cov&&!F.q&&DIMS.every(([k])=>k==='skill'||!F.sel[k].size), hit=hl?seats.filter(hlMatch):[], hits=hit.length, stay=hit.filter(stays).length;
     const tag=cov?`<span class="tag ${hits?'vac':'gap'}" title="People in this team matching the highlight">${hits} of ${seats.length-vac}${stay<hits?` · ${stay} staying`:''}</span>`:hits?`<span class="tag vac" title="Highlighted in this team">${hits}</span>`:'';
-    const items=S.collapsed.has(n.id)?[]:kidsOf(n.id,n.kids), grp=isGroup(n);
+    const items=S.collapsed.has(n.id)?[]:n.kids, grp=isGroup(n);
     return `<div class="team${grp?' group':''}${S.many.has(n.id)?' sel':''}${pure&&hits<2?' cov'+hits:''}" data-team="${esc(n.id)}"><div class="thead" data-id="${esc(n.id)}" data-axis="${axis}">`+
-      `<span class="tn">${esc(n.title||'(unnamed team)')}</span>${spanTag(n)}${flag(n)}${tag}${teamDiff(n)}<span class="tc">${seats.length-vac}${vac?' + '+vac+' vacant':''}</span>${tog(n)}</div>`+
+      `<span class="tn">${esc(n.title||'(unnamed team)')}</span>${spanTag(n)}${flag(n)}${tag}<span class="tc">${seats.length-vac}${vac?' + '+vac+' vacant':''}</span>${tog(n)}</div>`+
       (S.collapsed.has(n.id)?'':grp?`<div class="gbody">${columns(items).join('')}</div>`
-        :`<div class="tbody">${items.map(x=>x.k?list(N[x.k]):ghost(x.g)).join('')||'<div class="empty">Drop people here</div>'}</div>`)+'</div>'; };
+        :`<div class="tbody">${items.map(k=>list(N[k])).join('')||'<div class="empty">Drop people here</div>'}</div>`)+'</div>'; };
   // A team holding a lead (someone with reports) is a group, such as a stream: its contents are laid out like the chart
   // itself, leads side by side with their teams beneath, rather than as one long list.
   const isGroup=n=>n.kids.some(k=>N[k].type!=='team'&&N[k].kids.length>0);
-  const branch=x=>x.k&&(N[x.k].type==='team'||N[x.k].kids.length>0||!!G[x.k]), leaf=(x,ax)=>x.k?card(N[x.k],ax):ghost(x.g);
+  const branch=k=>N[k].type==='team'||N[k].kids.length>0;
   // Leads and teams each get a column; runs of people without reports between them stack in one column.
   const columns=items=>{ const cols=[];let run=[];
-    const flush=()=>{ if(run.length) cols.push(run.length===1?leaf(run[0],'h'):`<div class="stack">${run.map(x=>leaf(x,'v')).join('')}</div>`); run=[]; };
-    items.forEach(x=>{ if(branch(x)){ flush(); cols.push(tree(N[x.k],'h')); } else run.push(x); }); flush();
+    const flush=()=>{ if(run.length) cols.push(run.length===1?card(N[run[0]],'h'):`<div class="stack">${run.map(k=>card(N[k],'v')).join('')}</div>`); run=[]; };
+    items.forEach(k=>{ if(branch(k)){ flush(); cols.push(tree(N[k],'h')); } else run.push(k); }); flush();
     return cols; };
   // Inside a team everything is an indented list.
   const list=n=>{ if(n.type==='team') return team(n,'v');
-    const items=S.collapsed.has(n.id)?[]:kidsOf(n.id,n.kids);
-    return card(n,'v')+(items.length?`<div class="sub">${items.map(x=>x.k?list(N[x.k]):ghost(x.g)).join('')}</div>`:''); };
+    const items=S.collapsed.has(n.id)?[]:n.kids;
+    return card(n,'v')+(items.length?`<div class="sub">${items.map(k=>list(N[k])).join('')}</div>`:''); };
   // Outside teams: leads and teams sit side by side, runs of people without reports stack in one column.
   const tree=(n,axis)=>{
     if(n.type==='team') return `<div class="node">${team(n,axis)}</div>`;
     let h=`<div class="node">${card(n,axis)}`;
-    const items=S.collapsed.has(n.id)?[]:kidsOf(n.id,n.kids);
+    const items=S.collapsed.has(n.id)?[]:n.kids;
     if(items.length) h+=items.some(branch)?`<div class="kids h">${columns(items).map(c=>`<div class="col">${c}</div>`).join('')}</div>`
-      :`<div class="kids v">${items.map(x=>leaf(x,'v')).join('')}</div>`;
+      :`<div class="kids v">${items.map(k=>card(N[k],'v')).join('')}</div>`;
     return h+'</div>';
   };
-  cv.innerHTML=kidsOf('',d.roots).map(x=>x.k?tree(N[x.k],'h'):`<div class="node">${ghost(x.g)}</div>`).join('')||'<button class="tb first" id="firstseat">+ Add the first person</button>';
+  cv.innerHTML=d.roots.map(k=>tree(N[k],'h')).join('')||'<button class="tb first" id="firstseat">+ Add the first person</button>';
 }
 
 /* ---------- pan & zoom ---------- */
@@ -1660,7 +1886,6 @@ function fit(initial){
   V.k=k; V.x=(vw-w*k)/2; V.y=h*k>vh-32?16:(vh-h*k)/2; applyView();
 }
 vp.addEventListener('wheel',e=>{
-  if(e.target.closest('#skpanel')) return;
   e.preventDefault();
   if(e.ctrlKey||e.metaKey) return zoomAt(e.clientX,e.clientY,Math.exp(-Math.max(-50,Math.min(50,e.deltaY))*.006));
   const u=e.deltaMode?32:1;
@@ -1671,7 +1896,7 @@ vp.addEventListener('wheel',e=>{
 /* ---------- pointer: select, pan, drag to move ---------- */
 let pend=null, pan=null, drag=null; const touches=new Map();
 vp.addEventListener('pointerdown',e=>{
-  if(e.target.closest('button,select,#selbar,#zoombox,#skpanel')) return;
+  if(e.target.closest('button,select,#selbar,#zoombox')) return;
   const el=e.target.closest('[data-id]');
   if(e.pointerType==='touch'){ touches.set(e.pointerId,{x:e.clientX,y:e.clientY}); pend=touches.size===1&&el?{id:el.dataset.id,sx:e.clientX,sy:e.clientY,touch:true}:null; return; }
   const add=e.ctrlKey||e.metaKey||e.shiftKey;
@@ -1717,6 +1942,7 @@ function endMarquee(){
 // Dragging a card that is part of a multi-selection takes the whole selection along, in chart order. Anything already
 // under another selected item travels with that item rather than separately.
 function startDrag(e){
+  if(S.view==='dir') return;   // letting go still selects the card
   if(S.view==='logical') return startXDrag(e);
   let ids=[pend.id];
   if(isMulti()&&S.many.has(pend.id)){ const all=[]; walk(S.doc,n=>{ if(S.many.has(n.id)) all.push(n.id); }); ids=all.filter(id=>!all.some(o=>o!==id&&isUnder(S.doc,id,o))); }
@@ -1797,10 +2023,10 @@ function drop(){
   if(dr.from!=null) return dropX(dr);
   commit(()=>{
     // Each item goes in after the one placed before it, so a multi-selection keeps its order.
-    const T=S.doc.nodes[t.id], into=t.pos==='into', pid=into?t.id:T.sup, out=[], taken=takenIds(); let anchor=t.pos==='after'?t.id:null;
+    const T=S.doc.nodes[t.id], into=t.pos==='into', pid=into?t.id:T.sup, out=[]; let anchor=t.pos==='after'?t.id:null;
     const idx=()=>into?null:anchor?sibs(S.doc,pid).indexOf(anchor)+1:sibs(S.doc,pid).indexOf(t.id);
     ids.forEach(id=>{ let nid=id;
-      if(dup){ const map={}; nid=copy(S.doc,id,pid,idx(),map,taken);   // a copy keeps the original's skills and cross-functional teams
+      if(dup){ const map={}; nid=copy(S.doc,id,pid,idx(),map);   // a copy keeps the original's skills and cross-functional teams
         S.skills.rows.filter(r=>map[r.id]).forEach(r=>S.skills.rows.push({...r,id:map[r.id]}));
         S.doc.xf.rows.filter(r=>map[r.id]).forEach(r=>S.doc.xf.rows.push({...r,id:map[r.id]})); }
       else move(S.doc,id,pid,idx());
@@ -1863,12 +2089,13 @@ dlg.addEventListener('close',()=>{
     Object.assign(v,{person:form.person.value.trim()||(hire?'Vacant':''),loc:form.loc.value.trim(),notes:form.notes.value.trim(),start:form.start.value,end:form.end.value,tags:tagList(form.tags.value).join('; '),hiring:hire?(/yes/i.test(n.hiring)?n.hiring:'Yes'):''});
   }
   if(Object.keys(v).every(k=>v[k]===(n[k]||''))) return;
+  if(n.type!=='team'&&hrKey(v.person)!==hrKey(n.person)) Object.assign(v,NO_HR);   // someone else, as far as we know: the next HR update finds them again
   commit(()=>Object.assign(S.doc.nodes[n.id],v));
 });
 function addNode(type){
   if(!S.sel&&S.doc.roots.length) return;
   const pid=S.sel||''; let id;
-  commit(()=>{ id=add(S.doc,pid,type,takenIds()); S.collapsed.delete(pid); setSel([id]); });
+  commit(()=>{ id=add(S.doc,pid,type); S.collapsed.delete(pid); setSel([id]); });
   openEdit();
 }
 const cdlg=$('#cdlg'); let onOk=null;
@@ -1887,9 +2114,9 @@ function delSel(){
 }
 // Copies each selected person (not their reports) in beside the original, keeping their skills and cross-functional teams.
 function dupSel(){
-  const ids=selSeats(); if(!ids.length||S.view==='logical') return;
-  commit(()=>{ const taken=takenIds(), out=[];
-    ids.forEach(id=>{ const o=S.doc.nodes[id], nid=newId(S.doc,taken), to=sibs(S.doc,o.sup);
+  const ids=selSeats(); if(!ids.length||S.view!=='org') return;
+  commit(()=>{ const out=[];
+    ids.forEach(id=>{ const o=S.doc.nodes[id], nid=newId(S.doc), to=sibs(S.doc,o.sup);
       S.doc.nodes[nid]={...o,id:nid,extra:{...o.extra},kids:[]}; to.splice(to.indexOf(id)+1,0,nid);
       S.skills.rows.filter(r=>r.id===id).forEach(r=>S.skills.rows.push({...r,id:nid}));
       S.doc.xf.rows.filter(r=>r.id===id).forEach(r=>S.doc.xf.rows.push({...r,id:nid}));
@@ -1901,7 +2128,7 @@ function dupSel(){
 const mdlg=$('#mdlg'), mlist=$('#mlist'), mq=$('#mform').mq;
 const nodeLabel=n=>n.type==='team'?(n.title||'(unnamed team)'):(n.person||n.title||'(no name)');
 function moveSel(){
-  if(S.view==='logical') return;
+  if(S.view!=='org') return;
   const sel=selIds().filter(id=>S.doc.nodes[id]); if(!sel.length) return;
   const order=[], walk=id=>{ order.push(id); S.doc.nodes[id].kids.forEach(walk); }; S.doc.roots.forEach(walk);
   const ids=order.filter(id=>sel.includes(id)&&!sel.some(s=>s!==id&&isUnder(S.doc,id,s)));
@@ -1933,8 +2160,8 @@ $('#addteam').onclick=()=>addNode('team');
 function convertSel(){
   const n=S.doc.nodes[S.sel]; if(!n||isMulti()) return;
   commit(()=>{ convert(S.doc,n.id);
-    // Skills belong to a person; drop them once the ID is a person on none of the charts.
-    if(!allDocs().some(d=>d.nodes[n.id]&&d.nodes[n.id].type!=='team')) S.skills.rows=S.skills.rows.filter(r=>r.id!==n.id); });
+    // Skills belong to a person, so a team has none.
+    if(n.type==='team') S.skills.rows=S.skills.rows.filter(r=>r.id!==n.id); });
   openEdit();
 }
 $('#convert').onclick=convertSel;
@@ -1946,6 +2173,7 @@ $('#sortsel').onchange=e=>{ const k=e.target.value; e.target.value=''; sortSel(k
 document.querySelectorAll('[data-sortall]').forEach(b=>b.onclick=()=>commit(()=>sortKids(S.doc,'',b.dataset.sortall,true)));
 $('#collapse').onclick=()=>{
   if(S.view==='logical') S.doc.xf.teams.forEach(t=>S.collapsed.add('xt:'+t.name));
+  else if(S.view==='dir') cv.querySelectorAll('.dcol [data-tog]').forEach(b=>S.collapsed.add(b.dataset.tog));
   else Object.values(S.doc.nodes).forEach(n=>{ if(n.type==='team') S.collapsed.add(n.id); });
   renderChart(); applyView(); };
 $('#expand').onclick=()=>{ S.collapsed.clear(); renderChart(); applyView(); };
@@ -1963,8 +2191,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&drag) return cancelDrag();
   if(e.key==='Escape') closePops();
   if(e.key==='Control'&&drag){ setCopy(true); return updateDrag(drag.cx,drag.cy); }
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&S.doc){ e.preventDefault(); saveBook(e.shiftKey); return; }
-  if(!S.doc||dlg.open||cdlg.open||sdlg.open||xdlg.open||fdlg.open||$('#ndlg').open||$('#scdlg').open||mdlg.open||/^(input|select|textarea)$/i.test(e.target.tagName)) return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&S.doc){ e.preventDefault(); if(!hrdlg.open) saveBook(e.shiftKey); return; }
+  if(!S.doc||dlg.open||cdlg.open||sdlg.open||xdlg.open||fdlg.open||hrdlg.open||$('#ndlg').open||mdlg.open||/^(input|select|textarea)$/i.test(e.target.tagName)) return;
   const mod=e.ctrlKey||e.metaKey, k=e.key.toLowerCase();
   if(mod&&k==='z'){ e.preventDefault(); e.shiftKey?step(S.redo,S.undo):step(S.undo,S.redo); }
   else if(mod&&k==='y'){ e.preventDefault(); step(S.redo,S.undo); }
@@ -1974,7 +2202,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='escape'){ if(S.sel) select(null); }
   else if(k==='delete'||k==='backspace') delSel();
   else if(k==='m'){ if(S.sel){ e.preventDefault(); moveSel(); } }
-  else if(k==='enter'||k==='f2'){ if(S.sel){ e.preventDefault(); openEdit(); } }
+  else if(k==='enter'||k==='f2'){ if(S.sel&&!(k==='enter'&&e.target.closest('#skpanel'))){ e.preventDefault(); openEdit(); } }
   else if(k==='+'||k==='=') zoomMid(1.25);
   else if(k==='-') zoomMid(.8);
   else if(k==='0') fit();
@@ -1992,7 +2220,7 @@ function tbl(head,rows){
   return `<div class="tbl"><table>${h}${b}</table></div>`;
 }
 const cleanTitle=n=>esc(n.title.replace(/\s*\((?:[^)]*(?:leav|start|finish|reloc|moving|new)[^)]*)\)\s*/i,' ').replace(/\s+/g,' ').trim());
-const statusTags=n=>[n.vacant&&'<span class="tag vac">Vacant</span>',n.endTag&&`<span class="tag gap">${esc(n.endTag)}</span>`,n.startTag&&`<span class="tag nz">${esc(n.startTag)}</span>`,n.moving&&`<span class="tag move">${esc(n.moveNote)}</span>`].filter(Boolean).join(' ');
+const statusTags=n=>[n.vacant&&'<span class="tag vac">Vacant</span>',n.endTag&&`<span class="tag gap">${esc(n.endTag)}</span>`,n.startTag&&`<span class="tag nz">${esc(n.startTag)}</span>`,n.onProb&&probTag(n),n.moving&&`<span class="tag move">${esc(n.moveNote)}</span>`].filter(Boolean).join(' ');
 
 
 function renderHead(){
@@ -2006,7 +2234,7 @@ function renderHead(){
   const vac=P.filter(n=>n.vacant), gaps=P.filter(n=>!n.vacant&&n.leaving), moves=P.filter(n=>n.moving);
   const locCount={};P.filter(n=>!n.vacant&&n.loc).forEach(n=>{locCount[n.loc]=(locCount[n.loc]||0)+1;});
   const locs=Object.keys(locCount).sort((a,b)=>locCount[b]-locCount[a]||a.localeCompare(b));
-  $('#kpis').innerHTML=[[P.length,'people'],[streams.filter(hasTeams).length,'streams'],[Object.values(S.doc.nodes).filter(n=>n.type==='team').length,'teams'],[vac.length,'vacant'],[gaps.length,'upcoming gaps'],...locs.map(l=>[locCount[l],l])]
+  $('#kpis').innerHTML=[[P.length,'people'],[streams.filter(hasTeams).length,'streams'],[Object.values(S.doc.nodes).filter(n=>n.type==='team').length,'teams'],[vac.length,'vacant'],[gaps.length,'upcoming gaps'],...(P.some(n=>n.probISO)?[[P.filter(n=>n.onProb).length,'on probation']]:[]),...locs.map(l=>[locCount[l],l])]
     .map(([n,l])=>`<div><b>${n}</b><span>${esc(l)}</span></div>`).join('');
 
   const max=Math.max(1,...streams.map(s=>s.people.length));
@@ -2034,6 +2262,9 @@ function renderHead(){
     return `<h3>Organisation total — ${P.length}</h3>`+tbl([{key:'r',label:'Role'},{key:'n',label:'Count',num:true}],rows);})();
 
   renderXHead();
+  renderDirs();
+  renderMgrs();
+  renderProb();
 
   // vacancies & gaps
   $('#vac-body').innerHTML=vac.length?tbl([{key:'i',label:'#',num:true},{key:'r',label:'Role'},{key:'t',label:'Team'},{key:'s',label:'Stream'}],
@@ -2066,9 +2297,57 @@ function renderXHead(){
     (over.length?'<h3>Over-allocated</h3>'+tbl([{key:'p',label:'Name'},{key:'t',label:'Title'},{key:'a',label:'Allocated',num:true},{key:'x',label:'Teams'}],
       over.map(p=>({cells:{p:esc(p.person),t:cleanTitle(p),a:p.alloc+'%',x:p.xf.map(r=>`${esc(r.team)} ${r.pct}%`).join(', ')}}))):'');
 }
+// People by HR directorate and stream, grouped as in the directorate layout.
+function renderDirs(){
+  const P=S.D.people.filter(p=>!p.vacant), on=S.hrCols.includes('hrdir');
+  $('#dsec').classList.toggle('hidden',!on); if(!on) return;
+  const cells=(d,s,ps)=>{ const c={}; ps.forEach(p=>{ c[p.stream]=(c[p.stream]||0)+1; });
+    return {d,s,n:ps.length,l:ps.filter(p=>p.leaving).length,w:Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b)).map(k=>`${esc(k)} ${c[k]}`).join(', ')}; };
+  const rows=byDir(P).flatMap(({d,streams:ss})=>ss.length===1?[{cells:cells(`<b>${esc(d)}</b>`,esc(ss[0].s),ss[0].ps)}]
+    :[{cells:{...cells(`<b>${esc(d)}</b>`,'All streams',ss.flatMap(x=>x.ps)),w:''}},...ss.map(x=>({cells:cells('',esc(x.s),x.ps)}))]);
+  rows.push({cells:{...cells('Total','',P),w:''},total:true});
+  $('#d-body').innerHTML=tbl([{key:'d',label:'Directorate'},{key:'s',label:'HR stream'},{key:'n',label:'People',num:true},{key:'l',label:'Leaving',num:true},{key:'w',label:'Stream on this chart'}],rows);
+}
+// Everyone whose manager on the chart is not the one HR has, in chart order within each manager on the chart. Those under
+// an open seat come last: HR cannot be told about them until someone fills it.
+function mgrRows(){
+  const N=S.doc.nodes, all=S.D.people.filter(p=>S.mgr[p.id]&&S.mgr[p.id].differs).map(p=>({p,n:N[p.id],m:S.mgr[p.id],boss:N[S.mgr[p.id].chart]})), first={};
+  all.forEach((x,i)=>{ if(!(x.m.chart in first)) first[x.m.chart]=i; });
+  return all.sort((a,b)=>(a.m.kind==='vacant')-(b.m.kind==='vacant')||first[a.m.chart]-first[b.m.chart]);
+}
+const bossName=b=>!b?'(nobody)':isVacant(b)?'Vacant: '+b.title:b.person;
+function renderMgrs(){
+  const known=Object.values(S.mgr).filter(m=>m.kind!=='unknown').length, R=mgrRows();
+  $('#msec').classList.toggle('hidden',!known); if(!known) return;
+  $('#m-note').textContent=R.length?`${R.length} of ${known} people have a different manager here from the one HR had at the last update. The chart may be ahead of HR, so nothing is changed for you.`:`All ${known} people have the same manager here and in HR.`;
+  $('#m-csv').classList.toggle('hidden',!R.length);
+  $('#m-body').innerHTML=R.length?tbl([{key:'p',label:'Name'},{key:'t',label:'Title'},{key:'c',label:'Manager on the chart'},{key:'h',label:'Manager in HR'},{key:'n',label:'Note'}],
+    R.map(({p,n,boss})=>({cells:{p:esc(p.person),t:cleanTitle(p),c:esc(bossName(boss)),h:esc(n.hrMgr),n:esc(mgrNote(p.id))}}))):'';
+}
+// Everyone on probation, the first to finish at the top. Recent starters HR has no probation date for are named, as they
+// would otherwise look as if they had passed.
+const PROB_SOON=30, PROB_USUAL=183;   // days: when a finish is close, and how long probation usually lasts
+function renderProb(){
+  const N=S.doc.nodes, P=S.D.people, now=new Date(), today=isoDay(now), days=iso=>Math.round((Date.parse(iso)-Date.parse(today))/864e5);
+  const known=P.some(p=>p.probISO), R=P.filter(p=>p.onProb).sort((a,b)=>a.probISO.localeCompare(b.probISO)||a.person.localeCompare(b.person));
+  $('#psec').classList.toggle('hidden',!known); if(!known) return;
+  const soon=R.filter(p=>days(p.probISO)<=PROB_SOON).length, next=P.filter(p=>!p.vacant&&p.probISO&&p.startISO>today).length;
+  const blank=P.filter(p=>!p.vacant&&N[p.id].hr&&!p.probISO&&p.startISO&&days(p.startISO)>=-PROB_USUAL&&!(p.endISO&&p.endISO<today)).map(p=>p.person);
+  $('#p-note').textContent=[R.length?`${R.length} ${R.length===1?'person is':'people are'} on probation, as of the last HR update${soon?`, and ${soon} finish${soon===1?'es':''} within ${PROB_SOON} days`:''}.`:'Nobody is on probation.',
+    next&&`${next} more ${next===1?'has':'have'} yet to start.`,blank.length&&`HR has no probation date for ${blank.join(', ').replace(/, ([^,]*)$/,' and $1')}, who started recently.`].filter(Boolean).join(' ');
+  const boss=p=>{ let a=N[N[p.id].sup]; while(a&&a.type==='team') a=N[a.sup]; return bossName(a); };
+  $('#p-body').innerHTML=R.length?tbl([{key:'p',label:'Name'},{key:'t',label:'Title'},{key:'m',label:'Manager on the chart'},{key:'s',label:'Started'},{key:'e',label:'Probation ends'},{key:'d',label:'Days left',num:true}],
+    R.map(p=>({cells:{p:esc(p.person),t:cleanTitle(p),m:esc(boss(p)),s:fmtDate(p.startISO),e:fmtDate(p.probISO),d:days(p.probISO)<=PROB_SOON?`<span class="tag vac">${days(p.probISO)}</span>`:String(days(p.probISO))}}))):'';
+}
+$('#m-csv').onclick=()=>{
+  const q=v=>/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  const rows=mgrRows().map(({p,n,boss})=>[n.hr,p.person,p.title,n.hrMgr,n.hrMgrId,bossName(boss),boss&&boss.hr||'',mgrNote(p.id)]);
+  saveTo(new Blob(['\uFEFF'+[['HR ID','Name','Title','Manager in HR','Manager in HR ID','Manager on the chart','Manager on the chart ID','Note'],...rows].map(r=>r.map(v=>q(String(v||''))).join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),baseName()+' managers to update.csv','.csv','CSV',null);
+};
 const PS={key:'',dir:1};
-const PCOLS=[['person','Name',p=>p.person],['title','Title',p=>p.title],['loc','Location',p=>p.loc],['stream','Stream',p=>p.stream],['team','Team',p=>p.team],['xteam','Cross-functional',p=>p.xf.map(r=>r.team).join(', ')],['start','Starts',p=>p.startISO],['end','Ends',p=>p.endISO],['tags','Tags',p=>p.tags.join(', ')],
-  ['status','Status',p=>[p.vacant&&'Vacant',p.leaving&&'Leaving',p.starting&&'Starting',p.moving&&'Relocating'].filter(Boolean).join(' ')]];
+const PCOLS=[['person','Name',p=>p.person],['title','Title',p=>p.title],['loc','Location',p=>p.loc],['stream','Stream',p=>p.stream],['team','Team',p=>p.team],['hrdir','Directorate',p=>p.hrDir.join(', ')],['hrstream','HR stream',p=>p.hrStream.join(', ')],['xteam','Cross-functional',p=>p.xf.map(r=>r.team).join(', ')],['start','Starts',p=>p.startISO],['end','Ends',p=>p.endISO],['tags','Tags',p=>p.tags.join(', ')],
+  ['status','Status',p=>[p.vacant&&'Vacant',p.leaving&&'Leaving',p.starting&&'Starting',p.onProb&&'On probation',p.moving&&'Relocating'].filter(Boolean).join(' ')]];
+const HR_COLSET={hrdir:'hrDir',hrstream:'hrStream'};   // program is only a filter: most people have none
 function renderPeople(){
   const base=peopleBase(), P=base.filter(hlMatch), unit=base.some(p=>p.vacant)?'seats':'people';
   const dflt=(a,b)=>a.stream.localeCompare(b.stream)||a.team.localeCompare(b.team)||a.roleName.localeCompare(b.roleName)||a.person.localeCompare(b.person);
@@ -2076,8 +2355,8 @@ function renderPeople(){
   P.sort(col?(a,b)=>PS.dir*col[2](a).localeCompare(col[2](b))||dflt(a,b):dflt);
   $('#pcount').textContent=P.length===base.length?`${base.length} ${unit}`:`${P.length} of ${base.length} ${unit}`;
   $('#loc-body').innerHTML=P.length?'<div class="tbl"><table class="ptable"><tr>'+
-    PCOLS.map(([k,l])=>`<th><button data-sort="${k}" title="Sort by ${l.toLowerCase()}">${l}${PS.key===k?(PS.dir>0?' ▲':' ▼'):''}</button></th>`).join('')+'<th></th></tr>'+
-    P.map(n=>`<tr class="${n.endTag?'leaver':n.startTag?'starter':''}" data-edit="${esc(n.id)}" title="Click to edit"><td>${esc(n.person)}</td><td>${cleanTitle(n)}</td><td>${n.loc?`<span class="tag nz">${esc(n.loc)}</span>`:''}</td><td>${esc(n.stream)}</td><td>${esc(n.team)}</td><td>${n.xf.map(r=>esc(r.team)+(r.pct!==100?` <span class="tag ${n.alloc>100?'gap':'move'}">${r.pct}%</span>`:'')).join(', ')}${n.alloc>100&&n.xf.every(r=>r.pct===100)?' <span class="tag gap">'+n.alloc+'%</span>':''}</td><td class="d">${fmtDate(n.startISO)}</td><td class="d">${fmtDate(n.endISO)}</td><td>${n.tags.map(t=>tagChip(t)).join(' ')}</td><td>${statusTags(n)}</td><td class="go"><button class="tb" data-go="${esc(n.id)}" title="Show this person on the chart">Chart</button></td></tr>`).join('')+
+    PCOLS.filter(([k])=>!HR_COLSET[k]||S.hrCols.includes(k)).map(([k,l])=>`<th><button data-sort="${k}" title="Sort by ${l.toLowerCase()}">${l}${PS.key===k?(PS.dir>0?' ▲':' ▼'):''}</button></th>`).join('')+'<th></th></tr>'+
+    P.map(n=>`<tr class="${n.endTag?'leaver':n.startTag?'starter':''}" data-edit="${esc(n.id)}" title="Click to edit"><td>${esc(n.person)}</td><td>${cleanTitle(n)}</td><td>${n.loc?`<span class="tag nz">${esc(n.loc)}</span>`:''}</td><td>${esc(n.stream)}</td><td>${esc(n.team)}</td>${S.hrCols.filter(k=>HR_COLSET[k]).map(k=>`<td>${hrShort(n[HR_COLSET[k]],k==='hrdir'?'directorates':'streams')}</td>`).join('')}<td>${n.xf.map(r=>esc(r.team)+(r.pct!==100?` <span class="tag ${n.alloc>100?'gap':'move'}">${r.pct}%</span>`:'')).join(', ')}${n.alloc>100&&n.xf.every(r=>r.pct===100)?' <span class="tag gap">'+n.alloc+'%</span>':''}</td><td class="d">${fmtDate(n.startISO)}</td><td class="d">${fmtDate(n.endISO)}</td><td>${n.tags.map(t=>tagChip(t)).join(' ')}</td><td>${statusTags(n)}</td><td class="go"><button class="tb" data-go="${esc(n.id)}" title="Show this person on the chart">Chart</button></td></tr>`).join('')+
     '</table></div>':'<p class="note">Nobody matches. Remove a filter, or clear them all.</p>';
 }
 // Column headers cycle ascending, descending, then back to the default order. A row opens that person for editing,
@@ -2091,6 +2370,7 @@ $('#loc-body').addEventListener('click',e=>{
 function focusNode(id){
   if(!S.doc.nodes[id]) return;
   for(let a=S.doc.nodes[id].sup;a;a=S.doc.nodes[a].sup) S.collapsed.delete(a);
+  const [hd,hs]=S.D.info[id]?dirOf(S.D.info[id]):[]; ['d:'+hd,'d:'+hd+'|'+hs,'d:'].forEach(k=>S.collapsed.delete(k));
   S.collapsed.delete('xt:'); S.doc.xf.rows.forEach(r=>{ if(r.id===id){ S.collapsed.delete('xt:'+r.team); const t=xfTeam(S.doc.xf,r.team); if(t) S.collapsed.delete('xg:'+t.group); } });
   setTab('chart'); renderChart(); if(V.k<.8) V.k=.8; applyView();
   const c=cv.querySelector(`[data-id="${CSS.escape(id)}"]`); if(!c) return select(id);
@@ -2212,155 +2492,104 @@ async function readXlsx(buf){
   return out;
 }
 
-/* ---------- scenario menu ---------- */
-function renderScen(){
-  const P=S.plan, cur=P.cur, nm=esc(scName());
-  $('#scbtn').textContent=scName()+' ▾'; $('#scbtn').classList.toggle('on',cur>0);
-  $('#scpop').innerHTML='<div class="mlabel">Show</div>'+
-    P.list.map((s,i)=>`<button class="mi opt${i===cur?' on':''}" data-sc="${i}"><span class="ck">✓</span><span class="ol">${esc(s.name)}</span>${i?'':'<b>as it is</b>'}</button>`).join('')+
-    `<hr><button class="mi" data-scact="new">New scenario from ${nm}…</button>`+
-    (cur?`<button class="mi" data-scact="rename">Rename ${nm}…</button><button class="mi" data-scact="promote">Make ${nm} the baseline…</button><button class="mi danger" data-scact="del">Delete ${nm}…</button>`:'')+
-    (P.list.length>1?'<hr><button class="mi" data-scact="compare">Compare scenarios</button>':'');
-  $('#tabcmp').classList.toggle('hidden',P.list.length<2);
-  $('#scstrip').classList.toggle('hidden',!cur); $('#scname').textContent=scName();
+/* ---------- update from HR ---------- */
+// Compares an HR extract with the chart and lists what differs, each with a tick; nothing changes until Apply, which is
+// one undoable step. The extract itself is dropped on close.
+// H holds the extract, the matches, and what has been chosen so far: tick (row key -> bool), pick (seat -> HR ID, or ''
+// for nobody), act (seat -> what to do about someone who has left), place (HR ID -> where a newcomer goes).
+let H=null; const hrdlg=$('#hrdlg'), hrbody=$('#hrbody');
+function openHR({people,warn},name){
+  const by=Object.fromEntries(people.map(r=>[r.id,r]));
+  H={name,by,people,warn,match:matchHR(S.doc,people),tick:{},pick:{},act:{},place:{},open:{guess:true,moved:true,left:true,join:true,differ:true,title:true,org:true}};
+  drawHR(); if(!hrdlg.open) hrdlg.showModal(); hrbody.scrollTop=0;
 }
-function switchTo(i){
-  if(i===S.plan.cur||!S.plan.list[i]) return;
-  S.plan.cur=i; refresh(); if(S.tab==='chart') applyView();
-}
-const cleanName=v=>v.replace(/[\[\]:*?\/\\]/g,'-').replace(/\s+/g,' ').trim().replace(/^'+|'+$/g,'').slice(0,SCN_MAX);
-const nameTaken=(v,skip)=>v.toLowerCase()===BASE.toLowerCase()||S.plan.list.some((s,i)=>i!==skip&&s.name.toLowerCase()===v.toLowerCase());
-function freeName(stem){
-  if(stem) { for(let i=1;;i++){ const v=i>1?stem+' '+i:stem; if(!nameTaken(v)) return v; } }
-  for(let c=65;c<91;c++){ const v='Option '+String.fromCharCode(c); if(!nameTaken(v)) return v; }
-  return freeName('Scenario');
-}
-// Resolves to the cleaned name, or null if cancelled. skip is the scenario being renamed, so it may keep its own name.
-const scdlg=$('#scdlg'), scform=$('#scform');
-function askName(title,note,value,skip){
-  const f=scform.sname, check=()=>{ const v=cleanName(f.value); f.setCustomValidity(!v?'Give it a name':nameTaken(v,skip)?'There is already one with this name':''); };
-  $('#sch').textContent=title; $('#scnote').textContent=note; f.value=value; f.oninput=check; check();
-  scdlg.returnValue=''; scdlg.showModal(); f.select();
-  return new Promise(done=>scdlg.addEventListener('close',()=>done(scdlg.returnValue==='ok'?cleanName(f.value):null),{once:true}));
-}
-async function scAction(act){
-  const i=S.plan.cur, nm=scName();
-  if(act==='new'){
-    const name=await askName('New scenario',`It starts as a copy of ${i?nm:'the baseline'}. Changes you make in it leave the baseline as it is.`,freeName(),-1);
-    if(name) commit(()=>{ S.plan.list.push({name,doc:structuredClone(S.doc)}); S.plan.cur=S.plan.list.length-1; });
-  }
-  else if(act==='rename'){ const name=await askName('Rename scenario','',nm,i); if(name&&name!==nm) commit(()=>{ S.plan.list[i].name=name; }); }
-  else if(act==='promote'){ const prev=freeName('Previous baseline');
-    ask(`Make ${nm} the baseline?`,`${nm} becomes the chart as it is, and the other scenarios are compared with it. The current baseline is kept as a scenario called ${prev}, so nothing is lost. You can undo this.`,'Make baseline',
-      ()=>commit(()=>{ const L=S.plan.list, s=L[i], old=L[0];
-        s.doc.orig=old.doc.orig; s.doc.xf.orig=old.doc.xf.orig; s.doc.name=old.doc.name; old.name=prev; s.name=BASE;
-        L.splice(i,1); L.unshift(s); S.plan.cur=0; })); }
-  else if(act==='del') ask(`Delete ${nm}?`,`The scenario and its changes will be removed. The baseline and any other scenarios stay as they are. You can undo this.`,'Delete',
-    ()=>commit(()=>{ S.plan.list.splice(i,1); S.plan.cur=0; }));
-  else if(act==='compare') setTab('compare');
-}
-$('#scpop').addEventListener('click',e=>{
-  const b=e.target.closest('[data-sc],[data-scact]'); if(!b) return; closePops();
-  if(b.dataset.sc) switchTo(+b.dataset.sc); else scAction(b.dataset.scact);
-});
-$('#scback').onclick=()=>switchTo(0);
-$('#scdiff').onclick=()=>{ S.showDiff=!S.showDiff; renderChart(); updateBar(); };
-
-/* ---------- compare two scenarios ---------- */
-// Teams are matched by ID, so a renamed team still lines up with itself. A seat counts for the nearest team above it.
-const CMP={a:BASE,b:''};
-function cmpStats(doc){
-  const D=derive(doc), N=doc.nodes, by={}, teamOf={}, boss={}, teams={}, reports={};
-  S.skills.rows.forEach(r=>{ (by[r.id]=by[r.id]||[]).push(r.skill); });
-  walk(doc,n=>{ const up=N[n.sup]; teamOf[n.id]=up?(up.type==='team'?up.id:teamOf[up.id]):''; boss[n.id]=up?(up.type==='team'?boss[up.id]:up.id):''; });
-  const T=id=>teams[id]||(teams[id]={id,name:id?N[id].title||'(unnamed team)':'Not in a team',people:[],vacant:0,skills:{}});
-  walk(doc,n=>{ if(n.type==='team') T(n.id); });
-  D.people.forEach(p=>{ p.skills=by[p.id]||[]; const t=T(teamOf[p.id]);
-    if(p.vacant) t.vacant++; else { t.people.push(p); p.skills.forEach(k=>{ t.skills[k]=(t.skills[k]||0)+1; }); } });
-  const pk=n=>n.kids.flatMap(k=>N[k].type==='team'?pk(N[k]):[N[k]]);
-  Object.values(N).forEach(n=>{ if(n.type!=='team') reports[n.id]=pk(n).length; });
-  return {doc,D,teamOf,boss,teams,reports};
-}
-function renderCompare(){
-  const L=S.plan.list, get=n=>L.find(s=>s.name===n);
-  if(!get(CMP.a)) CMP.a=BASE;
-  if(!get(CMP.b)||CMP.b===CMP.a) CMP.b=(L.find(s=>s.name!==CMP.a&&s.name===scName())||L.find(s=>s.name!==CMP.a)||{}).name;
-  const opts=v=>L.map(s=>`<option${s.name===v?' selected':''}>${esc(s.name)}</option>`).join('');
-  $('#cmpa').innerHTML=opts(CMP.a); $('#cmpb').innerHTML=opts(CMP.b);
-  if(!CMP.b) return;
-  const A=cmpStats(get(CMP.a).doc), B=cmpStats(get(CMP.b).doc), NA=A.doc.nodes, NB=B.doc.nodes;
-  const seat=n=>n&&n.type!=='team', ids=[...new Set([...Object.keys(NA),...Object.keys(NB)])];
-  const moved=ids.filter(id=>seat(NA[id])&&seat(NB[id])&&NA[id].sup!==NB[id].sup);
-  const added=ids.filter(id=>seat(NB[id])&&!NA[id]), removed=ids.filter(id=>seat(NA[id])&&!NB[id]);
-  const ab=(a,b)=>a===b?String(b):`${a} → ${b}`;
-  const who=n=>`${esc(n.person||'(no name)')}<span class="sub3">${esc(n.title)}</span>`;
-  const where=(X,id)=>{ const N=X.doc.nodes, t=X.teamOf[id], b=X.boss[id];
-    return `${esc(t?N[t].title||'(unnamed team)':'Not in a team')}<span class="sub3">${b?'under '+esc(N[b].person||N[b].title):'top level'}</span>`; };
-  const table=(head,rows,num)=>`<div class="tbl"><table class="ctable"><tr>${head.map((h,i)=>`<th class="${(num||[]).includes(i)?'num':''}">${h}</th>`).join('')}</tr>`+
-    rows.map(r=>`<tr${r.go?` data-go="${esc(r.go)}" data-in="${r.in}" title="Show on the chart"`:''}>${r.cells.map((c,i)=>`<td class="${(num||[]).includes(i)?'num':''}">${c}</td>`).join('')}</tr>`).join('')+'</table></div>';
-  const count=X=>{ const p=X.D.people; return {ppl:p.filter(x=>!x.vacant).length,vac:p.filter(x=>x.vacant).length,teams:Object.values(X.doc.nodes).filter(n=>n.type==='team').length}; };
-  const ca=count(A), cb=count(B);
-  let html=`<div class="kpis">`+[[ab(ca.ppl,cb.ppl),'people'],[ab(ca.vac,cb.vac),'open seats'],[ab(ca.teams,cb.teams),'teams'],[moved.length,'moved'],[added.length,'seats added'],[removed.length,'seats removed']]
-    .map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')+'</div>';
-
-  // Teams, in the order they appear on the second chart, then teams only the first has, then people outside any team.
-  const order=[]; walk(B.doc,n=>{ if(n.type==='team') order.push(n.id); }); walk(A.doc,n=>{ if(n.type==='team'&&!NB[n.id]) order.push(n.id); }); order.push('');
-  const all=$('#cmpall').checked, names=ps=>ps.map(p=>esc(p.person||p.title)).join(', ');
-  const trows=[]; let same=0, diff=0;
-  [...new Set(order)].forEach(id=>{ const ta=A.teams[id], tb=B.teams[id]; if(!ta&&!tb) return;
-    const pa=ta?ta.people:[], pb=tb?tb.people:[], ina=new Set(pa.map(p=>p.id)), inb=new Set(pb.map(p=>p.id));
-    const join=pb.filter(p=>!ina.has(p.id)), leave=pa.filter(p=>!inb.has(p.id)), sa=ta?ta.skills:{}, sb=tb?tb.skills:{};
-    const va=ta?ta.vacant:0, vb=tb?tb.vacant:0, rename=ta&&tb&&ta.name!==tb.name;
-    const sk=[...new Set([...Object.keys(sa),...Object.keys(sb)])].sort((x,y)=>x.localeCompare(y)), tags=[];
-    sk.forEach(k=>{ const a=sa[k]||0, b=sb[k]||0;
-      if(a&&!b) tags.push(`<span class="tag gap" title="Held by ${a} here before, nobody after">Loses ${esc(k)}</span>`);
-      else if(a>=2&&b===1) tags.push(`<span class="tag vac" title="Held by ${a} here before, 1 after">${esc(k)}: 1 left</span>`);
-      else if(!a&&b) tags.push(`<span class="tag nz">Gains ${esc(k)}</span>`); });
-    const changed=!ta||!tb||rename||join.length||leave.length||va!==vb;
-    if(changed) diff++; else { same++; if(!all) return; }
-    const label=(!ta?'<span class="tag nz">New</span> ':!tb?'<span class="tag gap">Removed</span> ':'')+(rename?`${esc(ta.name)} → ${esc(tb.name)}`:esc((tb||ta).name));
-    trows.push({go:id,in:tb?'b':'a',cells:[label,ab(pa.length,pb.length),ab(va,vb),ab(pa.filter(stays).length,pb.filter(stays).length),join.length?names(join):'',leave.length?names(leave):'',tags.join('')]});
+// The rows to show in each group, and what Apply would do with the current choices.
+function hrPlan(){
+  const N=S.doc.nodes, today=isoDay(new Date()), G={guess:[],moved:[],left:[],join:[],differ:[],title:[],org:[],fill:[],name:[],keep:[],none:[]}, links=[], left={}, used=new Set(); let ticks=0;
+  const on=(k,d)=>k in H.tick?H.tick[k]:d;
+  H.match.forEach(m=>{ const n=N[m.id], id=m.id in H.pick?H.pick[m.id]:m.hr, r=H.by[id]; if(m.was) used.add(m.was);
+    if(!r){ if(m.how==='guess') G.guess.push({n,m,r:null,k:'m|'+m.id,on:false}); else G.none.push({n}); return; }
+    used.add(id);
+    let ok=true;
+    if(m.how!=='linked'){ const k='m|'+m.id; ok=on(k,m.how!=='guess'); G[m.how].push({n,m,r,k,on:ok}); }
+    if(!ok) return;
+    const was=H.by[m.was], ch=hrChanges(n,r,was).map(c=>({...c,n,r,k:[m.id,c.f,c.to].join('|'),on:on([m.id,c.f,c.to].join('|'),c.on)}));
+    const end=ch.find(c=>c.f==='end'), gone=r.end&&r.end<today;
+    if(end||gone){ G.left.push({n,r,gone,...(end||{})}); const a=gone&&H.act[m.id]; if(a){ left[m.id]=a; ticks++; } }
+    else if(!r.end&&toISO(n.end)) G.keep.push({n});
+    ch.forEach(c=>{ if(c.f==='end') return; G[c.f==='hrTitle'?'title':HR_KEEP.includes(c.f)?'org':c.from?'differ':'fill'].push(c); });
+    const yes=ch.filter(c=>c.on); ticks+=yes.length;
+    links.push({id:m.id,r,ch:yes,fresh:n.hr!==r.id,more:hrBlank(n,r).length>0});
   });
-  if(!diff&&!moved.length&&!added.length&&!removed.length&&!xfChanges(A.doc.xf,xfSig(B.doc.xf))) html+='<p class="note">These two are the same.</p>';
-  html+=`<section><h2>Teams</h2><p class="note">Seats count for the nearest team above them. Staying leaves out anyone with an end date. Skill changes compare how many people in the team hold each skill.${same&&!all?` ${same} team${same>1?'s are':' is'} unchanged and not shown.`:''}</p>`+
-    (trows.length?table(['Team','People','Open seats','Staying','Joining','Leaving','Skills'],trows,[1,2,3]):'<p class="note">No team changes.</p>')+'</section>';
-
-  // Cross-functional teams, matched by name: members, FTE, who joins and leaves, and allocation changes.
-  const xa=A.doc.xf, xb=B.doc.xf;
-  if(xa.teams.length||xb.teams.length){
-    const mem=(X,t)=>X.doc.xf.rows.filter(r=>r.team===t&&X.doc.nodes[r.id]), real=(X,rs)=>rs.filter(r=>!isVacant(X.doc.nodes[r.id]));
-    const fte=(X,rs)=>fmtFte(real(X,rs).reduce((s,r)=>s+r.pct,0)/100), nm=(X,r)=>esc(X.doc.nodes[r.id].person||X.doc.nodes[r.id].title);
-    const xrows=[]; let xsame=0;
-    [...new Set([...xb.teams.map(t=>t.name),...xa.teams.map(t=>t.name)])].forEach(t=>{
-      const ta=xfTeam(xa,t), tb=xfTeam(xb,t), ra=mem(A,t), rb=mem(B,t), was=id=>ra.find(o=>o.id===id);
-      const join=rb.filter(r=>!was(r.id)), leave=ra.filter(r=>!rb.some(o=>o.id===r.id)), pct=rb.filter(r=>was(r.id)&&was(r.id).pct!==r.pct);
-      if(ta&&tb&&!join.length&&!leave.length&&!pct.length){ xsame++; if(!all) return; }
-      xrows.push({cells:[(!ta?'<span class="tag nz">New</span> ':!tb?'<span class="tag gap">Removed</span> ':'')+esc(t),ab(real(A,ra).length,real(B,rb).length),ab(fte(A,ra),fte(B,rb)),
-        join.map(r=>nm(B,r)).join(', '),leave.map(r=>nm(A,r)).join(', '),pct.map(r=>`${nm(B,r)} ${was(r.id).pct}% → ${r.pct}%`).join(', ')]});
-    });
-    html+=`<section><h2>Cross-functional teams</h2><p class="note">Teams are matched by name. FTE adds up each member's allocation, leaving out open seats.${xsame&&!all?` ${xsame} team${xsame>1?'s are':' is'} unchanged and not shown.`:''}</p>`+
-      (xrows.length?table(['Team','People','FTE','Joining','Leaving','Allocation'],xrows,[1,2]):'<p class="note">No cross-functional team changes.</p>')+'</section>';
-  }
-  const byWhere=(X,list)=>list.sort((x,y)=>(X.doc.nodes[X.teamOf[x]]||{title:''}).title.localeCompare((X.doc.nodes[X.teamOf[y]]||{title:''}).title)||(X.doc.nodes[x].person||'').localeCompare(X.doc.nodes[y].person||''));
-  if(moved.length) html+=`<section><h2>Moves</h2>`+table(['Person','From','To'],byWhere(B,moved).map(id=>({go:id,in:'b',cells:[who(NB[id]),where(A,id),where(B,id)]})))+'</section>';
-  if(added.length||removed.length) html+=`<section><h2>Seats added or removed</h2>`+table(['Seat','Where',''],
-    [...byWhere(B,added).map(id=>({go:id,in:'b',cells:[who(NB[id]),where(B,id),'<span class="tag nz">Added</span>']})),
-     ...byWhere(A,removed).map(id=>({go:id,in:'a',cells:[who(NA[id]),where(A,id),'<span class="tag gap">Removed</span>']}))])+'</section>';
-  const leads=ids.filter(id=>seat(NA[id])&&seat(NB[id])&&(A.reports[id]||B.reports[id])&&A.reports[id]!==B.reports[id]);
-  if(leads.length) html+=`<section><h2>Managers</h2><p class="note">People reporting to each manager directly, or through a team under them.</p>`+
-    table(['Manager','Team','Reports'],byWhere(B,leads).map(id=>({go:id,in:'b',cells:[who(NB[id]),where(B,id),ab(A.reports[id],B.reports[id])]})),[2])+'</section>';
-  $('#cmp-body').innerHTML=html;
+  const {list,others}=hrNew(H.people,used,today), add=[], taken=new Set();
+  list.forEach(r=>{ let to=H.place[r.id]||''; if(to&&to!=='new'&&!to.startsWith('under:')){ if(taken.has(to)) to=''; else taken.add(to); } G.join.push({r,to,boss:r.hrMgrId&&H.match.find(m=>N[m.id]&&(H.pick[m.id]??m.hr)===r.hrMgrId)}); if(to) add.push({r,to}); });
+  return {G,links,left,add,taken,others,fresh:links.filter(l=>l.fresh).length,more:links.filter(l=>!l.fresh&&l.more).length,ticks:ticks+add.length};
 }
-$('#cmpa').onchange=e=>{ CMP.a=e.target.value; if(CMP.b===CMP.a) CMP.b=''; renderCompare(); };
-$('#cmpb').onchange=e=>{ CMP.b=e.target.value; if(CMP.b===CMP.a) CMP.a=CMP.a===BASE?S.plan.list.find(s=>s.name!==CMP.b).name:BASE; renderCompare(); };
-$('#cmpswap').onclick=()=>{ [CMP.a,CMP.b]=[CMP.b,CMP.a]; renderCompare(); };
-$('#cmpall').onchange=()=>renderCompare();
-// A row opens that seat or team on the chart it belongs to: the second chart, or the first for something only it has.
-$('#cmp-body').addEventListener('click',e=>{
-  const r=e.target.closest('[data-go]'); if(!r||!r.dataset.go) return;
-  const i=S.plan.list.findIndex(s=>s.name===CMP[r.dataset.in]); if(i<0) return;
-  switchTo(i); focusNode(r.dataset.go);
+const HR_GROUPS=[
+  ['guess','Check who these are','The names differ. Tick each one that is the same person, or pick someone else.'],
+  ['moved','New HR ID','Their old HR record has ended and they have a newer one, usually after a transfer.'],
+  ['left','Leaving or left','Tick to use HR\'s end date. Someone who has already left stays on the chart unless you choose otherwise.'],
+  ['join','In HR but not on the chart','People in directorates that are mostly on this chart. Put them in an open seat, or add a seat and drag it into place afterwards.'],
+  ['differ','Start dates and locations that differ','Left unticked, because the chart may hold a plan, such as a relocation. Tick to use HR\'s value.'],
+  ['title','Job title changed in HR','For information. Ticking notes the new HR title; the title on the chart stays as it is, so edit the seat if that should change too.'],
+  ['org','Directorate, stream, program, manager or probation changed in HR','Ticking takes HR\'s value. Nobody moves on the chart.'],
+  ['fill','Blank details to fill in','Start dates and locations the chart does not have yet.'],
+  ['name','Same name in both','These will be linked to their HR ID, and take their directorate, stream, program, manager and probation end date from HR. Later updates find them even if a name changes.'],
+  ['keep','End date on the chart but not in HR','For information. The chart\'s date is kept.'],
+  ['none','Not found in HR','For information. Nobody in the file looks like these people.']];
+function drawHR(){
+  const P=hrPlan(), doc=S.doc, a=document.activeElement, focus=a&&hrdlg.contains(a)&&a.dataset.f, top=hrbody.scrollTop;
+  const day=v=>{ const iso=toISO(v); return iso?fmtDate(iso):v||'(blank)'; }, val=(f,v)=>esc(f==='start'||f==='end'||f==='hrProb'?day(v):v||'(blank)');
+  const LBL={start:'Start date',end:'End date',loc:'Location',hrTitle:'HR title',hrDir:'Directorate',hrStream:'HR stream',hrProg:'Program',hrMgr:'HR manager',hrProb:'Probation ends'}, dot=(...x)=>x.filter(Boolean).map(esc).join(' · ');
+  const box=(k,on,label)=>`<input type="checkbox" data-hrk="${esc(k)}" data-f="${esc(k)}"${on?' checked':''} aria-label="${esc(label)}">`;
+  const who=n=>`<span class="who"><b>${esc(n.person)}</b><small>${dot(n.title,placeName(doc,n.id))}</small></span>`;
+  const row=(b,n,what)=>`<div class="hrr"><label>${b||'<i></i>'}${n}</label><div>${what}</div></div>`;
+  const change=c=>`<span>${LBL[c.f]}: ${val(c.f,c.from)} → <b>${val(c.f,c.to)}</b></span>`;
+  const rec=r=>dot(r.name,r.title,r.loc,r.end&&(r.end<isoDay(new Date())?'left ':'leaves ')+fmtDate(r.end));
+  const vacant=[]; walk(doc,n=>{ if(n.type!=='team'&&isVacant(n)) vacant.push(n); });
+  const ROW={
+    guess:({n,m,r,k,on})=>row(box(k,on,n.person+' is this person in HR'),who(n),`<select data-hrpick="${esc(m.id)}" data-f="p${esc(m.id)}" aria-label="HR record for ${esc(n.person)}">${m.options.map(o=>`<option value="${esc(o)}"${r&&o===r.id?' selected':''}>${rec(H.by[o])}</option>`).join('')}<option value=""${r?'':' selected'}>Nobody: not in HR</option></select>`),
+    moved:({n,m,r,k,on})=>row(box(k,on,'Use the new HR record for '+n.person),who(n),`${esc(m.was)} → <b>${esc(r.id)}</b><small>${dot('started '+fmtDate(r.start),r.loc)}</small>`),
+    left:c=>row(c.f?box(c.k,c.on,'Use the HR end date for '+c.n.person):'',who(c.n),(c.f?change(c):`<span>Ended ${esc(day(c.n.end))}</span>`)+
+      (c.gone?` <select data-hract="${esc(c.n.id)}" data-f="a${esc(c.n.id)}" aria-label="What to do with the seat of ${esc(c.n.person)}">${[['','Keep on the chart'],['vacant','Make the seat vacant'],['remove','Remove the seat']].map(([v,t])=>`<option value="${v}"${(H.act[c.n.id]||'')===v?' selected':''}>${t}</option>`).join('')}</select>`:'')),
+    join:({r,to,boss})=>row('',`<span class="who"><b>${esc(r.name)}</b><small>${dot(r.title||'no title yet',r.loc,r.hrDir)}</small></span>`,`<select data-hrplace="${esc(r.id)}" data-f="j${esc(r.id)}" aria-label="Where to put ${esc(r.name)}"><option value="">Leave off the chart</option>${boss?`<option value="under:${esc(boss.id)}"${to==='under:'+boss.id?' selected':''}>Add under ${esc(doc.nodes[boss.id].person)}, their manager in HR</option>`:''}<option value="new"${to==='new'?' selected':''}>Add a seat, to place later</option><optgroup label="Open seats">${vacant.filter(v=>v.id===to||!P.taken.has(v.id)).map(v=>`<option value="${esc(v.id)}"${v.id===to?' selected':''}>${dot(v.title,placeName(doc,v.id),v.loc)}</option>`).join('')}</optgroup></select><small>${dot(r.start&&(r.start>isoDay(new Date())?'starts ':'started ')+fmtDate(r.start),r.end&&'leaves '+fmtDate(r.end),r.hrMgr&&'manager: '+r.hrMgr)}</small>`),
+    differ:c=>row(box(c.k,c.on,'Use the HR value for '+c.n.person),who(c.n),change(c)+(c.n.notes?`<small>Notes: ${esc(c.n.notes)}</small>`:'')),
+    title:c=>row(box(c.k,c.on,'Note the new HR title for '+c.n.person),who(c.n),change(c)),
+    org:c=>row(box(c.k,c.on,'Use the HR value for '+c.n.person),who(c.n),change(c)),
+    fill:c=>row(box(c.k,c.on,'Fill in for '+c.n.person),who(c.n),`<span>${LBL[c.f]}: <b>${val(c.f,c.to)}</b></span>`),
+    name:({n,r,k,on})=>row(box(k,on,'Link '+n.person),who(n),rec(r)),
+    keep:({n})=>row('',who(n),'Ends '+esc(day(n.end))),
+    none:({n})=>row('',who(n),n.hr?'HR ID '+esc(n.hr)+' is not in the file':'')};
+  $('#hrsum').textContent=`${H.name}: ${H.people.length} people, compared with the ${H.match.length} people on the chart.`+
+    (P.others?` ${P.others} other current people are left out, because their directorate is mostly not on this chart or they have none.`:'');
+  hrbody.innerHTML=(H.warn.length?`<p class="err">${H.warn.map(esc).join('<br>')}</p>`:'')+
+    HR_GROUPS.filter(([g])=>P.G[g].length).map(([g,title,note])=>{ const R=P.G[g], t=R.filter(x=>x.k), c=t.filter(x=>x.on).length;
+      return `<details data-g="${g}"${H.open[g]?' open':''}><summary>${t.length?`<input type="checkbox" data-hrall="${g}" data-f="all${g}" aria-label="Tick all: ${esc(title)}"${c===t.length?' checked':''}${c&&c<t.length?' data-some="1"':''}>`:'<i></i>'}<b>${esc(title)}</b> <span>${t.length?c+' of '+R.length+' ticked':R.length}</span></summary><p>${esc(note)}</p>${R.map(ROW[g]).join('')}</details>`; }).join('')||
+    '';
+  if(!hrbody.innerHTML) hrbody.innerHTML='<p>The chart and HR agree. There is nothing to change.</p>';
+  hrbody.querySelectorAll('[data-some]').forEach(b=>{ b.indeterminate=true; });
+  const n=P.ticks, parts=[P.fresh&&`${P.fresh} ${P.fresh===1?'person':'people'} to link`,P.more&&`HR details to add for ${P.more} ${P.more===1?'person':'people'}`,n&&`${n} change${n>1?'s':''}`].filter(Boolean);
+  $('#hrcount').textContent=parts.join(' · ')||'Nothing ticked'; $('#hrok').disabled=!parts.length;
+  hrbody.scrollTop=top; if(focus){ const f=[...hrdlg.querySelectorAll('[data-f]')].find(e=>e.dataset.f===focus); if(f) f.focus({preventScroll:true}); }
+  return P;
+}
+hrbody.addEventListener('toggle',e=>{ if(H&&e.target.dataset.g) H.open[e.target.dataset.g]=e.target.open; },true);
+hrbody.addEventListener('change',e=>{
+  const t=e.target, d=t.dataset;
+  if(d.hrk) H.tick[d.hrk]=t.checked;
+  else if(d.hrall) hrPlan().G[d.hrall].forEach(x=>{ if(x.k&&(x.r||x.f)) H.tick[x.k]=t.checked; });
+  else if('hrpick' in d){ H.pick[d.hrpick]=t.value; H.tick['m|'+d.hrpick]=!!t.value; }
+  else if('hract' in d) H.act[d.hract]=t.value;
+  else if('hrplace' in d) H.place[d.hrplace]=t.value;
+  drawHR();
 });
+$('#hrno').onclick=()=>hrdlg.close();
+$('#hrok').onclick=()=>{
+  const P=hrPlan(); hrdlg.close();
+  commit(()=>{ applyHR(S.doc,P); S.skills.rows=S.skills.rows.filter(r=>P.left[r.id]!=='vacant'); });   // skills go with the person
+  if(S.tab==='chart'&&(P.add.length||S.view==='dir')) fit();
+};
+hrdlg.addEventListener('close',()=>{ H=null; hrbody.innerHTML=''; });
 
 /* ---------- tabs, load, export ---------- */
 function setTab(tab){
@@ -2369,18 +2598,16 @@ function setTab(tab){
   const chart=tab==='chart'&&!!S.doc;
   document.body.classList.toggle('chart-mode',chart);
   $('#chartview').classList.toggle('hidden',tab!=='chart'); $('#tools').classList.toggle('hidden',tab!=='chart'); $('#hlstrip').classList.toggle('hidden',tab!=='chart'||!hlActive());
-  $('#out').classList.toggle('hidden',tab!=='head'); $('#people').classList.toggle('hidden',tab!=='people'); $('#skills').classList.toggle('hidden',tab!=='skills'); $('#compare').classList.toggle('hidden',tab!=='compare');
+  $('#out').classList.toggle('hidden',tab!=='head'); $('#people').classList.toggle('hidden',tab!=='people'); $('#skills').classList.toggle('hidden',tab!=='skills');
   if(tab!=='chart'&&S.headDirty) renderHead(); else if(tab==='people') renderPeople();
   if(tab==='skills') renderSkills();
-  if(tab==='compare') renderCompare();
   if(chart) applyView();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-// scens: the scenarios that come with the chart, [{name, doc}]; cur: which one to show.
-function setDoc(doc,scens,cur){
-  S.plan={cur:cur||0,list:[{name:BASE,doc},...(scens||[])]}; S.doc=S.plan.list[S.plan.cur].doc; S.undo=[]; S.redo=[]; S.base=0; setSel([]); S.collapsed=new Set(); S.editSk=false; S.handle=null;
+function setDoc(doc){
+  S.doc=doc; S.undo=[]; S.redo=[]; S.base=0; setSel([]); S.collapsed=new Set(); S.editSk=false; S.handle=null;
   if(!S.skills) S.skills=blankSkills();
-  ['#app','#tabs','#scwrap','#status','#morewrap','#exportwrap'].forEach(s=>$(s).classList.remove('hidden')); ['#drop','#pick','#droperr','#dropnote'].forEach(s=>$(s).classList.add('hidden'));
+  ['#app','#tabs','#status','#morewrap','#exportwrap'].forEach(s=>$(s).classList.remove('hidden')); ['#drop','#pick','#droperr','#dropnote'].forEach(s=>$(s).classList.add('hidden'));
   setTab('chart'); refresh(); fit(true);
 }
 const SKSTORE=STORE+'.skills';
@@ -2388,7 +2615,7 @@ function setSkills(sk){
   S.skills=sk;
   if(S.doc) refresh(); else try{ localStorage.setItem(SKSTORE,JSON.stringify(sk)); }catch(e){}
 }
-// A saved workbook, a Miro CSV and a skills file can be picked or dropped in any combination; the headers say which is which.
+// A saved workbook, a Miro CSV, a skills file and an HR extract can be picked or dropped in any combination; the headers say which is which.
 const isOrgHead=head=>{ const k=head.map(headKey); return k.includes('personid')&&k.includes('supervisorid'); };
 // The cross-functional sheets: found by name, or failing that by their columns.
 const XT_SHEET='Cross-functional teams', XM_SHEET='Cross-functional members';
@@ -2396,16 +2623,18 @@ const isXMembersHead=head=>{ const k=head.map(headKey); return k.includes('perso
 const isXTeamsHead=head=>{ const k=head.map(headKey); return k.includes('team')&&(k.includes('group')||k.includes('purpose'))&&!k.includes('personid')&&!k.includes('skill'); };
 async function readFile(file){
   if(/\.xlsx$/i.test(file.name)){
-    // The Org sheet is the baseline; each "Scenario - name" sheet with the same columns is a scenario.
-    const sheets=await readXlsx(await file.arrayBuffer()), orgs=sheets.filter(t=>isOrgHead(t.head)), isScn=t=>t.name.startsWith(SCN_PREFIX);
+    // The chart is the Org sheet. The planner once had scenarios, saved as "Scenario - name" sheets with the same columns:
+    // those are not read, but they are counted, because saving over the workbook drops them.
+    const sheets=await readXlsx(await file.arrayBuffer()), orgs=sheets.filter(t=>isOrgHead(t.head)), isScn=t=>/^scenario - /i.test(t.name);
     const org=orgs.find(t=>/^org$/i.test(t.name))||orgs.find(t=>!isScn(t))||orgs[0];
     const table=sheets.find(t=>/^skills$/i.test(t.name)&&isSkillsHead(t.head))||sheets.find(t=>isSkillsHead(t.head));
+    const hr=!org&&!table&&sheets.find(t=>isHRHead(t.head)); if(hr) return {kind:'hr',table:hr};
     if(!org&&!table) throw new Error('no sheet has the org chart columns (PersonID, SupervisorID) or the skills columns (PersonID, Skill)');
     const named=(nm,ok)=>sheets.find(t=>t.name.toLowerCase()===nm.toLowerCase()&&ok(t.head))||sheets.find(t=>ok(t.head));
-    return {kind:org?'chart':'skills',org,scens:orgs.filter(t=>t!==org&&isScn(t)),table,xt:named(XT_SHEET,isXTeamsHead),xm:named(XM_SHEET,isXMembersHead),list:sheets.find(t=>t!==table&&t!==org&&t.head.some(h=>headKey(h)==='skill')&&!t.head.some(h=>headKey(h)==='personid'))};
+    return {kind:org?'chart':'skills',org,scens:orgs.filter(t=>t!==org&&isScn(t)).length,table,xt:named(XT_SHEET,isXTeamsHead),xm:named(XM_SHEET,isXMembersHead),list:sheets.find(t=>t!==table&&t!==org&&t.head.some(h=>headKey(h)==='skill')&&!t.head.some(h=>headKey(h)==='personid'))};
   }
   const text=await file.text(), table=parseCSV(text);
-  return isSkillsHead(table.head)?{kind:'skills',table}:{kind:'chart',text};
+  return isHRHead(table.head)?{kind:'hr',table}:isSkillsHead(table.head)?{kind:'skills',table}:{kind:'chart',text};
 }
 // entries: [{file, handle}]. handle is the browser's link back to the file on disk, when it gave us one; it is what
 // lets Save overwrite the workbook that was opened.
@@ -2413,19 +2642,21 @@ async function loadFiles(entries){
   const files=entries.map(e=>e.file), handleOf=new Map(entries.map(e=>[e.file,e.handle||null]));
   const got=[], errs=[];
   for(const file of files){ try{ got.push({file,...await readFile(file)}); }catch(e){ errs.push(file.name+': '+e.message); } }
-  got.sort((a,b)=>(a.kind==='skills')-(b.kind==='skills'));
+  const rank={chart:0,skills:1,hr:2}; got.sort((a,b)=>rank[a.kind]-rank[b.kind]);   // HR last: it is compared with the chart
   for(const g of got){
     try{
-      if(g.kind==='skills') setSkills(toSkills(g.table,g.file.name,g.list));
-      else if(g.org){ const doc=tableToDoc(g.org,g.file.name), scens=g.scens.map(t=>({name:t.name.slice(SCN_PREFIX.length),doc:tableToDoc(t,g.file.name)}));   // a workbook is the whole picture
-        if(g.xt||g.xm) toXF(g.xt,g.xm,[{name:BASE,doc},...scens]);
-        S.skills=g.table?toSkills(g.table,g.file.name,g.list):blankSkills(); setDoc(doc,scens); S.handle=handleOf.get(g.file); }
+      if(g.kind==='hr'){ const hr=readHR(g.table); if(!S.doc) throw new Error('open the workbook first, then the HR file'); openHR(hr,g.file.name); }
+      else if(g.kind==='skills') setSkills(toSkills(g.table,g.file.name,g.list));
+      else if(g.org){ const doc=tableToDoc(g.org,g.file.name);   // a workbook is the whole picture
+        if(g.xt||g.xm) toXF(g.xt,g.xm,doc);
+        S.skills=g.table?toSkills(g.table,g.file.name,g.list):blankSkills(); setDoc(doc); S.handle=handleOf.get(g.file); }
       else setDoc(toDoc(g.text,g.file.name));                                                                                              // a Miro CSV replaces the chart and keeps the skills
     }catch(e){ errs.push(g.file.name+': '+e.message+(g.kind==='chart'&&!g.org?'. Check it is the Miro org-chart CSV export':'')); }
   }
-  const sk=got.some(g=>g.table)&&S.skills, miss=S.doc&&sk?S.SK.missing:[];
+  const sk=got.some(g=>g.table&&g.kind!=='hr')&&S.skills, miss=S.doc&&sk?S.SK.missing:[], scens=got.reduce((n,g)=>n+(g.scens||0),0);
   if(errs.length){ const msg='Could not read '+errs.join('; ')+'.';
     if(S.doc) ask('Could not load that file',msg,'OK',null); else { $('#droperr').textContent=msg; $('#droperr').classList.remove('hidden'); } }
+  else if(scens) ask('Scenarios were left out',`This workbook has ${scens} scenario sheet${scens>1?'s':''}, which the planner no longer uses. Saving over it will remove ${scens>1?'them':'it'}, so use "Save workbook as" if you want to keep the original.`,'OK',null);
   else if(miss.length) ask('Skills loaded',`${S.skills.rows.length} skill rows read. ${miss.length} PersonID${miss.length>1?'s are':' is'} not on the chart, so ${miss.length>1?'their':'its'} rows are not shown and will not be saved: ${miss.join(', ')}.`,'OK',null);
   if(sk&&!S.doc){ $('#dropnote').textContent=`Skills loaded from ${S.skills.name} (${S.skills.rows.length} rows). Now add the org-chart CSV.`; $('#dropnote').classList.remove('hidden'); }
 }
@@ -2433,22 +2664,21 @@ async function loadFiles(entries){
 async function pickFiles(){
   if(window.showOpenFilePicker){
     try{
-      const hs=await showOpenFilePicker({multiple:true,types:[{description:'Workbook, Miro CSV or skills file',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx'],'text/csv':['.csv']}}]});
+      const hs=await showOpenFilePicker({multiple:true,types:[{description:'Workbook, Miro CSV, skills file or HR extract',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx'],'text/csv':['.csv']}}]});
       return loadFiles(await Promise.all(hs.map(async handle=>({file:await handle.getFile(),handle}))));
     }catch(e){ if(e.name==='AbortError') return; }
   }
   $('#file').click();
 }
-$('#pick').onclick=$('#pick2').onclick=pickFiles;
+$('#pick').onclick=$('#pick2').onclick=$('#hrpick').onclick=pickFiles;
 $('#rmskills').onclick=()=>ask('Remove all skills?','Every skill and who holds it will be removed. You can undo this.','Remove',()=>commit(()=>{ S.skills=blankSkills(); F.sel.skill.clear(); }));
 $('#file').onchange=e=>{ if(e.target.files.length) loadFiles([...e.target.files].map(file=>({file}))); e.target.value=''; };
 function download(name,blob){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-const baseName=()=>baseDoc().name.replace(/\.(csv|xlsx)$/i,'');
-// The workbook is the master copy: Org (the baseline: names under Name, titles under Job Title), one sheet per scenario,
-// Skills and Skill list. Saving resets the baseline's change count and its moved / new badges; it does not change what
-// the scenarios are compared with.
+const baseName=()=>S.doc.name.replace(/\.(csv|xlsx)$/i,'');
+// The workbook is the master copy: Org (names under Name, titles under Job Title), Skills, Skill list and, if there are
+// any, the cross-functional teams and their members. Saving resets the change count and the moved / new badges.
 // Writes a file where the user chooses. Chrome and Edge show the system Save dialog and hand back a handle, so the next
 // save can go straight to the same file; other browsers get a name prompt and a normal download.
 // Resolves to {name, handle}, or null if the user cancelled.
@@ -2474,12 +2704,11 @@ async function saveTo(blob,suggest,ext,label,handle,quiet){
   download(name,blob); return {name,handle:null};
 }
 async function saveBook(asNew){
-  const d=baseDoc(), sk=skillsTables(allDocs(),S.skills), xt=xfTables(S.plan.list), anyX=xt.teams.rows.length>0;
-  const sheet=(name,doc)=>{ const t=orgTable(doc,doc.swapped); return {name,...t,num:[t.head.indexOf(doc.cols.id),t.head.indexOf(doc.cols.sup)]}; };
-  const blob=writeXlsx([sheet('Org',d),...S.plan.list.slice(1).map(s=>sheet(SCN_PREFIX+s.name,s.doc)),{name:'Skills',...sk.skills,num:[0]},{name:'Skill list',...sk.list},
-    ...(anyX?[{name:XT_SHEET,...xt.teams},{name:XM_SHEET,...xt.members,num:[1,5]}]:[])]);
+  const d=S.doc, sk=skillsTables(d,S.skills), xt=xfTables(d), anyX=xt.teams.rows.length>0, t=orgTable(d,d.swapped);
+  const blob=writeXlsx([{name:'Org',...t,num:[d.cols.id,d.cols.sup,d.cols.hr,d.cols.hrMgrId].map(h=>t.head.indexOf(h))},{name:'Skills',...sk.skills,num:[0]},{name:'Skill list',...sk.list},
+    ...(anyX?[{name:XT_SHEET,...xt.teams},{name:XM_SHEET,...xt.members,num:[0,4]}]:[])]);
   const to=await saveTo(blob,baseName()+'.xlsx','.xlsx','Excel workbook',asNew?null:S.handle,!asNew);
-  if(!to||!S.doc||baseDoc()!==d) return;
+  if(!to||S.doc!==d) return;
   S.handle=to.handle; d.name=to.name; d.orig={}; Object.values(d.nodes).forEach(n=>{ d.orig[n.id]={sup:n.sup,sig:sig(n)}; });
   const on=new Set(sk.skills.rows.map(r=>r[0])); S.skills.rows=S.skills.rows.filter(r=>on.has(r.id)); S.skills.orig=skillSig(S.skills); S.base=S.undo.length;
   d.xf.orig=xfSig(d.xf);
@@ -2487,12 +2716,12 @@ async function saveBook(asNew){
 }
 $('#export').onclick=()=>saveBook(false);
 $('#saveas').onclick=()=>saveBook(true);
-$('#exmiro').onclick=()=>saveTo(new Blob([toCSV(S.doc,!S.doc.swapped)],{type:'text/csv;charset=utf-8'}),baseName()+(inScenario()?' - '+scName():'')+' for Miro.csv','.csv','CSV for Miro',null);
+$('#exmiro').onclick=()=>saveTo(new Blob([toCSV(S.doc,!S.doc.swapped,true)],{type:'text/csv;charset=utf-8'}),baseName()+' for Miro.csv','.csv','CSV for Miro',null);
 $('#clear').onclick=()=>S.undo.length?ask('Clear the chart?','Changes that have not been saved will be lost.','Clear',clearDoc):clearDoc();
 function clearDoc(){
   try{ localStorage.removeItem(STORE); localStorage.removeItem(SKSTORE); }catch(e){}
-  S.plan=S.doc=S.skills=null; F.sel.skill.clear(); document.body.classList.remove('chart-mode');
-  ['#app','#tabs','#scwrap','#status','#tools','#morewrap','#exportwrap'].forEach(s=>$(s).classList.add('hidden')); ['#drop','#pick'].forEach(s=>$(s).classList.remove('hidden'));
+  S.doc=S.skills=null; F.sel.skill.clear(); document.body.classList.remove('chart-mode');
+  ['#app','#tabs','#status','#tools','#morewrap','#exportwrap'].forEach(s=>$(s).classList.add('hidden')); ['#drop','#pick'].forEach(s=>$(s).classList.remove('hidden'));
 }
 const dropEl=$('#drop');
 ['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.add('over');}));
@@ -2507,12 +2736,12 @@ window.addEventListener('resize',()=>{ if(S.doc&&S.tab==='chart') applyView(); }
 
 // Work in progress is kept in this browser until Clear, so a refresh does not lose it.
 try{ const sk=JSON.parse(localStorage.getItem(SKSTORE)||'null'); if(sk&&sk.rows){ if(!sk.orig) sk.orig=skillSig(sk); S.skills=sk; } }catch(e){}
-// Older sessions kept a single chart rather than a plan.
-try{ const saved=JSON.parse(localStorage.getItem(STORE)||'null'), list=saved&&(saved.list||(saved.nodes&&saved.roots?[{name:BASE,doc:saved}]:null));
-  if(list&&list.length){ list.forEach(({doc:d})=>{
-    if(!d.cols.tags){ d.cols.tags='Tags'; Object.values(d.orig).forEach(o=>{ o.sig+='\u0001'; }); }
-    if(!d.cols.start){ d.cols.start='Start Date'; d.cols.end='End Date'; Object.values(d.orig).forEach(o=>{ o.sig+='\u0001\u0001'; }); } });
-  setDoc(list[0].doc,list.slice(1),Math.min(saved.cur||0,list.length-1)); } }catch(e){}
+// A session from when the planner had scenarios is a list of charts, the main one first. Columns added since a session
+// was kept are filled in.
+try{ const saved=JSON.parse(localStorage.getItem(STORE)||'null'), d=saved&&(saved.list?saved.list[0].doc:saved);
+  if(d&&d.nodes&&d.roots){
+    upgradeDoc(d);
+    setDoc(d); } }catch(e){}
 })();
 </script>
 </body>
