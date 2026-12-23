@@ -391,6 +391,8 @@ td.dim{color:var(--rule)}
 .tag.over{background:var(--rose-soft);color:var(--rose);font-weight:600}
 .tag.move{background:var(--marine-soft);color:var(--marine)}
 .tag.loc{background:var(--paper);color:var(--ink-2)}
+#p-body td:nth-child(n+4){white-space:nowrap}
+#p-body .aside{color:var(--ink-2)}
 .tag.prob{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink-2)}
 .kpis{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;margin:.5rem 0 1rem}
 .kpis b{font-family:"Source Serif 4",serif;font-size:1.4rem;font-weight:600;margin-right:.25em}
@@ -766,6 +768,8 @@ const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov',
 const fmtDate=iso=>{ if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number); return d+' '+MONTHS[m-1]+(y!==new Date().getFullYear()?' '+y:''); };
 // On probation: from the day they start to the probation end date HR has, that day included. Someone yet to start is not.
 const onProbation=(p,today)=>!!p.probISO&&p.probISO>=today&&!(p.startISO>today)&&!(p.endISO&&p.endISO<today);
+// The last day of someone's first three months, counted the way HR counts six: started 1 October, so 31 December.
+const threeMonths=iso=>{ if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number), last=new Date(Date.UTC(y,m+3,0)).getUTCDate(); return new Date(Date.UTC(y,m+2,Math.min(d,last)-1)).toISOString().slice(0,10); };
 const NEW_DAYS=30;   // someone counts as a new starter until this many days after their start date
 const isVacant=n=>/yes/i.test(n.hiring)||VOCAB.vacant.test(n.person);
 // Strips bracketed asides, nested ones too: "Product Manager (Product Owner (Design))" is a Product Manager.
@@ -830,6 +834,7 @@ function derive(doc){
   // Stream heads: a titled lead whose reports are not themselves stream heads
   walk(doc,n=>{ if(isTeam(n)) return;
     const p={id:n.id,title:n.title,person:n.person,loc:n.loc,notes:n.notes,hiring:/yes/i.test(n.hiring),startISO:toISO(n.start),endISO:toISO(n.end),tags:tagList(n.tags),hrDir:hrList(n.hrDir),hrStream:hrList(n.hrStream),hrProg:hrList(n.hrProg),probISO:toISO(n.hrProb)};
+    p.prob3ISO=p.probISO&&threeMonths(p.startISO);
     p.isHead=canHead(n) && !personKids(n).some(canHead);
     info[n.id]=p; people.push(p); });
   people.forEach(n=>{
@@ -1432,7 +1437,7 @@ function renderPanel(){
     html=`<h4>${esc(n.person||'(no name)')}</h4><div class="sub2">${esc(n.title)}</div>${tags?`<div class="ptags">${tags}</div>`:''}${hc.all?hcBlock(hc,'in their reporting line')+spanLine(n):''}`+
       pSec('Details',pRows([...placeRows(n),['Role group',esc(FAM[p.family].label)],['Location',esc(n.loc)],[p.startISO>now?'Starts':'Started',day(p.startISO,n.start,'')],[p.endISO&&p.endISO<now?'Ended':'Ends',day(p.endISO,n.end,' ago')],['Notes',esc(n.notes)],...extraRows(n)]))+
       (n.hr?pSec('From HR',pRows([['Title',esc(n.hrTitle)],['HR ID',esc(n.hr)],['Directorate',esc(p.hrDir.join(', '))],['Stream',esc(p.hrStream.join(', '))],['Program',esc(p.hrProg.join(', '))],
-        ['Manager',n.hrMgr&&(m&&m.hr?goTo(m.hr):esc(n.hrMgr))+(m&&m.differs?` <span class="tag move">differs from chart</span>${aside(mgrNote(n.id))}`:'')],['Probation',p.probISO>=now&&'until '+day(p.probISO,'','')]])+
+        ['Manager',n.hrMgr&&(m&&m.hr?goTo(m.hr):esc(n.hrMgr))+(m&&m.differs?` <span class="tag move">differs from chart</span>${aside(mgrNote(n.id))}`:'')],['3 months',p.probISO>=now&&p.prob3ISO&&day(p.prob3ISO,'',' ago')],['Probation',p.probISO>=now&&'until '+day(p.probISO,'','')]])+
         (ehUrl(n.hr)?`<div class="prow"><a class="eh" href="${ehUrl(n.hr)}" target="_blank" rel="noopener noreferrer">Open in Employment Hero ↗</a></div>`:''),'From the last HR update'):'')+
       pChanges(n)+pSec('Teams',pList('teams',n.kids.filter(k=>S.doc.nodes[k].type==='team').map(teamRow)))+pSec('Direct reports',pList('reports',directSeats(n).map(seatRow)))+(hc.all?groupFacts(seatsUnderAll(n.id),directSeats(n)):'')+
       `<div class="psec">Tags</div><div class="hgroup">`+
@@ -1748,7 +1753,8 @@ $('#pvac').onchange=e=>{ F.vacant=e.target.checked; filtersChanged(); };
 // HR groupings in a small space: someone across more than two is summed up, with the full list on hover.
 const hrShort=(vs,many)=>vs.length>2?`<span title="${esc(vs.join(', '))}">${vs.length} ${many}</span>`:esc(vs.join(', '));
 const placeName=(doc,id)=>{ const N=doc.nodes, a=N[N[id].sup]; return !a?'top level':a.type==='team'?a.title||'(unnamed team)':'under '+(a.person||a.title); };
-const probTag=p=>`<span class="tag prob" title="On probation until ${fmtDate(p.probISO)}, from the last HR update">Probation to ${fmtDate(p.probISO)}</span>`;
+// The 3-month date is left off when probation is no longer than that.
+const probTag=p=>(p.prob3ISO&&p.prob3ISO<p.probISO?`<span class="tag prob" title="Three months from their start date is ${fmtDate(p.prob3ISO)}">3 months: ${fmtDate(p.prob3ISO)}</span> `:'')+`<span class="tag prob" title="On probation until ${fmtDate(p.probISO)}, from the last HR update">Probation to ${fmtDate(p.probISO)}</span>`;
 // A seat's card. o: flag (tags marking changes) and tog (the collapse button) for the plan;
 // xt (which cross-functional team this copy of the card is listed under) and meta (tags it adds) for the logical one.
 function seatCard(n,axis,o){
@@ -2363,18 +2369,19 @@ function renderMgrs(){
 }
 // Everyone on probation, the first to finish at the top. Recent starters HR has no probation date for are named, as they
 // would otherwise look as if they had passed.
-const PROB_SOON=30, PROB_USUAL=183;   // days: when a finish is close, and how long probation usually lasts
+const PROB_SOON=30, PROB_USUAL=183;   // days: when a finish or the 3-month date is close, and how long probation usually lasts
 function renderProb(){
   const N=S.doc.nodes, P=S.D.people, now=new Date(), today=isoDay(now), days=iso=>Math.round((Date.parse(iso)-Date.parse(today))/864e5);
   const known=P.some(p=>p.probISO), R=P.filter(p=>p.onProb).sort((a,b)=>a.probISO.localeCompare(b.probISO)||a.person.localeCompare(b.person));
   $('#psec').classList.toggle('hidden',!known); if(!known) return;
-  const soon=R.filter(p=>days(p.probISO)<=PROB_SOON).length, next=P.filter(p=>!p.vacant&&p.probISO&&p.startISO>today).length;
+  const near=iso=>!!iso&&days(iso)>=0&&days(iso)<=PROB_SOON, soon=R.filter(p=>near(p.probISO)).length, soon3=R.filter(p=>near(p.prob3ISO)).length, next=P.filter(p=>!p.vacant&&p.probISO&&p.startISO>today).length;
   const blank=P.filter(p=>!p.vacant&&N[p.id].hr&&!p.probISO&&p.startISO&&days(p.startISO)>=-PROB_USUAL&&!(p.endISO&&p.endISO<today)).map(p=>p.person);
   $('#p-note').textContent=[R.length?`${R.length} ${R.length===1?'person is':'people are'} on probation, as of the last HR update${soon?`, and ${soon} finish${soon===1?'es':''} within ${PROB_SOON} days`:''}.`:'Nobody is on probation.',
+    soon3&&`${soon3} reach${soon3===1?'es':''} 3 months within ${PROB_SOON} days.`,
     next&&`${next} more ${next===1?'has':'have'} yet to start.`,blank.length&&`HR has no probation date for ${blank.join(', ').replace(/, ([^,]*)$/,' and $1')}, who started recently.`].filter(Boolean).join(' ');
   const boss=p=>{ let a=N[N[p.id].sup]; while(a&&a.type==='team') a=N[a.sup]; return bossName(a); };
-  $('#p-body').innerHTML=R.length?tbl([{key:'p',label:'Name'},{key:'t',label:'Title'},{key:'m',label:'Manager on the chart'},{key:'s',label:'Started'},{key:'e',label:'Probation ends'},{key:'d',label:'Days left',num:true}],
-    R.map(p=>({cells:{p:esc(p.person),t:cleanTitle(p),m:esc(boss(p)),s:fmtDate(p.startISO),e:fmtDate(p.probISO),d:days(p.probISO)<=PROB_SOON?`<span class="tag vac">${days(p.probISO)}</span>`:String(days(p.probISO))}}))):'';
+  $('#p-body').innerHTML=R.length?tbl([{key:'p',label:'Name'},{key:'t',label:'Title'},{key:'m',label:'Manager on the chart'},{key:'s',label:'Started'},{key:'h',label:'3 months'},{key:'e',label:'Probation ends'},{key:'d',label:'Days left',num:true}],
+    R.map(p=>({cells:{p:esc(p.person),t:cleanTitle(p),m:esc(boss(p)),s:fmtDate(p.startISO),h:near(p.prob3ISO)?`<span class="tag vac">${fmtDate(p.prob3ISO)}</span>`:fmtDate(p.prob3ISO)+(p.prob3ISO&&p.prob3ISO<today?aside('passed'):''),e:fmtDate(p.probISO),d:near(p.probISO)?`<span class="tag vac">${days(p.probISO)}</span>`:String(days(p.probISO))}}))):'';
 }
 $('#m-csv').onclick=()=>{
   const q=v=>/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;

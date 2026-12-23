@@ -101,7 +101,7 @@ test('the page draws and works in a browser', async t => {
     const pick = (id, ctrlKey) => page.run((id, ctrlKey) => { const o = { bubbles: true, button: 0, pointerId: 1, clientX: 5, clientY: 5, ctrlKey }; ['pointerdown', 'pointerup', 'click'].forEach(k => document.querySelector(`#canvas [data-id="${id}"]`).dispatchEvent(new PointerEvent(k, o))); return document.querySelector('#skpanel').innerText; }, id, !!ctrlKey);
     const has = (text, ...parts) => parts.forEach(p => assert.ok(text.includes(p), `"${p}" is missing from:\n${text}`));
     // Someone new, on probation, whose manager in HR is not the one on the chart.
-    has(await pick(101), 'Bram Quill', 'Lead Person B', 'Team 2', 'Stream 2', 'Brisbane', '10 days', 'Zoe Head', 'differs from chart', 'Probation', 'Directorate of Made-up Things 1', 'Stability', 'SQL');
+    has(await pick(101), 'Bram Quill', 'Lead Person B', 'Team 2', 'Stream 2', 'Brisbane', '10 days', 'Zoe Head', 'differs from chart', '3 months: ', 'Probation', 'Directorate of Made-up Things 1', 'Stability', 'SQL');
     has(await pick(107), 'Relocating to Brisbane'); await clean('a person');
     has(await pick(11), 'Direct reports', 'Bram Quill', 'Teams', 'Team 2'); await clean('a manager');
     has(await pick(1), 'Starting, leaving or on probation', 'Show all'); await clean('the top of the chart');
@@ -134,6 +134,10 @@ test('the page draws and works in a browser', async t => {
   await t.test('Headcount lists the HR checks', async () => {
     assert.match(await page.run($text, '#m-note'), /different manager here/);
     assert.match(await page.run($text, '#p-note'), new RegExp(`^${people.filter((p, i) => i % 9 === 1).length} people are on probation`));
+    const { threeMonths } = require('./core'), p = people[1], [y, m, d] = threeMonths(p.start).split('-').map(Number);
+    const row = await page.run(name => { const cells = r => [...r.children].map(c => c.textContent.trim()), rows = [...document.querySelectorAll('#p-body tr')]; return Object.fromEntries(cells(rows.find(r => r.textContent.includes(name))).map((v, i) => [cells(rows[0])[i], v])); }, p.name);
+    const said = `${d} ${new Date(y, m - 1).toLocaleString('en-US', { month: 'short' })}${y === new Date().getFullYear() ? '' : ' ' + y}`;
+    assert.equal(row['3 months'], said);
   });
 
   await t.test('the saved workbook opens unchanged, and so does the kept session', async () => {

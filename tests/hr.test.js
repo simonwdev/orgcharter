@@ -1,7 +1,7 @@
 // Updating the chart from an HR extract: reading it, finding each person, what is offered, and what applying it does.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseCSV, toDoc, toCSV, readHR, isHRHead, matchHR, hrChanges, hrNew, applyHR, pruneHR, copy, changes, move, byDir, mgrCheck, hrLines, ehUrl, onProbation, derive, isoDay, upgradeDoc, SIG_KEYS, HR_FIELDS } = require('./core');
+const { parseCSV, toDoc, toCSV, readHR, isHRHead, matchHR, hrChanges, hrNew, applyHR, pruneHR, copy, changes, move, byDir, mgrCheck, hrLines, ehUrl, onProbation, threeMonths, derive, isoDay, upgradeDoc, SIG_KEYS, HR_FIELDS } = require('./core');
 
 const TODAY = '2026-12-22';
 const HEAD = 'First name,Last name,Member ID,Employment start date,Termination date,Job title,Groups,Location,Tenure,Probation end date';
@@ -296,6 +296,13 @@ test('on probation runs from the start date to the end of the last day', () => {
   assert.equal(onProbation({ ...p, endISO: '2026-12-21' }, TODAY), false);
   assert.equal(onProbation({ ...p, probISO: '' }, TODAY), false);
   assert.equal(onProbation({ ...p, startISO: '' }, TODAY), true);
+});
+
+test('the 3-month date is counted the way HR counts six: to the day before, and never past the end of a short month', () => {
+  for (const [start, at] of [['2026-10-01', '2026-12-31'], ['2026-11-16', '2027-02-15'], ['2026-11-30', '2027-02-27'], ['2027-11-30', '2028-02-28'], ['2026-08-31', '2026-11-29'], ['', '']]) assert.equal(threeMonths(start), at, start);
+  const doc = withManagers(), at = id => derive(doc).info[id].prob3ISO; Object.assign(doc.nodes['3'], { start: '2026-10-01', hrProb: '2027-03-31' });
+  assert.equal(at('3'), '2026-12-31');
+  doc.nodes['3'].hrProb = ''; assert.equal(at('3'), '', 'not without a probation date in HR');
 });
 
 test('the probation date is filled in quietly, saved, and a later change is offered', () => {
