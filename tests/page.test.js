@@ -131,17 +131,83 @@ test('the page draws and works in a browser', async t => {
     if (await page.run(() => !!document.querySelector('#skclose'))) await page.run(click, '#skclose');
   });
 
-  await t.test('Headcount lists the HR checks', async () => {
-    assert.match(await page.run($text, '#m-note'), /different manager here/);
-    assert.match(await page.run($text, '#p-note'), new RegExp(`^${people.filter((p, i) => i % 9 === 1).length} people are on probation`));
+  // The People table as a list of {column label: text}, in the order shown.
+  const listed = () => page.run(() => { const cells = r => [...r.children].map(c => c.textContent.trim()), [head, ...rows] = [...document.querySelectorAll('#p-body tr')].map(cells); return rows.map(r => Object.fromEntries(r.map((v, i) => [head[i], v]))); });
+  const pickStatus = async s => { await page.run(click, '#tabs [data-tab=people]'); await page.run(click, `#pstat [data-stat="${s}"]`); };
+
+  await t.test('the browser\'s Back and Forward retrace where you have been', async () => {
+    await page.size(1500, 700);
+    const at = () => page.run(() => [document.querySelector('#tabs .on').dataset.tab, document.querySelector('#viewsw .on').dataset.view, document.querySelector('#pstat .on')?.dataset.stat, [...document.querySelectorAll('#pstrip .chip')].map(c => c.dataset.val).join(), Math.round(scrollY)]);
+    const go = async (way, want) => { await page.run(w => history[w](), way); await until(`${way} to ${want}`, async () => JSON.stringify(await at()) === JSON.stringify(want), 5000); };
+    await page.run(click, '#tabs [data-tab=chart]'); await page.run(click, '[data-view=org]'); await page.run(click, '[data-view=hr]');
+    const hr = await at(), len = () => page.run(() => history.length);
+    await page.run(click, '#tabs [data-tab=people]'); await page.run(click, '#pf-loc [data-val=Brisbane]'); await page.run(click, '#p-body [data-sort=person]');
+    await page.run(() => scrollTo(0, 300));
+    const people = await at(); assert.deepEqual(people.slice(0, 4), ['people', 'hr', '', 'Brisbane']);
+    await page.run(click, '#tabs [data-tab=head]');
+    const before = await len(); await page.run(click, '#hctot [data-hc=vacant]'); assert.equal(await len(), before + 1, 'a number clicked on is one step');
+    const vacant = await at(); assert.deepEqual(vacant, ['people', 'hr', 'Vacant', '', 0]);
+    const names = await listed(); await page.run(click, '#pstat [data-stat=Leaving]');
+    await go('back', vacant); assert.deepEqual(await listed(), names);
+    await page.run(() => history.back()); await until('Headcount', async () => (await at())[0] === 'head', 3000);
+    await go('back', people); assert.match(await page.run($text, '#p-body [data-sort=person]'), /▲/);
+    await page.run(() => history.back()); await until('the chart', async () => (await at())[0] === 'chart' && (await at())[1] === hr[1], 3000);
+    await page.run(() => history.back()); await until('the plan', async () => (await at())[1] === 'org', 3000); await clean('gone back');
+    await page.run(() => history.forward()); await until('the HR lines', async () => (await at())[1] === 'hr', 3000);
+    await go('forward', people);
+    await page.run(click, '#pstrip .fclear');
+  });
+
+  await t.test('Headcount compares the streams, and each number lists its seats', async () => {
+    await page.size(1500, 950); await page.run(click, '#tabs [data-tab=head]');
+    assert.equal(await page.run($text, '#hctot'), '53 seats = 44 filled + 9 vacant · 4 leaving');
+    const rows = () => page.run(() => document.querySelectorAll('#hcbody tr').length), shut = await rows();
+    await page.run(click, '#hcbody [data-hopen]'); assert.ok(await rows() > shut); await page.run(click, '#hcbody [data-hopen]'); assert.equal(await rows(), shut);
+    await page.run(click, '#hcall'); assert.ok(await rows() > shut); await clean('every team shown');
+    const nums = await page.run(() => [...document.querySelectorAll('#out [data-hc]')].map(b => [b.dataset.hc, b.dataset.s, b.dataset.t, +b.textContent]));
+    assert.ok(nums.some(([, s, t]) => s && t));
+    for (const [what, s, t, n] of nums) {
+      await page.run(click, '#tabs [data-tab=head]');
+      await page.run((...want) => [...document.querySelectorAll('#out [data-hc]')].find(b => [b.dataset.hc, b.dataset.s, b.dataset.t].join('|') === want.join('|')).click(), what, s, t);
+      assert.equal((await listed()).length, n, `${what} in ${s || 'every stream'} ${t}`);
+    }
+    await page.run(click, '#tabs [data-tab=head]'); await page.run(click, '#hcall'); assert.equal(await rows(), shut);
+    await page.run(click, '#hctot [data-hc=filled]'); assert.equal((await listed()).length, 44);
+  });
+
+  await t.test('each status in People lists as many as it says, and fits', async () => {
+    const chips = await page.run(() => [...document.querySelectorAll('#pstat [data-stat]')].map(b => [b.dataset.stat, +b.querySelector('b').textContent]));
+    assert.deepEqual(chips.map(c => c[0]).slice(0, 7), ['', 'Vacant', 'Leaving', 'Starting', 'On probation', 'Manager differs from HR', 'Relocating']);
+    for (const w of [1000, 1700]) for (const [s, n] of chips) { await page.size(w, 950); await pickStatus(s); assert.equal((await listed()).length, n, s); await clean(`${s || 'Everyone'} at ${w}px`); }
+  });
+
+  await t.test('People lists the HR checks', async () => {
+    await pickStatus('On probation');
+    assert.match(await page.run($text, '#pnote'), new RegExp(`^${people.filter((p, i) => i % 9 === 1).length} people are on probation`));
     const { threeMonths } = require('./core'), p = people[1], [y, m, d] = threeMonths(p.start).split('-').map(Number);
-    const row = await page.run(name => { const cells = r => [...r.children].map(c => c.textContent.trim()), rows = [...document.querySelectorAll('#p-body tr')]; return Object.fromEntries(cells(rows.find(r => r.textContent.includes(name))).map((v, i) => [cells(rows[0])[i], v])); }, p.name);
     const said = `${d} ${new Date(y, m - 1).toLocaleString('en-US', { month: 'short' })}${y === new Date().getFullYear() ? '' : ' ' + y}`;
-    assert.equal(row['3 months'], said);
+    const row = (await listed()).find(r => r.Name === p.name);
+    assert.equal(row['3 months'], said); assert.equal(row['Manager on the chart'], 'Lead Person B'); assert.match(row['Probation ends ▲'], /170 days$/);
+
+    await pickStatus('Leaving'); const ends = async () => (await listed()).map(r => r['Ends ▲'] || r['Ends ▼']);
+    assert.ok((await ends()).every(Boolean)); await page.run(click, '#p-body [data-sort=end]'); assert.match(await page.run($text, '#p-body [data-sort=end]'), /▼/); await ends();
+
+    await pickStatus('Manager differs from HR');
+    assert.match(await page.run($text, '#pnote'), /different manager here/);
+    const differ = await listed(); assert.ok(differ.every(r => r['Manager in HR'] && r['Manager on the chart'] !== r['Manager in HR']));
+    // Under an open seat last, as HR cannot be told about them yet.
+    const open = differ.map(r => /^Vacant/.test(r['Manager on the chart'])); assert.ok(open.includes(true)); assert.equal(open.lastIndexOf(false) < open.indexOf(true), true);
+    const csv = await page.run(async () => {
+      let blob; window.showSaveFilePicker = async () => ({ name: 'm.csv', createWritable: async () => ({ write: async b => { blob = b; }, close: async () => {} }) });
+      document.querySelector('#m-csv').click(); for (let i = 0; i < 100 && !blob; i++) await new Promise(r => setTimeout(r, 50));
+      return blob.text();
+    });
+    assert.deepEqual(csv.trim().split('\r\n').slice(1).map(l => l.split(',')[1]), differ.map(r => r.Name));
+    await pickStatus('');
   });
 
   await t.test('the saved workbook opens unchanged, and so does the kept session', async () => {
-    const lists = () => page.run(() => { document.querySelector('#tabs [data-tab=head]').click(); return ['#m-note', '#m-body', '#p-note', '#p-body', '#d-body'].map(s => document.querySelector(s).textContent); });
+    const lists = async () => { const out = []; for (const s of ['', 'On probation', 'Manager differs from HR', 'Vacant']) { await pickStatus(s); out.push(await page.run($text, '#loc-body')); } await page.run(click, '#tabs [data-tab=head]'); return [...out, await page.run($text, '#out')]; };
     const before = await lists();
     const b64 = await page.run(async () => {
       let blob; window.showSaveFilePicker = async () => ({ name: 'saved.xlsx', createWritable: async () => ({ write: async b => { blob = b; }, close: async () => {} }) });
