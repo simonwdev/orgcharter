@@ -360,6 +360,10 @@ dialog label.chk{display:flex;gap:.4rem;align-items:center}
 .hrr label{display:flex;align-items:center;gap:.5rem;margin:0;color:var(--ink)}
 .hrr small{display:block;color:var(--ink-2);font-size:.8rem}
 .hrr select{font:inherit;font-size:.86rem;max-width:100%;padding:.2rem .3rem;border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--ink)}
+#hrall{display:flex;align-items:center;gap:.5rem;margin:.5rem 0 0;color:var(--ink);font-size:.92rem}
+#hrall.hidden{display:none}
+#hrall input{flex:none;width:13px;height:13px;margin:0}
+.hrbulk{display:flex;flex-wrap:wrap;gap:.4rem;padding:.2rem .8rem .5rem 2.1rem}
 #hrdlg .drow{align-items:center}
 #hrok:disabled{opacity:.45;cursor:default}
 #hrcount{color:var(--ink-2);font-size:.88rem}
@@ -643,6 +647,7 @@ td.dim{color:var(--rule)}
 <dialog id="hrdlg" aria-labelledby="hrh">
   <h3 id="hrh">Update from HR</h3>
   <p id="hrsum"></p>
+  <label id="hrall"><input type="checkbox" id="hrevery" data-f="every"><span></span></label>
   <div id="hrbody"></div>
   <div class="drow"><button type="button" class="btn" id="hrok">Apply to the chart</button><button type="button" class="btn quiet" id="hrno">Cancel</button><span class="grow"></span><span id="hrcount" role="status"></span></div>
 </dialog>
@@ -1116,29 +1121,54 @@ function hrChanges(n,r,was){
 // A manager's ID follows their name: it is also brought up to date when they were given a new one.
 const hrBlank=(n,r)=>[...[['hrTitle',r.title],...HR_KEEP.map(k=>[k,r[k]])].filter(([k,v])=>v&&!n[k]),
   ...(r.hrMgr&&(!n.hrMgr||n.hrMgr===r.hrMgr)&&(n.hrMgrId||'')!==r.hrMgrId?[['hrMgrId',r.hrMgrId]]:[])];
-// Current people HR has and the chart does not, in directorates where at least half the people are on the chart.
-// used is the set of HR IDs the chart accounts for. others counts the rest.
+// Current people HR has and the chart does not: list has those in directorates where at least half the people are on the
+// chart, and rest everyone else, by directorate. used is the set of HR IDs the chart accounts for.
 function hrNew(people,used,today){
   today=today||isoDay(new Date());
   const all={}, on={}, act=people.filter(r=>hrActive(r,today));
   act.forEach(r=>hrList(r.hrDir).forEach(d=>{ all[d]=(all[d]||0)+1; if(used.has(r.id)) on[d]=(on[d]||0)+1; }));
-  const off=act.filter(r=>!used.has(r.id)), list=off.filter(r=>hrList(r.hrDir).some(d=>(on[d]||0)*2>=all[d]));
-  return {list,others:off.length-list.length};
+  const off=act.filter(r=>!used.has(r.id)), list=off.filter(r=>hrList(r.hrDir).some(d=>(on[d]||0)*2>=all[d])), near=new Set(list);
+  const dir=r=>r.hrDir||'\uffff';   // no directorate comes last
+  return {list,rest:off.filter(r=>!near.has(r)).sort((a,b)=>dir(a).localeCompare(dir(b))||a.name.localeCompare(b.name))};
+}
+// Where each newcomer goes: [{r, by, to, over}], in the order of list. place is what was chosen, by HR ID: '' to leave them
+// off, 'mgr' for wherever their manager in HR puts them, 'new', or an open seat's ID. by is what 'mgr' comes to for them:
+//   under:<seat>  their manager is on the chart (links, as for applyHR, says who is who)
+//   with          their manager is being added too
+//   top           they manage someone at the top of the chart, or are further up that line, so they go above them
+//   ''            none of these; 'mgr' then means 'new'
+// over lists the seats at the top of the chart that go under them. Nobody else on the chart moves.
+function hrPlaces(doc,list,place,links){
+  const by={}, seat={}, over={}, above=new Set();
+  list.forEach(r=>{ by[r.id]=r; }); links.forEach(({id,r})=>{ if(!(r.id in seat)) seat[r.id]=id; });
+  links.forEach(({id,r})=>{ if(!doc.roots.includes(id)||!by[r.hrMgrId]) return;
+    (over[r.hrMgrId]=over[r.hrMgrId]||[]).push(id);
+    for(let m=by[r.hrMgrId];m&&!above.has(m.id);m=by[m.hrMgrId]){ above.add(m.id); if(!place[m.id]) break; } });
+  return list.map(r=>{ const m=r.hrMgrId, how=seat[m]?'under:'+seat[m]:by[m]&&m!==r.id&&place[m]?'with':above.has(r.id)?'top':'', to=place[r.id]||'';
+    return {r,by:how,to:to==='mgr'?how||'new':to,over:to==='mgr'?over[r.id]||[]:[]}; });
 }
 // Makes the accepted changes. links: [{id, r, ch}] (seat, HR record, accepted hrChanges); left: {seat: 'vacant'|'remove'};
-// add: [{r, to}] with to a vacant seat's ID, 'under:' and a seat's ID for a new seat reporting to it, or 'new' for a new
-// seat in the team below, ready to be dragged into place.
+// add: [{r, to, over}] with to a vacant seat's ID, 'under:' and a seat's ID for a new seat reporting to it, 'with' for one
+// reporting to their manager, who is in add too, 'top' for one at the top of the chart, or 'new' for one in the team below,
+// ready to be dragged into place. over (optional) lists the seats to put under them.
 const HR_TEAM='New from HR';
 function applyHR(doc,{links=[],left={},add:join=[]}){
   links.forEach(({id,r,ch})=>{ const n=doc.nodes[id]; if(!n) return; n.hr=r.id; hrBlank(n,r).forEach(([k,v])=>{ n[k]=v; }); (ch||[]).forEach(c=>{ n[c.f]=c.to; if(c.f==='hrMgr') n.hrMgrId=r.hrMgrId; }); });
-  join.forEach(({r,to})=>{
+  const by=Object.fromEntries(join.map(j=>[j.r.id,j])), at={}, busy=new Set();
+  const put=({r,to})=>{ if(at[r.id]) return at[r.id]; busy.add(r.id); return at[r.id]=seatFor(r,to); };   // managers before their people
+  const seatFor=(r,to)=>{
     const seat=to!=='new'&&doc.nodes[to], v={person:r.name,hiring:'',...NO_HR,hr:r.id,...Object.fromEntries(hrBlank({},r)),start:r.start,end:r.end};
-    if(seat) return Object.assign(seat,v,{loc:r.loc||seat.loc});
-    const boss=to.startsWith('under:')&&to.slice(6);
-    if(boss&&doc.nodes[boss]) return Object.assign(doc.nodes[add(doc,boss,'seat')],v,{title:r.title||'TBC',loc:r.loc});
+    if(seat) return Object.assign(seat,v,{loc:r.loc||seat.loc}).id;
+    const fill=pid=>Object.assign(doc.nodes[add(doc,pid,'seat')],v,{title:r.title||'TBC',loc:r.loc}).id;
+    // Two people who manage each other in HR cannot both go under the other: the second goes in the team below.
+    const boss=to.startsWith('under:')?to.slice(6):to==='with'&&by[r.hrMgrId]&&(at[r.hrMgrId]||!busy.has(r.hrMgrId)&&put(by[r.hrMgrId]));
+    if(boss&&doc.nodes[boss]) return fill(boss);
+    if(to==='top') return fill('');
     let t=Object.values(doc.nodes).find(n=>n.type==='team'&&n.title===HR_TEAM);
     if(!t){ t=doc.nodes[add(doc,doc.roots[0]||'','team')]; t.title=HR_TEAM; }
-    Object.assign(doc.nodes[add(doc,t.id,'seat')],v,{title:r.title||'TBC',loc:r.loc}); });
+    return fill(t.id); };
+  join.forEach(put);
+  join.forEach(j=>(j.over||[]).forEach(id=>move(doc,id,at[j.r.id])));
   Object.entries(left).forEach(([id,act])=>{ const n=doc.nodes[id]; if(!n) return;
     if(act==='remove') remove(doc,id);
     else if(act==='vacant') Object.assign(n,{notes:'Backfill for '+n.person,person:'Vacant',hiring:'Yes',start:'',end:'',...NO_HR}); });
@@ -2471,11 +2501,12 @@ async function readXlsx(buf){
 // Compares an HR extract with the chart and lists what differs, each with a tick; nothing changes until Apply, which is
 // one undoable step. The extract itself is dropped on close.
 // H holds the extract, the matches, and what has been chosen so far: tick (row key -> bool), pick (seat -> HR ID, or ''
-// for nobody), act (seat -> what to do about someone who has left), place (HR ID -> where a newcomer goes).
+// for nobody), act (seat -> what to do about someone who has left), place (HR ID -> where a newcomer goes, as
+// hrPlaces takes it), every (whether to list everyone in HR, not only the directorates that are mostly on the chart).
 let H=null; const hrdlg=$('#hrdlg'), hrbody=$('#hrbody');
 function openHR({people,warn},name){
   const by=Object.fromEntries(people.map(r=>[r.id,r]));
-  H={name,by,people,warn,match:matchHR(S.doc,people),tick:{},pick:{},act:{},place:{},open:{guess:true,moved:true,left:true,join:true,differ:true,title:true,org:true}};
+  H={name,by,people,warn,match:matchHR(S.doc,people),tick:{},pick:{},act:{},place:{},every:false,open:{guess:true,moved:true,left:true,join:true,differ:true,title:true,org:true}};
   drawHR(); if(!hrdlg.open) hrdlg.showModal(); hrbody.scrollTop=0;
 }
 // The rows to show in each group, and what Apply would do with the current choices.
@@ -2496,15 +2527,15 @@ function hrPlan(){
     const yes=ch.filter(c=>c.on); ticks+=yes.length;
     links.push({id:m.id,r,ch:yes,fresh:n.hr!==r.id,more:hrBlank(n,r).length>0});
   });
-  const {list,others}=hrNew(H.people,used,today), add=[], taken=new Set();
-  list.forEach(r=>{ let to=H.place[r.id]||''; if(to&&to!=='new'&&!to.startsWith('under:')){ if(taken.has(to)) to=''; else taken.add(to); } G.join.push({r,to,boss:r.hrMgrId&&H.match.find(m=>N[m.id]&&(H.pick[m.id]??m.hr)===r.hrMgrId)}); if(to) add.push({r,to}); });
-  return {G,links,left,add,taken,others,fresh:links.filter(l=>l.fresh).length,more:links.filter(l=>!l.fresh&&l.more).length,ticks:ticks+add.length};
+  const {list,rest}=hrNew(H.people,used,today);
+  G.join=hrPlaces(S.doc,H.every?[...list,...rest]:list,H.place,links); const add=G.join.filter(j=>j.to), taken=new Set(add.map(j=>j.to));
+  return {G,links,left,add,taken,rest:rest.length,fresh:links.filter(l=>l.fresh).length,more:links.filter(l=>!l.fresh&&l.more).length,ticks:ticks+add.length};
 }
 const HR_GROUPS=[
   ['guess','Check who these are','The names differ. Tick each one that is the same person, or pick someone else.'],
   ['moved','New HR ID','Their old HR record has ended and they have a newer one, usually after a transfer.'],
   ['left','Leaving or left','Tick to use HR\'s end date. Someone who has already left stays on the chart unless you choose otherwise.'],
-  ['join','In HR but not on the chart','People in directorates that are mostly on this chart. Put them in an open seat, or add a seat and drag it into place afterwards.'],
+  ['join','In HR but not on the chart','Add them under their manager in HR, put them in an open seat, or add a seat and drag it into place afterwards.'],
   ['differ','Start dates and locations that differ','Left unticked, because the chart may hold a plan, such as a relocation. Tick to use HR\'s value.'],
   ['title','Job title changed in HR','For information. Ticking notes the new HR title; the title on the chart stays as it is, so edit the seat if that should change too.'],
   ['org','Directorate, stream, program, manager or probation changed in HR','Ticking takes HR\'s value. Nobody moves on the chart.'],
@@ -2527,7 +2558,7 @@ function drawHR(){
     moved:({n,m,r,k,on})=>row(box(k,on,'Use the new HR record for '+n.person),who(n),`${esc(m.was)} → <b>${esc(r.id)}</b><small>${dot('started '+fmtDate(r.start),r.loc)}</small>`),
     left:c=>row(c.f?box(c.k,c.on,'Use the HR end date for '+c.n.person):'',who(c.n),(c.f?change(c):`<span>Ended ${esc(day(c.n.end))}</span>`)+
       (c.gone?` <select data-hract="${esc(c.n.id)}" data-f="a${esc(c.n.id)}" aria-label="What to do with the seat of ${esc(c.n.person)}">${[['','Keep on the chart'],['vacant','Make the seat vacant'],['remove','Remove the seat']].map(([v,t])=>`<option value="${v}"${(H.act[c.n.id]||'')===v?' selected':''}>${t}</option>`).join('')}</select>`:'')),
-    join:({r,to,boss})=>row('',`<span class="who"><b>${esc(r.name)}</b><small>${dot(r.title||'no title yet',r.loc,r.hrDir)}</small></span>`,`<select data-hrplace="${esc(r.id)}" data-f="j${esc(r.id)}" aria-label="Where to put ${esc(r.name)}"><option value="">Leave off the chart</option>${boss?`<option value="under:${esc(boss.id)}"${to==='under:'+boss.id?' selected':''}>Add under ${esc(doc.nodes[boss.id].person)}, their manager in HR</option>`:''}<option value="new"${to==='new'?' selected':''}>Add a seat, to place later</option><optgroup label="Open seats">${vacant.filter(v=>v.id===to||!P.taken.has(v.id)).map(v=>`<option value="${esc(v.id)}"${v.id===to?' selected':''}>${dot(v.title,placeName(doc,v.id),v.loc)}</option>`).join('')}</optgroup></select><small>${dot(r.start&&(r.start>isoDay(new Date())?'starts ':'started ')+fmtDate(r.start),r.end&&'leaves '+fmtDate(r.end),r.hrMgr&&'manager: '+r.hrMgr)}</small>`),
+    join:({r,by,to})=>row('',`<span class="who"><b>${esc(r.name)}</b><small>${dot(r.title||'no title yet',r.loc,r.hrDir)}</small></span>`,`<select data-hrplace="${esc(r.id)}" data-f="j${esc(r.id)}" aria-label="Where to put ${esc(r.name)}"><option value="">Leave off the chart</option>${by?`<option value="mgr"${to===by?' selected':''}>${by==='top'?'Add at the top of the chart':`Add under ${esc(by==='with'?r.hrMgr:doc.nodes[by.slice(6)].person)}, their manager in HR`}</option>`:''}<option value="new"${to==='new'?' selected':''}>Add a seat, to place later</option><optgroup label="Open seats">${vacant.filter(v=>v.id===to||!P.taken.has(v.id)).map(v=>`<option value="${esc(v.id)}"${v.id===to?' selected':''}>${dot(v.title,placeName(doc,v.id),v.loc)}</option>`).join('')}</optgroup></select><small>${dot(r.start&&(r.start>isoDay(new Date())?'starts ':'started ')+fmtDate(r.start),r.end&&'leaves '+fmtDate(r.end),r.hrMgr&&'manager: '+r.hrMgr)}</small>`),
     differ:c=>row(box(c.k,c.on,'Use the HR value for '+c.n.person),who(c.n),change(c)+(c.n.notes?`<small>Notes: ${esc(c.n.notes)}</small>`:'')),
     title:c=>row(box(c.k,c.on,'Note the new HR title for '+c.n.person),who(c.n),change(c)),
     org:c=>row(box(c.k,c.on,'Use the HR value for '+c.n.person),who(c.n),change(c)),
@@ -2535,11 +2566,13 @@ function drawHR(){
     name:({n,r,k,on})=>row(box(k,on,'Link '+n.person),who(n),rec(r)),
     keep:({n})=>row('',who(n),'Ends '+esc(day(n.end))),
     none:({n})=>row('',who(n),n.hr?'HR ID '+esc(n.hr)+' is not in the file':'')};
-  $('#hrsum').textContent=`${H.name}: ${H.people.length} people, compared with the ${H.match.length} people on the chart.`+
-    (P.others?` ${P.others} other current people are left out, because their directorate is mostly not on this chart or they have none.`:'');
+  $('#hrsum').textContent=`${H.name}: ${H.people.length} people, compared with the ${H.match.length} people on the chart.`;
+  $('#hrall').classList.toggle('hidden',!P.rest); $('#hrevery').checked=H.every;
+  $('#hrall span').textContent=`List everyone in HR, including ${P.rest} ${P.rest===1?'person':'people'} whose directorate is mostly not on this chart or who ${P.rest===1?'has':'have'} none`;
+  const off=P.G.join.filter(j=>!j.to).length, bulk=`<div class="hrbulk"><button type="button" class="tb" data-hrput="mgr" data-f="putall"${off?'':' disabled'} title="Under their manager in HR. Anyone without one goes in a team called ${HR_TEAM}.">Add all ${P.G.join.length} to the chart</button><button type="button" class="tb" data-hrput="" data-f="putnone"${off<P.G.join.length?'':' disabled'}>Leave all off</button></div>`;
   hrbody.innerHTML=(H.warn.length?`<p class="err">${H.warn.map(esc).join('<br>')}</p>`:'')+
     HR_GROUPS.filter(([g])=>P.G[g].length).map(([g,title,note])=>{ const R=P.G[g], t=R.filter(x=>x.k), c=t.filter(x=>x.on).length;
-      return `<details data-g="${g}"${H.open[g]?' open':''}><summary>${t.length?`<input type="checkbox" data-hrall="${g}" data-f="all${g}" aria-label="Tick all: ${esc(title)}"${c===t.length?' checked':''}${c&&c<t.length?' data-some="1"':''}>`:'<i></i>'}<b>${esc(title)}</b> <span>${t.length?c+' of '+R.length+' ticked':R.length}</span></summary><p>${esc(note)}</p>${R.map(ROW[g]).join('')}</details>`; }).join('')||
+      return `<details data-g="${g}"${H.open[g]?' open':''}><summary>${t.length?`<input type="checkbox" data-hrall="${g}" data-f="all${g}" aria-label="Tick all: ${esc(title)}"${c===t.length?' checked':''}${c&&c<t.length?' data-some="1"':''}>`:'<i></i>'}<b>${esc(title)}</b> <span>${t.length?c+' of '+R.length+' ticked':R.length}</span></summary><p>${esc(note)}</p>${g==='join'?bulk:''}${R.map(ROW[g]).join('')}</details>`; }).join('')||
     '';
   if(!hrbody.innerHTML) hrbody.innerHTML='<p>The chart and HR agree. There is nothing to change.</p>';
   hrbody.querySelectorAll('[data-some]').forEach(b=>{ b.indeterminate=true; });
@@ -2558,13 +2591,17 @@ hrbody.addEventListener('change',e=>{
   else if('hrplace' in d) H.place[d.hrplace]=t.value;
   drawHR();
 });
+// Everyone not placed yet goes with their manager; those already given a seat keep it.
+hrbody.addEventListener('click',e=>{ const b=e.target.closest('[data-hrput]'); if(!b) return; const v=b.dataset.hrput;
+  hrPlan().G.join.forEach(j=>{ if(!v||!j.to) H.place[j.r.id]=v; }); drawHR(); });
+$('#hrevery').onchange=e=>{ H.every=e.target.checked; drawHR(); };
 $('#hrno').onclick=()=>hrdlg.close();
 $('#hrok').onclick=()=>{
   const P=hrPlan(); hrdlg.close();
   commit(()=>{ applyHR(S.doc,P); S.skills.rows=S.skills.rows.filter(r=>P.left[r.id]!=='vacant'); });   // skills go with the person
   if(S.tab==='chart'&&(P.add.length||followsHR())) fit();
 };
-hrdlg.addEventListener('close',()=>{ H=null; hrbody.innerHTML=''; });
+hrdlg.addEventListener('close',()=>{ if(hrdlg.open) return; H=null; hrbody.innerHTML=''; });   // it can arrive after the next update has opened
 
 /* ---------- tabs, load, export ---------- */
 const drawTab=()=>{ const draw={head:renderHead,people:renderPeople,skills:renderSkills}[S.tab]; if(draw) draw(); };

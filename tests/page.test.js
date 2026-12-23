@@ -66,6 +66,23 @@ test('the page draws and works in a browser', async t => {
     await until('the update', async () => !(await status()).includes('no changes'));
   });
 
+  await t.test('everyone in HR can be added at once, and taken back', async () => {
+    const seats = () => page.run(() => document.querySelectorAll('#canvas .card').length), before = [await seats(), await status()];
+    const offered = () => page.run(() => [...document.querySelectorAll('[data-g=join] .who b')].map(e => e.textContent)), placed = () => page.run(() => [...document.querySelectorAll('[data-hrplace]')].map(s => s.selectedOptions[0].textContent));
+    await page.run(click, '[data-view=org]'); before[0] = await seats();
+    await load('hr.csv', hrCSV); await until('the HR dialog', () => page.run(() => document.querySelector('#hrdlg').open));
+    assert.deepEqual(await offered(), ['Nia Newcomer']); assert.match(await page.run($text, '#hrall'), /including 3 people/);
+    await page.run(click, '#hrevery'); assert.deepEqual(await offered(), ['Nia Newcomer', 'Cass Chief', 'Otto Other', 'Pia Other']);
+    await page.run(click, '[data-hrput=mgr]');
+    assert.deepEqual(await placed(), ['Add under Zoe Head, their manager in HR', 'Add at the top of the chart', 'Add under Pia Other, their manager in HR', 'Add under Cass Chief, their manager in HR']);
+    assert.match(await page.run($text, '#hrcount'), /4 changes/);
+    await page.run(click, '#hrevery'); assert.match(await page.run($text, '#hrcount'), /1 change$/, 'only those listed are added'); await page.run(click, '#hrevery');
+    await page.run(click, '[data-hrput=""]'); assert.deepEqual([...new Set(await placed())], ['Leave off the chart']);
+    await page.run(click, '[data-hrput=mgr]'); await page.run(click, '#hrok');
+    await until('four more seats', async () => await seats() === before[0] + 4); await clean('everyone added');
+    await page.run(click, '#undo'); await until('the chart as it was', async () => await seats() === before[0]); assert.equal(await status(), before[1]);
+  });
+
   for (const [w, h] of [[1000, 800], [1200, 900], [1700, 1000]]) {
     await page.size(w, h);
     for (const view of ['org', 'logical', 'hr', 'dir']) await t.test(`${view} view at ${w}px`, async () => {

@@ -1,7 +1,7 @@
 // Updating the chart from an HR extract: reading it, finding each person, what is offered, and what applying it does.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseCSV, toDoc, toCSV, readHR, isHRHead, matchHR, hrChanges, hrNew, applyHR, pruneHR, copy, changes, move, byDir, mgrCheck, hrLines, ehUrl, onProbation, threeMonths, derive, isoDay, upgradeDoc, SIG_KEYS, HR_FIELDS } = require('./core');
+const { parseCSV, toDoc, toCSV, readHR, isHRHead, matchHR, hrChanges, hrNew, hrPlaces, applyHR, pruneHR, copy, changes, move, byDir, mgrCheck, hrLines, ehUrl, onProbation, threeMonths, derive, isoDay, upgradeDoc, SIG_KEYS, HR_FIELDS } = require('./core');
 
 const TODAY = '2026-12-22';
 const HEAD = 'First name,Last name,Member ID,Employment start date,Termination date,Job title,Groups,Location,Tenure,Probation end date';
@@ -90,10 +90,10 @@ test('an HR job title is only news when HR changes it, and a blank one never is'
 
 test('newcomers are offered from directorates that are mostly on the chart', () => {
   const p = (id, dir, end = '') => ({ id, name: id, end, hrDir: dir });
-  const people = [p('a', 'Product'), p('b', 'Product'), p('c', 'Product'), p('left', 'Product', '2026-01-01'), p('s1', 'Support'), p('s2', 'Support'), p('s3', 'Support')];
-  const { list, others } = hrNew(people, new Set(['a', 'b', 's1']), TODAY);
+  const people = [p('a', 'Product'), p('b', 'Product'), p('c', 'Product'), p('left', 'Product', '2026-01-01'), p('s1', 'Support'), p('s3', 'Support'), p('s2', 'Support'), p('none', ''), p('x', 'Admin')];
+  const { list, rest } = hrNew(people, new Set(['a', 'b', 's1']), TODAY);
   assert.deepEqual(list.map(r => r.id), ['c']);
-  assert.equal(others, 2);
+  assert.deepEqual(rest.map(r => r.id), ['x', 's2', 's3', 'none'], 'everyone else, by directorate, those with none last');
 });
 
 // ---------- applying ----------
@@ -278,6 +278,43 @@ test('a newcomer can be added under their manager', () => {
   applyHR(doc, { add: [{ r: people.at(-1), to: 'under:5' }] });
   const id = doc.nodes['5'].kids.at(-1);
   assert.deepEqual([doc.nodes[id].person, doc.nodes[id].hr, kinds(doc)[id]], ['Gus Orr', '17', 'same']);
+});
+
+// Adds everyone in the file who is not on the chart, placed by what place says of them, or under their manager.
+const addAll = (staff, place) => {
+  const doc = toDoc(ORG, 'test.csv'), { people } = mhr(...staff), by = Object.fromEntries(people.map(r => [r.id, r]));
+  const links = matchHR(doc, people, TODAY).filter(m => m.hr).map(m => ({ id: m.id, r: by[m.hr], ch: [] })), on = new Set(links.map(l => l.r.id));
+  const list = people.filter(r => !on.has(r.id)), add = hrPlaces(doc, list, place || Object.fromEntries(list.map(r => [r.id, 'mgr'])), links);
+  applyHR(doc, { links, add: add.filter(j => j.to) });
+  const N = doc.nodes, boss = n => !n.sup ? '' : N[n.sup].type === 'team' ? N[n.sup].title : N[n.sup].person;
+  return { doc, to: Object.fromEntries(add.map(j => [j.r.name, j.to])), boss: Object.fromEntries(Object.values(N).filter(n => n.type !== 'team').map(n => [n.person, boss(n)])) };
+};
+
+test('everyone can be added at once, under managers who are being added too', () => {
+  // Listed before their managers. Zed Out runs the company, above Ann, who is at the top of the chart.
+  const { doc, to, boss } = addAll([person('Tia', 'Low', 21, 'Sam Mid'), person('Sam', 'Mid', 20, 'Zed Out'), person('Gus', 'Orr', 17, 'Dee Fox'), person('Lone', 'Ly', 22, ''), ...STAFF]);
+  assert.deepEqual(to, { 'Tia Low': 'with', 'Sam Mid': 'with', 'Gus Orr': 'under:5', 'Lone Ly': 'new', 'Zed Out': 'top' });
+  assert.deepEqual([boss['Tia Low'], boss['Sam Mid'], boss['Gus Orr'], boss['Lone Ly'], boss['Zed Out'], boss.Ann], ['Sam Mid', 'Zed Out', 'Dee Fox', 'New from HR', '', 'Zed Out']);
+  assert.deepEqual([boss['Bo Li'], boss['Cy Wu'], boss['Dee Fox'], boss['Ed Ray'], boss['Flo Kay']], ['Core', 'Core', 'Ann', 'Dee Fox', 'Vacant'], 'nobody else moves');
+  assert.equal(doc.roots.length, 1);
+});
+
+test('the whole line above the chart is added, and only as far as it is chosen', () => {
+  const staff = [...STAFF.slice(0, -1), person('Zed', 'Out', 16, 'Vi Top'), person('Vi', 'Top', 18, '')];
+  const all = addAll(staff);
+  assert.deepEqual([all.to, all.boss['Vi Top'], all.boss['Zed Out'], all.boss.Ann], [{ 'Zed Out': 'with', 'Vi Top': 'top' }, '', 'Vi Top', 'Zed Out']);
+  const one = addAll(staff, { 16: 'mgr' });
+  assert.deepEqual([one.to, one.boss['Zed Out'], one.boss.Ann], [{ 'Zed Out': 'top', 'Vi Top': '' }, '', 'Zed Out']);
+  const later = addAll(staff, { 16: 'new' });
+  assert.deepEqual([later.boss['Zed Out'], later.boss.Ann], ['New from HR', ''], 'a seat to place later moves nobody');
+});
+
+test('a manager left off the chart, or two who manage each other, still leaves everyone with a seat', () => {
+  const pair = [person('Al', 'Oh', 21, 'Kim Lo'), person('Kim', 'Lo', 20, 'Al Oh'), person('Self', 'Made', 23, 'Self Made')], { boss } = addAll([...STAFF.slice(0, -1), ...pair]);
+  assert.deepEqual([boss['Al Oh'], boss['Kim Lo'], boss['Self Made']], ['Kim Lo', 'New from HR', 'New from HR']);
+  assert.deepEqual(addAll([...STAFF.slice(0, -1), ...pair], { 21: 'mgr' }).to, { 'Al Oh': 'new', 'Kim Lo': '', 'Self Made': '' });
+  // A manager put in an open seat takes their people with them.
+  assert.deepEqual(addAll([...STAFF.slice(0, -1), ...pair], { 20: '7', 21: 'mgr' }).boss['Al Oh'], 'Kim Lo');
 });
 
 test('the Employment Hero link uses the HR ID, and only a number makes a link', () => {
