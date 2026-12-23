@@ -39,7 +39,13 @@ p{margin:0 0 .75rem;max-width:68ch}
 .wrap{max-width:1120px;margin:0 auto;padding:0 1.25rem 4rem}
 header{position:relative;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .7rem;padding:.35rem .9rem;border-bottom:1px solid var(--rule);background:var(--panel)}
 .brand{font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:1.05rem;white-space:nowrap}
-#status{font-size:.82rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:24rem}
+#status{display:flex;min-width:0;max-width:24rem;overflow:hidden;font-size:.82rem;color:var(--ink-2);white-space:nowrap}
+#stname{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#stcount{flex:none;white-space:pre}
+/* One line: the file's name gives way first, then the search box, then the names in the filters. The factors are far apart so
+   that each has given all it can before the next loses even part of a pixel, which would cut a word short. */
+@media (min-width:1000px){ header{flex-wrap:nowrap} header>:not(.grow),#tools>*{flex:none} header>#status{flex:0 100000000 auto;min-width:5.5rem} header>#treewrap,header>#dirwrap{flex:0 1 auto;min-width:5rem} #tools{display:contents} #tools>#redo{margin-left:-.4rem} #tools>#hlq{flex:0 10000 11rem;min-width:6rem} }
+@media (min-width:1000px) and (max-width:1149px){ .brand{display:none} }
 .grow{flex:1}
 .btn{background:var(--marine);color:#fff;border:0;border-radius:4px;padding:.5rem .9rem;font:inherit;font-weight:500;cursor:pointer}
 header .btn{padding:.3rem .8rem;font-size:.9rem}
@@ -131,6 +137,7 @@ body.chart-mode{height:100dvh;display:flex;flex-direction:column;overflow:hidden
 body.chart-mode #app{flex:1;min-height:0;display:flex;flex-direction:column}
 #chartview{flex:1;min-height:0;display:flex;flex-direction:column}
 #chartrow{flex:1;min-height:0;display:flex}
+#vpwrap{flex:1;min-width:0;min-height:0;position:relative;display:flex}
 #vp{flex:1;min-width:0;min-height:0;position:relative;overflow:hidden;cursor:default;touch-action:none;user-select:none;-webkit-user-select:none;
   background-image:radial-gradient(var(--rule) 1px,transparent 1px);background-size:22px 22px}
 #vp.panning{cursor:grabbing}
@@ -219,7 +226,14 @@ body.famspot .card.hit{box-shadow:0 0 0 3px var(--role)}   /* spotlighting a rol
 .ghost.copy::after{content:"+ Copy";position:absolute;right:-8px;top:-10px;background:var(--fern);color:#fff;font:600 11px/1 "IBM Plex Sans",sans-serif;padding:3px 6px;border-radius:9px}
 .ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;opacity:.9;box-shadow:0 6px 18px rgba(0,0,0,.25);margin:0}
 #ins{position:fixed;z-index:40;background:var(--fern);border-radius:2px;pointer-events:none}
-#selbar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:flex;flex-wrap:wrap;align-items:center;width:max-content;max-width:calc(100% - 24px);gap:.1rem;padding:.2rem;background:var(--panel);border:1px solid var(--rule);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:default}
+/* The views and menus float over the top of the chart, and what can be done with the selection goes beside or below them. */
+#charttop{position:absolute;left:12px;right:12px;top:10px;z-index:6;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+#charttop>*{pointer-events:auto}
+#chartbar{position:relative;display:flex;flex-wrap:wrap;gap:.3rem;padding:.2rem;background:var(--panel);border:1px solid var(--rule);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+#chartbar .menu-wrap:has(#hlpop){position:static}
+#hlpop{left:0;right:auto}
+#viewpop{max-height:calc(100dvh - 8rem);overflow:auto}
+#selbar{display:flex;flex-wrap:wrap;align-items:center;max-width:100%;gap:.1rem;padding:.2rem;background:var(--panel);border:1px solid var(--rule);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:default}
 #selbar .tb,#zoombox .tb{border-color:transparent;padding:.2rem .5rem;font-size:.82rem;white-space:nowrap}
 #selbar select{width:5rem}
 #selbar .danger{color:var(--rose)}
@@ -289,7 +303,9 @@ body.hrx .xnone{max-width:100%}
 body.hrx .xnone .gbody{flex-wrap:wrap}
 .card.away{border-style:dashed;border-left-style:solid;background:none}
 .card.ctx{border-style:dashed;border-left-style:solid;background:none;opacity:.6}   /* above the people shown, but filtered out */
-#dirbtn,#treebtn{max-width:15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dirbtn,#treebtn{display:flex;max-width:min(15rem,100%);white-space:pre}
+.fl{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#hlq:placeholder-shown{text-overflow:ellipsis}
 #dirpop,#treepop{left:0;right:auto}
 #treepop{width:min(24rem,90vw);max-height:none;overflow:visible}
 #treelist{max-height:min(65vh,36rem);overflow:auto}
@@ -306,6 +322,7 @@ body.hrx:not(.dx) #canvas{min-width:min-content;gap:40px}
 .seg button{font:inherit;font-size:.85rem;padding:.25rem .6rem;border:0;background:var(--panel);color:var(--ink-2);cursor:pointer}
 .seg button+button{border-left:1px solid var(--rule)}
 .seg button.on{background:var(--ink);color:var(--paper)}
+@media (max-width:700px){ .seg button{padding:.25rem .4rem} }
 .thead .xe{order:1;font:inherit;font-size:12px;line-height:1;border:0;background:none;color:var(--ink-2);cursor:pointer;padding:0 2px}
 .thead .xe:hover{color:var(--marine)}
 .xteam>.thead .tn{flex-basis:calc(100% - 3.4rem)}
@@ -432,53 +449,12 @@ td.dim{color:var(--rule)}
   <nav class="tabs hidden" id="tabs"><button data-tab="chart" class="on">Chart</button><button data-tab="head">Headcount</button><button data-tab="people">People</button><button data-tab="skills" id="tabskills">Skills</button></nav>
   <div class="menu-wrap hidden" id="treewrap"><button class="tb" id="treebtn" data-pop="treepop" title="Show only one person and everyone under them in the plan, on every tab (P)"></button><div class="pop pfpop hidden" id="treepop"><input type="search" id="treeq" placeholder="Find a manager…" aria-label="Find a manager"><div id="treelist"></div></div></div>
   <div class="menu-wrap hidden" id="dirwrap"><button class="tb" id="dirbtn" data-pop="dirpop" title="Show only some directorates, on every tab (F). They come from the last HR update; an open seat counts with the person it reports to."></button><div class="pop pfpop hidden" id="dirpop"></div></div>
-  <span id="status" class="hidden"></span>
   <span class="grow"></span>
+  <span id="status" class="hidden"><span id="stname"></span><span id="stcount"></span></span>
   <div class="tools hidden" id="tools">
     <button class="tb" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
     <button class="tb" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
-    <div class="seg" id="viewsw" role="group" aria-label="Chart layout">
-      <button data-view="org" title="Who reports to whom in your plan: drag people to move them">Plan</button>
-      <button data-view="logical" title="Cross-functional teams, with each member's allocation and where they sit in the reporting line">Cross-functional</button>
-      <button data-view="hr" title="Who reports to whom in HR, as of the last HR update">HR reporting lines</button>
-      <button data-view="dir" title="People by the directorate and stream HR has them in, as of the last HR update">HR directorate</button>
-    </div>
     <input type="search" id="hlq" placeholder="Find name or title…" title="Search ( / ), then Enter for each match" aria-label="Highlight by name or title">
-    <div class="menu-wrap">
-      <button class="tb" id="hlbtn" data-pop="hlpop" title="Highlight by role, location or status (H)">Highlight ▾</button>
-      <div class="pop hidden" id="hlpop"><div id="hlchips"></div></div>
-    </div>
-    <div class="menu-wrap">
-      <button class="tb" data-pop="viewpop">View ▾</button>
-      <div class="pop hidden" id="viewpop">
-        <button class="mi" id="collapse">Collapse teams</button>
-        <button class="mi" id="expand">Expand all</button>
-        <hr>
-        <div class="mlabel">Show on cards</div>
-        <label class="chkrow"><input type="checkbox" data-show="title"> Title</label>
-        <label class="chkrow"><input type="checkbox" data-show="badge"> Role badge</label>
-        <label class="chkrow"><input type="checkbox" data-show="loc"> Location</label>
-        <label class="chkrow"><input type="checkbox" data-show="hrdir"> Directorate (from HR)</label>
-        <label class="chkrow"><input type="checkbox" data-show="hrstream"> HR stream</label>
-        <label class="chkrow"><input type="checkbox" data-show="tags"> Tags</label>
-        <label class="chkrow"><input type="checkbox" data-show="skills"> Skill count</label>
-        <label class="chkrow"><input type="checkbox" data-show="dates"> Start and end dates</label>
-        <label class="chkrow"><input type="checkbox" data-show="prob"> Probation (from HR)</label>
-        <label class="chkrow"><input type="checkbox" data-show="notes"> Notes</label>
-        <button class="mi" id="famedit">Role groups…</button>
-        <div id="sortall">
-          <hr>
-          <div class="mlabel">Sort every group by</div>
-          <button class="mi" data-sortall="title">Title, then name</button>
-          <button class="mi" data-sortall="name">Name</button>
-          <button class="mi" data-sortall="loc">Location, then name</button>
-        </div>
-        <div id="xmenu">
-          <hr>
-          <button class="mi" data-xadd="">New cross-functional team…</button>
-        </div>
-      </div>
-    </div>
   </div>
   <input type="file" id="file" accept=".csv,.xlsx,text/csv" multiple class="hidden">
   <button class="btn" id="pick">Load files</button>
@@ -493,7 +469,7 @@ td.dim{color:var(--rule)}
     </div>
   </div>
   <div class="menu-wrap split hidden" id="exportwrap">
-    <button class="btn" id="export" title="Save the chart and the skills as one Excel workbook (Ctrl+S). It overwrites the workbook you opened; if there is none yet, it asks for a name and place.">Save workbook</button>
+    <button class="btn" id="export" title="Save the chart and the skills as one Excel workbook (Ctrl+S). It overwrites the workbook you opened; if there is none yet, it asks for a name and place.">Save</button>
     <button class="btn" id="exportopt" data-pop="exportpop" aria-label="More export options" title="More export options">▾</button>
     <div class="pop hidden" id="exportpop">
       <button class="mi" id="saveas">Save workbook as…</button>
@@ -516,25 +492,9 @@ td.dim{color:var(--rule)}
 
   <div id="chartview">
     <div id="chartrow">
+    <div id="vpwrap">
     <div id="vp">
       <div id="canvas"></div>
-      <div id="selbar" class="hidden">
-        <span id="sellabel"></span>
-        <button class="tb" id="edit" title="Edit (Enter or double-click)">Edit</button>
-        <button class="tb" id="onlytree"></button>
-        <button class="tb" id="addseat" title="Add a seat under this (N)">+ Person</button>
-        <button class="tb" id="addteam" title="Add a team under this">+ Team</button>
-        <button class="tb" id="convert"></button>
-        <button class="tb" id="movesel" title="Move under another person or team (M)">Move to…</button>
-        <button class="tb" id="dup" title="Duplicate, placed just after the original (Ctrl+D)">Duplicate</button>
-        <select class="tb" id="sortsel" aria-label="Sort this group" title="Sort this team, or this person's reports">
-          <option value="">Sort…</option>
-          <option value="title">By title, then name</option>
-          <option value="name">By name</option>
-          <option value="loc">By location, then name</option>
-        </select>
-        <button class="tb danger" id="del" title="Delete; reports move up a level (Delete)">Delete</button>
-      </div>
       <div id="rolekey" role="group" aria-label="Role groups: click one to spotlight it"></div>
       <div id="zoombox">
         <button class="tb" id="zout" aria-label="Zoom out">−</button>
@@ -542,6 +502,69 @@ td.dim{color:var(--rule)}
         <button class="tb" id="zin" aria-label="Zoom in">+</button>
         <button class="tb" id="zfit" title="Fit the whole chart (0)">Fit</button>
         <button class="tb" id="help" aria-label="Keyboard and mouse help" title="Keyboard and mouse help (?)">?</button>
+      </div>
+    </div>
+      <div id="charttop">
+        <div id="chartbar">
+          <div class="seg" id="viewsw" role="group" aria-label="Chart layout">
+            <button data-view="org" title="Who reports to whom in your plan: drag people to move them">Plan</button>
+            <button data-view="logical" title="Cross-functional teams, with each member's allocation and where they sit in the reporting line">Cross-functional</button>
+            <button data-view="hr" title="Who reports to whom in HR, as of the last HR update">HR reporting lines</button>
+            <button data-view="dir" title="People by the directorate and stream HR has them in, as of the last HR update">HR directorate</button>
+          </div>
+          <div class="menu-wrap">
+            <button class="tb" id="hlbtn" data-pop="hlpop" title="Highlight by role, location or status (H)">Highlight ▾</button>
+            <div class="pop hidden" id="hlpop"><div id="hlchips"></div></div>
+          </div>
+          <div class="menu-wrap">
+            <button class="tb" data-pop="viewpop">View ▾</button>
+            <div class="pop hidden" id="viewpop">
+              <button class="mi" id="collapse">Collapse teams</button>
+              <button class="mi" id="expand">Expand all</button>
+              <hr>
+              <div class="mlabel">Show on cards</div>
+              <label class="chkrow"><input type="checkbox" data-show="title"> Title</label>
+              <label class="chkrow"><input type="checkbox" data-show="badge"> Role badge</label>
+              <label class="chkrow"><input type="checkbox" data-show="loc"> Location</label>
+              <label class="chkrow"><input type="checkbox" data-show="hrdir"> Directorate (from HR)</label>
+              <label class="chkrow"><input type="checkbox" data-show="hrstream"> HR stream</label>
+              <label class="chkrow"><input type="checkbox" data-show="tags"> Tags</label>
+              <label class="chkrow"><input type="checkbox" data-show="skills"> Skill count</label>
+              <label class="chkrow"><input type="checkbox" data-show="dates"> Start and end dates</label>
+              <label class="chkrow"><input type="checkbox" data-show="prob"> Probation (from HR)</label>
+              <label class="chkrow"><input type="checkbox" data-show="notes"> Notes</label>
+              <button class="mi" id="famedit">Role groups…</button>
+              <div id="sortall">
+                <hr>
+                <div class="mlabel">Sort every group by</div>
+                <button class="mi" data-sortall="title">Title, then name</button>
+                <button class="mi" data-sortall="name">Name</button>
+                <button class="mi" data-sortall="loc">Location, then name</button>
+              </div>
+              <div id="xmenu">
+                <hr>
+                <button class="mi" data-xadd="">New cross-functional team…</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="selbar" class="hidden">
+          <span id="sellabel"></span>
+          <button class="tb" id="edit" title="Edit (Enter or double-click)">Edit</button>
+          <button class="tb" id="onlytree"></button>
+          <button class="tb" id="addseat" title="Add a seat under this (N)">+ Person</button>
+          <button class="tb" id="addteam" title="Add a team under this">+ Team</button>
+          <button class="tb" id="convert"></button>
+          <button class="tb" id="movesel" title="Move under another person or team (M)">Move to…</button>
+          <button class="tb" id="dup" title="Duplicate, placed just after the original (Ctrl+D)">Duplicate</button>
+          <select class="tb" id="sortsel" aria-label="Sort this group" title="Sort this team, or this person's reports">
+            <option value="">Sort…</option>
+            <option value="title">By title, then name</option>
+            <option value="name">By name</option>
+            <option value="loc">By location, then name</option>
+          </select>
+          <button class="tb danger" id="del" title="Delete; reports move up a level (Delete)">Delete</button>
+        </div>
       </div>
     </div>
     <aside id="skpanel" class="hidden" aria-label="Details of what is selected"></aside>
@@ -1410,10 +1433,11 @@ function applyScope(){
   const ids=F.tree?treeSeats(F.tree):S.all.map(p=>p.id); F.dirs.forEach(d=>{ c[d]=0; }); ids.forEach(id=>dirs[id].forEach(d=>{ c[d]=(c[d]||0)+1; }));
   const vals=Object.keys(c).sort((a,b)=>(a===NO_DIR)-(b===NO_DIR)||c[b]-c[a]||a.localeCompare(b)), n=F.dirs.size, b=$('#dirbtn'), t=$('#treebtn');
   $('#dirwrap').classList.toggle('hidden',!S.hrCols.includes('hrdir'));
-  b.textContent=(n>1?n+' directorates':n?[...F.dirs][0]:'All directorates')+' ▾'; b.classList.toggle('on',n>0);
+  const label=(b,text)=>{ b.innerHTML=`<span class="fl">${esc(text)}</span> ▾`; };
+  label(b,n>1?n+' directorates':n?[...F.dirs][0]:'All directorates'); b.classList.toggle('on',n>0);
   $('#dirpop').innerHTML=`<button class="mi opt${n?'':' on'}" data-dir=""><span class="ck">✓</span><span class="ol">All directorates</span><b>${ids.length}</b></button><hr>`+
     vals.map(d=>`<button class="mi opt${F.dirs.has(d)?' on':''}" data-dir="${esc(d)}"><span class="ck">✓</span><span class="ol">${esc(d)}</span><b>${c[d]}</b></button>`).join('');
-  t.textContent=(F.tree?treeName(N[F.tree]):'Everyone')+' ▾'; t.classList.toggle('on',!!F.tree); drawTrees();
+  label(t,F.tree?treeName(N[F.tree]):'Everyone'); t.classList.toggle('on',!!F.tree); drawTrees();
 }
 const treeName=n=>n.type==='team'?nodeName(n):bossName(n)+(n.kids.length?' + reports':'');
 // Everyone with somebody under them, in chart order and indented by how far down they are, until something is typed.
@@ -1451,8 +1475,8 @@ function updateBar(){
   const sn=skillChanges(S.skills), xn=xfChanges(d.xf,d.xf.orig), n=c.moved+c.added+c.edited+c.removed+sn+xn, st=$('#status');
   if(sn) parts.push(sn+' skill change'+(sn>1?'s':''));
   if(xn) parts.push(xn+' cross-functional change'+(xn>1?'s':''));
-  st.textContent=d.name+' · '+(n?n+' change'+(n>1?'s':''):S.undo.length!==S.base?'unsaved changes':'no changes');   // reordering is not counted
-  st.title=`${all.length-teams} seats in ${teams} teams`+(S.skills.rows.length?` · ${S.skills.rows.length} skill rows for ${Object.keys(S.SK.by).length} people`:'')+
+  $('#stname').textContent=d.name; $('#stcount').textContent=' · '+(n?n+' change'+(n>1?'s':''):S.undo.length!==S.base?'unsaved changes':'no changes');   // reordering is not counted
+  st.title=`${d.name}: ${all.length-teams} seats in ${teams} teams`+(S.skills.rows.length?` · ${S.skills.rows.length} skill rows for ${Object.keys(S.SK.by).length} people`:'')+
     (parts.length?' · '+parts.join(', ')+' since the last load or save':'')+(S.SK.missing.length?` · ${S.SK.missing.length} PersonIDs with skills are not on the chart`:'');
   $('#undo').disabled=!S.undo.length; $('#redo').disabled=!S.redo.length;
   placeSel(); renderPanel();
@@ -2057,8 +2081,9 @@ const zoomMid=f=>{ const r=vp.getBoundingClientRect(); zoomAt(r.left+r.width/2,r
 // Fit shows the whole chart; on first load it stays legible instead and starts at the top of the tree.
 function fit(initial){
   const w=cv.offsetWidth,h=cv.offsetHeight,vw=vp.clientWidth,vh=vp.clientHeight; if(!w||!vw) return;
-  let k=Math.min((vw-32)/w,(vh-32)/h,1); if(initial) k=Math.max(k,.5);
-  V.k=k; V.x=(vw-w*k)/2; V.y=h*k>vh-32?16:(vh-h*k)/2; applyView();
+  const bar=$('#chartbar'), top=$('#charttop').offsetTop+bar.offsetHeight+14, room=vh-top-16;   // below the views and menus
+  let k=Math.min((vw-32)/w,room/h,1); if(initial) k=Math.max(k,.5);
+  V.k=k; V.x=(vw-w*k)/2; V.y=h*k>room?top:top+(room-h*k)/2; applyView();
 }
 vp.addEventListener('wheel',e=>{
   e.preventDefault();
@@ -2071,7 +2096,7 @@ vp.addEventListener('wheel',e=>{
 /* ---------- pointer: select, pan, drag to move ---------- */
 let pend=null, pan=null, drag=null; const touches=new Map();
 vp.addEventListener('pointerdown',e=>{
-  if(e.target.closest('button,select,#selbar,#zoombox')) return;
+  if(e.target.closest('button,select,#zoombox')) return;
   const el=e.target.closest('[data-id]');
   if(e.pointerType==='touch'){ touches.set(e.pointerId,{x:e.clientX,y:e.clientY}); pend=touches.size===1&&el?{id:el.dataset.id,sx:e.clientX,sy:e.clientY,touch:true}:null; return; }
   const add=e.ctrlKey||e.metaKey||e.shiftKey;
@@ -2383,7 +2408,7 @@ function cardTo(key){
 function goCard(el){
   S.xt=el.dataset.xt; setSel([el.dataset.id]); markSel(); updateBar();
   const r=el.getBoundingClientRect(), v=vp.getBoundingClientRect(), by=(lo,hi,a,b)=>lo<a?a-lo:hi>b?Math.max(b-hi,a-lo):0;
-  V.x+=by(r.left,r.right,v.left+24,v.right-24); V.y+=by(r.top,r.bottom,v.top+64,v.bottom-24); applyView();
+  V.x+=by(r.left,r.right,v.left+24,v.right-24); V.y+=by(r.top,r.bottom,$('#charttop').getBoundingClientRect().bottom+12,v.bottom-24); applyView();
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&drag) return cancelDrag();
@@ -2790,7 +2815,7 @@ function setTab(tab){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   const chart=tab==='chart'&&!!S.doc;
   document.body.classList.toggle('chart-mode',chart);
-  $('#chartview').classList.toggle('hidden',tab!=='chart'); $('#tools').classList.toggle('hidden',tab!=='chart'); $('#hlstrip').classList.toggle('hidden',tab!=='chart'||!hlActive());
+  $('#chartview').classList.toggle('hidden',tab!=='chart'); $('#hlq').classList.toggle('hidden',tab!=='chart'); $('#hlstrip').classList.toggle('hidden',tab!=='chart'||!hlActive());
   $('#out').classList.toggle('hidden',tab!=='head'); $('#people').classList.toggle('hidden',tab!=='people'); $('#skills').classList.toggle('hidden',tab!=='skills');
   drawTab();
   if(chart){ if(S.refit) refit(); else applyView(); }
@@ -2827,7 +2852,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.data
 function setDoc(doc){
   S.doc=doc; S.undo=[]; S.redo=[]; S.base=0; setSel([]); S.collapsed=new Set(); S.editSk=false; S.handle=null; clearScope(); $('#treewrap').classList.remove('hidden');
   if(!S.skills) S.skills=blankSkills();
-  ['#app','#tabs','#status','#morewrap','#exportwrap'].forEach(s=>$(s).classList.remove('hidden')); ['#drop','#pick','#droperr'].forEach(s=>$(s).classList.add('hidden'));
+  ['#app','#tabs','#status','#tools','#morewrap','#exportwrap'].forEach(s=>$(s).classList.remove('hidden')); ['#drop','#pick','#droperr'].forEach(s=>$(s).classList.add('hidden'));
   setTab('chart'); refresh(); fit(true);
 }
 const SKSTORE=STORE+'.skills';

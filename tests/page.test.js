@@ -13,7 +13,7 @@ function faults() {
     c.querySelectorAll('.nm,.ti,.tag,.nt').forEach(e => { const r = box(e); if (r.right > b.right + 1 || r.left < b.left - 1 || r.bottom > b.bottom + 1) out.push(`${name(e)} spills out of card ${name(c)}`); }); });
   const cards = [...document.querySelectorAll('#canvas .card')].filter(seen).map(e => [e, box(e)]);
   cards.forEach(([a, r], i) => cards.slice(i + 1).forEach(([b, q]) => { if (r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1) out.push(`card ${name(a)} overlaps ${name(b)}`); }));
-  const panels = ['#selbar', '#skpanel', '#rolekey', '#zoombox'].map(s => document.querySelector(s)).filter(e => e && seen(e)).map(e => [e.id, box(e)]);
+  const panels = ['#chartbar', '#selbar', '#skpanel', '#rolekey', '#zoombox'].map(s => document.querySelector(s)).filter(e => e && seen(e)).map(e => [e.id, box(e)]);
   panels.forEach(([a, r], i) => { if (r.left < 0 || r.right > innerWidth) out.push(`#${a} runs off the window`);
     panels.slice(i + 1).forEach(([b, q]) => { if (r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom) out.push(`#${a} covers #${b}`); }); });
   const side = document.querySelector('#skpanel');
@@ -21,6 +21,9 @@ function faults() {
     if (s.right !== all.right || s.bottom !== all.bottom || (innerWidth > 700 && (s.top !== all.top || s.left !== v.right))) out.push('the side panel does not fill the side of the chart');
     if (side.scrollWidth > side.clientWidth) out.push('the side panel is wider than its box'); }
   document.querySelectorAll('.tbl').forEach(e => { if (seen(e) && innerWidth >= 1700 && e.scrollWidth > e.clientWidth + 1) out.push(`a table needs ${e.scrollWidth}px and has ${e.clientWidth}px: ${name(e)}`); });
+  const bar = document.querySelector('header'), items = [...bar.querySelectorAll(':scope>:not(#tools),#tools>*')].filter(e => seen(e) && e.offsetWidth).map(e => [e, box(e)]);
+  if (innerWidth >= 1000 && items.some(([, r]) => r.top > items[0][1].bottom)) out.push('the header wraps');
+  items.forEach(([e, r], i) => { if (i && r.left < items[i - 1][1].right - 1 && r.top < items[i - 1][1].bottom) out.push(`${name(e)} overlaps what is before it in the header`); });
   if (document.documentElement.scrollWidth > innerWidth) out.push(`the page is ${document.documentElement.scrollWidth}px wide in a ${innerWidth}px window`);
   return [...new Set(out)];
 }
@@ -260,6 +263,25 @@ test('the page draws and works in a browser', async t => {
     assert.equal(await page.run($text, '#onlytree'), 'Show only these'); await page.press('t'); assert.equal(await btn(), 'Team 2 ▾'); assert.equal(await page.run($text, '#onlytree'), 'Show everyone'); assert.ok(!(await cards('')).includes('11')); await clean('one team');
     await page.press('t'); assert.equal(await btn(), 'Everyone ▾'); await page.press('t', 'Escape', 't'); assert.equal(await btn(), 'Everyone ▾', 'with nothing selected it shows everyone');
     assert.equal((await cards('')).length, all); assert.equal(await status(), was);
+  });
+
+  await t.test('the header keeps to one line, with the chart\'s own controls on the chart', async () => {
+    const text = () => page.run(() => ['#treebtn .fl', '#dirbtn .fl'].map(s => { const e = document.querySelector(s), c = e.cloneNode(true), w = e => e.getBoundingClientRect().width; c.style.cssText = 'position:absolute;overflow:visible'; e.after(c); const cut = w(c) > w(e) + .05; c.remove(); return cut; }));   // a fraction of a pixel is enough to cut a word
+    for (const w of [1000, 1100, 1200, 1400, 1700]) { await page.size(w, 900);
+      for (const k of ['1', '2', '3', '4']) { await page.press(k); await clean(`tab ${k} at ${w}px`); }
+      assert.deepEqual(await text(), [false, false], `the filters are readable at ${w}px`); }
+    // The page's own font is wider than the one here, so the header is squeezed instead: the file's name gives way, not the filters.
+    await page.size(1200, 900); await page.press('1'); for (const px of [60, 90]) { await page.run(px => { document.querySelector('header').style.paddingRight = px + 'px'; }, px); assert.deepEqual(await text(), [false, false], `squeezed by ${px}px`); }
+    await page.run(() => { document.querySelector('header').style.paddingRight = ''; });
+    // The longest names the filters can show.
+    await page.press('1', 'Shift+1'); await page.run(click, '#treebtn'); await page.run(click, '#treelist [data-tree="11"]'); await page.run(click, `#dirpop [data-dir="${people[1].dir}"]`);
+    for (const w of [1000, 1100, 1200]) { await page.size(w, 900); await clean(`with both filters at ${w}px`); }
+    await page.run(click, '#dirpop [data-dir=""]'); await page.run(click, '#treebtn'); await page.run(click, '#treelist [data-tree=""]');
+    // Fit leaves the chart clear of the controls, and the menus open inside the window.
+    for (const [w, h] of [[1000, 700], [1700, 1000]]) { await page.size(w, h); await page.run(click, '#zfit');
+      assert.ok(await page.run(() => document.querySelector('#canvas').getBoundingClientRect().top >= document.querySelector('#chartbar').getBoundingClientRect().bottom), 'the chart starts below the controls');
+      for (const b of ['#hlbtn', '[data-pop=viewpop]']) { await page.run(click, b);
+        assert.ok(await page.run(() => { const r = document.querySelector('#chartbar .pop:not(.hidden)').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }), `${b} at ${w}x${h}`); await page.run(click, b); } }
   });
 
   await t.test('Headcount compares the streams, and each number lists its seats', async () => {
