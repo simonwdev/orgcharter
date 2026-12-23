@@ -175,6 +175,71 @@ test('the page draws and works in a browser', async t => {
     await page.run(click, '#pstrip .fclear');
   });
 
+  await t.test('the keyboard searches, moves around and opens menus', async () => {
+    const at = () => page.run(() => [document.querySelector('#tabs .on').dataset.tab, document.querySelector('#viewsw .on').dataset.view, document.activeElement.id]), sel = () => page.run(() => document.querySelector('#skpanel').checkVisibility() ? document.querySelector('#skpanel h4').textContent : '');
+    const type = async word => page.press(...word), menu = () => page.run(() => [...document.querySelectorAll('.pop')].filter(p => p.checkVisibility()).map(p => p.id).join()), focus = () => page.run(() => document.activeElement.textContent.replace('✓', '').trim());
+    await page.size(1200, 900); await page.run(click, '#tabs [data-tab=chart]'); await page.run(click, '[data-view=org]'); await page.run(() => document.activeElement.blur());
+    for (const [k, tab] of [['2', 'head'], ['3', 'people'], ['4', 'skills'], ['1', 'chart']]) { await page.press(k); assert.equal((await at())[0], tab, k); }
+    for (const [k, view] of [['2', 'logical'], ['3', 'hr'], ['4', 'dir'], ['1', 'org']]) { await page.press('2', 'Shift+' + k); assert.deepEqual((await at()).slice(0, 2), ['chart', view], 'Shift+' + k); }
+    // Search: from a tab without a box it goes to People, and Enter goes from match to match on the chart.
+    await page.press('2', '/'); assert.deepEqual(await at(), ['people', 'org', 'pq']); await type('quill'); assert.equal((await listed()).length, people.filter(p => /Quill/.test(p.name)).length);
+    const quills = people.filter(p => /Quill/.test(p.name)).map(p => p.name), seen = [];
+    for (let i = 0; i < quills.length; i++) { await page.press('Enter'); assert.deepEqual(await at(), ['chart', 'org', 'hlq']); seen.push(await sel()); }
+    assert.deepEqual([...seen].sort(), [...quills].sort(), 'each once'); assert.match(await page.run($text, '#hlcount'), new RegExp(`^${quills.length} of ${quills.length} matches`));
+    await page.press('Enter'); assert.equal(await sel(), seen[0], 'and round again'); await page.press('Shift+Enter'); assert.equal(await sel(), seen.at(-1)); await clean('a match');
+    await page.press('Escape'); assert.equal(await page.run(() => document.querySelector('#hlq').value + document.activeElement.id), ''); assert.equal(await sel(), seen.at(-1), 'only the search is cleared');
+    await page.press('Ctrl+f'); assert.equal((await at())[2], 'hlq'); await type('1n'); assert.equal((await at())[0], 'chart', 'typing is only typing'); await page.press('Escape', 'Escape'); assert.equal(await sel(), '');
+    // Menus: arrows move, Enter picks and stays, Escape closes without letting go of the selection.
+    await page.press('f'); assert.equal(await menu(), 'dirpop'); assert.match(await focus(), /^All directorates/); await page.press('ArrowDown'); const dir = await focus(); await page.press('Enter');
+    assert.notEqual(await page.run($text, '#dirbtn'), 'All directorates ▾'); assert.equal(await focus(), dir); await page.press('ArrowUp', 'Enter', 'Escape'); assert.equal(await page.run($text, '#dirbtn'), 'All directorates ▾');
+    assert.deepEqual([await menu(), (await at())[2]], ['', 'dirbtn']);
+    await page.press('h'); assert.equal(await menu(), 'hlpop'); const first = await focus(); await page.press('Enter'); assert.equal(await focus(), first, 'the menu is redrawn under it'); await page.press('Enter', 'Escape'); assert.equal(await page.run(() => document.querySelector('#hlstrip').checkVisibility()), false);
+    // The list of keys, which other keys leave alone.
+    await page.press('2', 'Shift+/'); assert.equal(await page.run(() => document.querySelector('#kdlg').open), true); await clean('the list of keys'); await page.press('3'); assert.equal((await at())[0], 'head'); await page.press('Escape'); assert.equal(await page.run(() => document.querySelector('#kdlg').open), false);
+  });
+
+  await t.test('arrow keys go from card to card', async () => {
+    const sel = () => page.run(() => document.querySelector('#skpanel h4')?.textContent), go = async (...keys) => { await page.press(...keys); return sel(); }, where = () => page.run(() => document.querySelector('#canvas').style.transform);
+    const pick = id => page.run(id => { const o = { bubbles: true, button: 0, pointerId: 1, clientX: 5, clientY: 5 }; ['pointerdown', 'pointerup', 'click'].forEach(k => document.querySelector(`#canvas [data-id="${id}"]`).dispatchEvent(new PointerEvent(k, o))); }, id);
+    await page.press('1', 'Shift+1'); await page.run(() => document.activeElement.blur()); await pick(1);
+    assert.equal(await go('ArrowDown'), 'Lead Person A'); assert.equal(await go('ArrowRight'), 'Lead Person B'); assert.equal(await go('ArrowDown'), 'Team 2'); assert.equal(await go('ArrowDown'), 'Vacant'); assert.equal(await go('ArrowDown'), 'Bram Quill');
+    assert.equal(await go('ArrowUp', 'ArrowUp', 'ArrowUp'), 'Lead Person B'); assert.equal(await go('ArrowLeft'), 'Lead Person A'); assert.equal(await go('ArrowUp'), 'Zoe Head'); assert.equal(await go('ArrowUp'), 'Zoe Head', 'nobody above');
+    assert.equal(await page.run(() => { const c = document.querySelector('#canvas .card.sel').getBoundingClientRect(), v = document.querySelector('#vp').getBoundingClientRect(); return c.left >= v.left && c.right <= v.right && c.top >= v.top && c.bottom <= v.bottom; }), true, 'in view'); await clean('gone to with the arrows');
+    const was = await where(); assert.equal(await go('Shift+ArrowLeft'), 'Zoe Head'); assert.notEqual(await where(), was, 'Shift moves the chart');
+    for (const [v, there, back] of [['2', 'ArrowUp', 'ArrowDown'], ['3', 'ArrowDown', 'ArrowUp'], ['4', 'ArrowDown', 'ArrowUp']]) {   // they are last in their cross-functional team
+      await page.press('Escape', 'Shift+' + v); await pick(101); const from = await sel(); assert.notEqual(await go(there), from, v); assert.equal(await go(back), from, v); }
+    // N adds under the person selected, and the letter is not typed into the name.
+    await page.press('Escape', 'Shift+1'); await pick(11); const before = await status(); await page.press('n'); assert.equal(await page.run(() => document.querySelector('#dlg').open && document.querySelector('#dlg [name=person]').value), 'Vacant');
+    await page.press('Escape'); assert.notEqual(await status(), before); await page.press('Ctrl+z'); assert.equal(await status(), before); if (await page.run(() => !!document.querySelector('#skclose'))) await page.run(click, '#skclose');
+  });
+
+  await t.test('picking a directorate narrows every tab, and nothing is lost', async () => {
+    const pickDir = d => page.run(click, `#dirpop [data-dir="${d}"]`), one = people[1].dir, inOne = people.filter(p => p.dir === one).map(p => p.name).sort();
+    const cards = sel => page.run(sel => [...document.querySelectorAll('#canvas .card' + sel)].map(c => c.querySelector('.nm span:last-child').textContent).sort(), sel);
+    await page.size(1200, 900); await page.run(click, '#tabs [data-tab=chart]'); await page.run(click, '[data-view=org]');
+    const all = (await cards('')).length, was = await status(), steps = await page.run(() => history.length);
+    assert.equal(await page.run($text, '#dirbtn'), 'All directorates ▾');
+    await pickDir(one); assert.equal(await page.run($text, '#dirbtn'), one + ' ▾');
+    assert.deepEqual(await cards(':not(.ctx)'), inOne); assert.deepEqual(await cards('.ctx'), ['Lead Person B', 'Zoe Head'], 'and who is above them'); await clean('one directorate in the plan');
+    for (const view of ['logical', 'hr', 'dir']) { await page.run(click, `[data-view=${view}]`); assert.deepEqual([...new Set(await cards('[data-id]:not(.ctx)'))], inOne, view); await clean('one directorate in ' + view); }
+    await page.run(click, '[data-view=org]');
+    await page.run(click, '#tabs [data-tab=head]'); assert.match(await page.run($text, '#hctot'), new RegExp(`^${inOne.length} seats`)); await clean('one directorate in Headcount');
+    await page.run(click, '#hctot [data-hc=seats]'); assert.deepEqual((await listed()).map(r => r.Name).sort(), inOne, 'a Headcount number keeps to it');
+    await page.run(click, '#tabs [data-tab=skills]'); assert.match(await page.run($text, '#skills-body'), /Premier/); await clean('one directorate in Skills');
+    // A second one adds to the first, and changing them is not a step of its own.
+    await page.run(click, '#tabs [data-tab=people]'); await pickDir(people[2].dir); assert.equal(await page.run($text, '#dirbtn'), '2 directorates ▾');
+    assert.equal((await listed()).length, people.filter(p => [one, people[2].dir].includes(p.dir)).length);
+    await page.run(() => history.back()); await until('one directorate again', async () => await page.run($text, '#dirbtn') === one + ' ▾'); await page.run(() => history.forward()); await until('both', async () => /^2 /.test(await page.run($text, '#dirbtn')));
+    assert.ok(await page.run(() => history.length) >= steps);
+    // Someone who is not shown can still be gone to, which shows everyone; so does nothing else.
+    await page.run(click, '#tabs [data-tab=chart]'); await pickDir(people[2].dir);
+    await page.run(() => { const c = [...document.querySelectorAll('#canvas .card')].find(c => /Bram Quill/.test(c.textContent)), o = { bubbles: true, button: 0, pointerId: 1, clientX: 5, clientY: 5 }; ['pointerdown', 'pointerup', 'click'].forEach(k => c.dispatchEvent(new PointerEvent(k, o))); });
+    await page.run(click, '#skpanel [data-go="11"]'); assert.equal(await page.run($text, '#skpanel h4'), 'Lead Person B'); assert.equal(await page.run($text, '#dirbtn'), one + ' ▾', 'already on the chart, above them');
+    const other = await page.run(() => [...document.querySelectorAll('#skpanel [data-go]')].map(b => b.dataset.go).find(id => !document.querySelector(`#canvas [data-id="${id}"]`)));
+    await page.run(click, `#skpanel [data-go="${other}"]`); assert.equal(await page.run($text, '#dirbtn'), 'All directorates ▾');
+    assert.equal((await cards('')).length, all); assert.equal(await status(), was); await page.run(click, '#skclose');
+  });
+
   await t.test('Headcount compares the streams, and each number lists its seats', async () => {
     await page.size(1500, 950); await page.run(click, '#tabs [data-tab=head]');
     assert.equal(await page.run($text, '#hctot'), '53 seats = 44 filled + 9 vacant · 4 leaving');
@@ -226,6 +291,7 @@ test('the page draws and works in a browser', async t => {
   await t.test('the saved workbook opens unchanged, and so does the kept session', async () => {
     const lists = async () => { const out = []; for (const s of ['', 'On probation', 'Manager differs from HR', 'Vacant']) { await pickStatus(s); out.push(await page.run($text, '#loc-body')); } await page.run(click, '#tabs [data-tab=head]'); return [...out, await page.run($text, '#out')]; };
     const before = await lists();
+    await page.run(click, `#dirpop [data-dir="${people[1].dir}"]`);   // saving is of everyone, whatever is shown
     const b64 = await page.run(async () => {
       let blob; window.showSaveFilePicker = async () => ({ name: 'saved.xlsx', createWritable: async () => ({ write: async b => { blob = b; }, close: async () => {} }) });
       document.querySelector('#export').click();

@@ -262,9 +262,12 @@ body.famspot .card.hit{box-shadow:0 0 0 3px var(--role)}   /* spotlighting a rol
 .btn.danger{color:var(--rose);border-color:var(--rose)}
 .mode{font:inherit;font-size:.72rem;border:1px solid var(--rule);border-radius:999px;background:none;color:var(--marine);padding:.05rem .5rem;margin-left:.5rem;cursor:pointer}
 #zoombox{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:.1rem;padding:.2rem;background:var(--panel);border:1px solid var(--rule);border-radius:6px;cursor:default}
-.hint{position:absolute;right:12px;bottom:56px;width:19rem;font-size:.82rem;color:var(--ink-2);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:.5rem .7rem;pointer-events:none}
-.hint b{color:var(--ink);font-weight:500}
-.hint div+div{margin-top:.2rem}
+#kdlg{width:min(56rem,94vw)}
+#kdlg .kcols{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem;max-height:74vh;overflow:auto;padding:0 2px}
+#kdlg h4{margin:.8rem 0 .3rem;font-size:.88rem;font-weight:600}
+.kr{display:grid;grid-template-columns:8.5rem 1fr;gap:.6rem;padding:.16rem 0;font-size:.86rem;color:var(--ink-2)}
+kbd{font:inherit;font-size:.8rem;padding:.02rem .35rem;border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--ink);white-space:nowrap}
+@media (max-width:700px){ #kdlg .kcols{grid-template-columns:1fr} }
 .first{margin:3rem;font-size:1rem}
 
 /* View > Show on cards */
@@ -285,6 +288,9 @@ body.hrx #canvas{flex-wrap:wrap;max-width:3400px;gap:28px}
 body.hrx .xnone{max-width:100%}
 body.hrx .xnone .gbody{flex-wrap:wrap}
 .card.away{border-style:dashed;border-left-style:solid;background:none}
+.card.ctx{border-style:dashed;border-left-style:solid;background:none;opacity:.6}   /* above the people shown, but not in their directorate */
+#dirbtn{max-width:15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dirpop{left:0;right:auto}
 /* reporting lines wrap too, but one that is wider than a row keeps its full width */
 body.hrx:not(.dx) #canvas{min-width:min-content;gap:40px}
 /* a long stream takes several columns */
@@ -419,6 +425,7 @@ td.dim{color:var(--rule)}
 <header>
   <span class="brand">Orgcharter</span>
   <nav class="tabs hidden" id="tabs"><button data-tab="chart" class="on">Chart</button><button data-tab="head">Headcount</button><button data-tab="people">People</button><button data-tab="skills" id="tabskills">Skills</button></nav>
+  <div class="menu-wrap hidden" id="dirwrap"><button class="tb" id="dirbtn" data-pop="dirpop" title="Show only some directorates, on every tab (F). They come from the last HR update; an open seat counts with the person it reports to."></button><div class="pop pfpop hidden" id="dirpop"></div></div>
   <span id="status" class="hidden"></span>
   <span class="grow"></span>
   <div class="tools hidden" id="tools">
@@ -430,9 +437,9 @@ td.dim{color:var(--rule)}
       <button data-view="hr" title="Who reports to whom in HR, as of the last HR update">HR reporting lines</button>
       <button data-view="dir" title="People by the directorate and stream HR has them in, as of the last HR update">HR directorate</button>
     </div>
-    <input type="search" id="hlq" placeholder="Find name or title…" aria-label="Highlight by name or title">
+    <input type="search" id="hlq" placeholder="Find name or title…" title="Search ( / ), then Enter for each match" aria-label="Highlight by name or title">
     <div class="menu-wrap">
-      <button class="tb" id="hlbtn" data-pop="hlpop" title="Highlight by role, location or status">Highlight ▾</button>
+      <button class="tb" id="hlbtn" data-pop="hlpop" title="Highlight by role, location or status (H)">Highlight ▾</button>
       <div class="pop hidden" id="hlpop"><div id="hlchips"></div></div>
     </div>
     <div class="menu-wrap">
@@ -474,6 +481,7 @@ td.dim{color:var(--rule)}
     <div class="pop hidden" id="morepop">
       <button class="mi" id="pick2">Open workbook or skills file…</button>
       <button class="mi" id="hrpick" title="Compare the HR system's CSV export with the chart, and choose which changes to accept">Update from HR…</button>
+      <button class="mi" id="keys">Keyboard shortcuts</button>
       <button class="mi hidden" id="rmskills">Remove all skills</button>
       <button class="mi" id="clear">Clear chart</button>
     </div>
@@ -507,7 +515,7 @@ td.dim{color:var(--rule)}
       <div id="selbar" class="hidden">
         <span id="sellabel"></span>
         <button class="tb" id="edit" title="Edit (Enter or double-click)">Edit</button>
-        <button class="tb" id="addseat" title="Add a seat under this">+ Person</button>
+        <button class="tb" id="addseat" title="Add a seat under this (N)">+ Person</button>
         <button class="tb" id="addteam" title="Add a team under this">+ Team</button>
         <button class="tb" id="convert"></button>
         <button class="tb" id="movesel" title="Move under another person or team (M)">Move to…</button>
@@ -520,26 +528,13 @@ td.dim{color:var(--rule)}
         </select>
         <button class="tb danger" id="del" title="Delete; reports move up a level (Delete)">Delete</button>
       </div>
-      <div class="hint hidden" id="hint">
-        <div class="org-only"><b>Drag</b> a card or team header to move it</div>
-        <div class="org-only"><b>Ctrl+drag</b> to copy it</div>
-        <div class="org-only">Drop on the <b>middle</b> to report to, on an <b>edge</b> to reorder</div>
-        <div class="lx-only"><b>Drag</b> a card onto a team to move them into it, or onto <b>Not in a cross-functional team</b> to take them out</div>
-        <div class="lx-only"><b>Ctrl+drag</b> to add them to a team as well, keeping the one they are in</div>
-        <div class="lx-only">Reporting lines do not change here; click a card to set allocation and role</div>
-        <div class="hrx-only">This layout follows HR, so nothing can be dragged. <b>Update from HR</b> in the ⋯ menu brings it up to date</div>
-        <div><b>Scroll</b> or <b>right-drag</b> to pan, <b>Ctrl+scroll</b> to zoom</div>
-        <div><b>Click</b> or <b>right-click</b> a card for its actions</div>
-        <div><b>Ctrl+click</b>, or <b>drag a box</b> over empty space, to select several · <b>Ctrl+A</b> all (or all highlighted) · <b>Esc</b> clear</div>
-        <div><b>Enter</b> edit · <b>M</b> move to · <b>Ctrl+D</b> duplicate · <b>Delete</b> remove · <b>Ctrl+Z / Y</b> undo, redo · <b>0</b> fit</div>
-      </div>
       <div id="rolekey" role="group" aria-label="Role groups: click one to spotlight it"></div>
       <div id="zoombox">
         <button class="tb" id="zout" aria-label="Zoom out">−</button>
         <span id="zoomv">100%</span>
         <button class="tb" id="zin" aria-label="Zoom in">+</button>
         <button class="tb" id="zfit" title="Fit the whole chart (0)">Fit</button>
-        <button class="tb" id="help" aria-label="Mouse and keyboard help" title="Mouse and keyboard help">?</button>
+        <button class="tb" id="help" aria-label="Keyboard and mouse help" title="Keyboard and mouse help (?)">?</button>
       </div>
     </div>
     <aside id="skpanel" class="hidden" aria-label="Details of what is selected"></aside>
@@ -559,12 +554,11 @@ td.dim{color:var(--rule)}
 
   <main id="people" class="hidden">
     <div class="pfilters">
-      <input type="search" id="pq" placeholder="Find name or title…" aria-label="Find by name or title">
+      <input type="search" id="pq" placeholder="Find name or title…" title="Search ( / ), then Enter to go to each match on the chart" aria-label="Find by name or title">
       <div class="menu-wrap"><button class="tb" data-pop="pf-loc">Location ▾</button><div class="pop pfpop hidden" id="pf-loc"></div></div>
       <div class="menu-wrap"><button class="tb" data-pop="pf-role" title="The job title with qualifiers like (Delivery) or 0.3 removed">Role ▾</button><div class="pop pfpop hidden" id="pf-role"></div></div>
       <div class="menu-wrap"><button class="tb" data-pop="pf-stream">Stream ▾</button><div class="pop pfpop hidden" id="pf-stream"></div></div>
       <div class="menu-wrap"><button class="tb" data-pop="pf-team">Team ▾</button><div class="pop pfpop hidden" id="pf-team"></div></div>
-      <div class="menu-wrap hidden" data-hrpf="hrdir"><button class="tb" data-pop="pf-hrdir" title="From the last HR update">Directorate ▾</button><div class="pop pfpop hidden" id="pf-hrdir"></div></div>
       <div class="menu-wrap hidden" data-hrpf="hrstream"><button class="tb" data-pop="pf-hrstream" title="The stream HR has them in, which can differ from the stream on the chart">HR stream ▾</button><div class="pop pfpop hidden" id="pf-hrstream"></div></div>
       <div class="menu-wrap hidden" data-hrpf="hrprog"><button class="tb" data-pop="pf-hrprog" title="From the last HR update">Program ▾</button><div class="pop pfpop hidden" id="pf-hrprog"></div></div>
       <div class="menu-wrap"><button class="tb" data-pop="pf-status">Status ▾</button><div class="pop pfpop hidden" id="pf-status"></div></div>
@@ -643,6 +637,47 @@ td.dim{color:var(--rule)}
     <p id="xdnote"></p>
     <div class="drow"><button class="btn" value="ok">Save</button><button class="btn quiet" value="cancel" formnovalidate>Cancel</button><span class="grow"></span><button class="btn quiet danger hidden" value="del" id="xddel" formnovalidate>Delete team</button></div>
   </form>
+</dialog>
+<dialog id="kdlg" aria-labelledby="kh">
+  <h3 id="kh">Keyboard and mouse</h3>
+  <div class="kcols">
+    <div>
+      <h4>On every tab</h4>
+      <div class="kr"><span><kbd>/</kbd> or <kbd>Ctrl+F</kbd></span><span>Search by name or title</span></div>
+      <div class="kr"><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span><span>Chart, Headcount, People, Skills</span></div>
+      <div class="kr"><span><kbd>Shift+1</kbd> to <kbd>4</kbd></span><span>Plan, Cross-functional, HR reporting lines, HR directorate</span></div>
+      <div class="kr"><span><kbd>F</kbd></span><span>Pick directorates</span></div>
+      <div class="kr"><span><kbd>Ctrl+S</kbd></span><span>Save the workbook</span></div>
+      <div class="kr"><span><kbd>Ctrl+Z</kbd> <kbd>Ctrl+Y</kbd></span><span>Undo, redo</span></div>
+      <div class="kr"><span><kbd>?</kbd></span><span>This list</span></div>
+      <h4>In the search box</h4>
+      <div class="kr"><span><kbd>Enter</kbd></span><span>Next match on the chart; <kbd>Shift+Enter</kbd> for the one before</span></div>
+      <div class="kr"><span><kbd>Esc</kbd></span><span>Clear it</span></div>
+      <h4>In a menu</h4>
+      <div class="kr"><span><kbd>↑</kbd> <kbd>↓</kbd></span><span>Move through it; <kbd>Enter</kbd> picks, <kbd>Esc</kbd> closes</span></div>
+      <h4>Mouse</h4>
+      <div class="kr org-only"><span>Drag a card</span><span>Move it: drop on the middle of a card to report to it, on an edge to reorder. Hold <kbd>Ctrl</kbd> to copy</span></div>
+      <div class="kr lx-only"><span>Drag a card</span><span>Move them into a team, or out of all of them. Hold <kbd>Ctrl</kbd> to keep the team they are in as well</span></div>
+      <div class="kr hrx-only"><span>Drag a card</span><span>Nothing: this layout follows HR. <b>Update from HR</b> in the ⋯ menu brings it up to date</span></div>
+      <div class="kr"><span>Scroll, right-drag</span><span>Move the chart; <kbd>Ctrl</kbd>+scroll to zoom</span></div>
+      <div class="kr"><span><kbd>Ctrl</kbd>+click</span><span>Select several, or drag a box over empty space</span></div>
+    </div>
+    <div>
+      <h4>On the chart</h4>
+      <div class="kr"><span><kbd>H</kbd></span><span>Pick what to highlight</span></div>
+      <div class="kr"><span><kbd>0</kbd> <kbd>+</kbd> <kbd>−</kbd></span><span>Fit the chart, zoom in, zoom out</span></div>
+      <div class="kr"><span>Arrow keys</span><span>Move the chart, or with someone selected, go to the person above, below or beside them. <kbd>Shift</kbd> always moves the chart</span></div>
+      <div class="kr"><span><kbd>Ctrl+A</kbd></span><span>Select everyone, or everyone highlighted</span></div>
+      <h4>With someone selected</h4>
+      <div class="kr"><span><kbd>Enter</kbd></span><span>Edit</span></div>
+      <div class="kr org-only"><span><kbd>N</kbd></span><span>Add a person under them</span></div>
+      <div class="kr org-only"><span><kbd>M</kbd></span><span>Move to…</span></div>
+      <div class="kr org-only"><span><kbd>Ctrl+D</kbd></span><span>Duplicate</span></div>
+      <div class="kr"><span><kbd>Delete</kbd></span><span>Remove</span></div>
+      <div class="kr"><span><kbd>Esc</kbd></span><span>Clear the selection</span></div>
+    </div>
+  </div>
+  <form method="dialog" class="drow"><button class="btn quiet" autofocus>Close</button></form>
 </dialog>
 <dialog id="hrdlg" aria-labelledby="hrh">
   <h3 id="hrh">Update from HR</h3>
@@ -850,6 +885,29 @@ function byDir(people){
   people.forEach(p=>{ const [d,s]=dirOf(p), g=D[d]=D[d]||{d,n:0,by:{}}; g.n++; (g.by[s]=g.by[s]||[]).push(p); });
   return Object.values(D).sort((a,b)=>last(a.d)-last(b.d)||b.n-a.n||a.d.localeCompare(b.d)).map(({d,n,by})=>({d,n,
     streams:Object.entries(by).map(([s,ps])=>({s,ps})).sort((a,b)=>last(a.s)-last(b.s)||b.ps.length-a.ps.length||a.s.localeCompare(b.s))}));
+}
+
+/* ---------- directorates: showing only some of the chart ---------- */
+// The directorates each seat and team counts under: seat or team ID -> [names]. They are the ones HR has for the person. An
+// open seat, a team, or someone HR has none for counts with the nearest person above who has some.
+const NO_DIR='No directorate';
+function seatDirs(doc){
+  const out={}, go=(ids,from)=>ids.forEach(id=>{ const n=doc.nodes[id], own=n.type==='team'||isVacant(n)?[]:hrList(n.hrDir), d=own.length?own:from; out[id]=d.length?d:[NO_DIR]; go(n.kids,d); });
+  go(doc.roots,[]); return out;
+}
+// What is left when only some directorates are shown. dirs is from seatDirs and pick the set of names. Returns sets of IDs:
+//   in     the seats in those directorates
+//   shown  those, with the people and teams above them on the chart, and their empty teams
+//   line   those, with the people above them in HR's reporting lines
+function scopeOf(doc,dirs,pick){
+  const hit=id=>dirs[id].some(d=>pick.has(d)), out={in:new Set(),shown:new Set(),line:new Set()};
+  const seats=id=>doc.nodes[id].type!=='team'||doc.nodes[id].kids.some(seats);
+  const go=id=>{ const n=doc.nodes[id], team=n.type==='team', below=n.kids.filter(go).length>0; if(!team&&hit(id)) out.in.add(id);
+    const on=below||hit(id)&&(!team||!seats(id)); if(on) out.shown.add(id); return on; };
+  doc.roots.forEach(go);
+  const seat=hrSeats(doc);
+  out.in.forEach(id=>{ for(let a=id;a&&!out.line.has(a);a=seat[doc.nodes[a].hrMgrId]) out.line.add(a); });
+  return out;
 }
 
 /* ---------- edits (each mutates the document in place) ---------- */
@@ -1199,9 +1257,10 @@ function mgrCheck(doc){
 //   none   people HR gives no manager, who manage nobody here either
 //   open   open seats, which HR does not have
 // People who manage each other in a circle start a line at the first of them.
-function hrLines(doc){
+// only (optional) is a set of seats to keep, such as the line from scopeOf; the rest are left out.
+function hrLines(doc,only){
   const seat=hrSeats(doc), up={}, kids={}, away={}, tops=[], none=[], open=[], ps=[];
-  walk(doc,n=>{ if(n.type==='team') return; if(isVacant(n)) return open.push(n.id); ps.push(n); up[n.id]=n.hrMgrId&&seat[n.hrMgrId]||''; });
+  walk(doc,n=>{ if(n.type==='team'||only&&!only.has(n.id)) return; if(isVacant(n)) return open.push(n.id); ps.push(n); up[n.id]=n.hrMgrId&&seat[n.hrMgrId]||''; });
   ps.forEach(({id})=>{ const seen=new Set(); let a=up[id]; while(a&&a!==id&&!seen.has(a)){ seen.add(a); a=up[a]; } if(a===id) up[id]=''; });
   ps.forEach(({id})=>{ if(up[id]) (kids[up[id]]=kids[up[id]]||[]).push(id); });
   ps.forEach(n=>{ if(up[n.id]) return;
@@ -1315,17 +1374,37 @@ const stays=p=>!p.endISO&&!p.leaving;
 const tagChip=(t,inner)=>`<span class="tag tg" style="--tc:${S.tagc[t]||'var(--line)'}">${esc(t)}${inner||''}</span>`;
 function refresh(){
   if(!S.doc.xf) S.doc.xf=blankXF();   // a session from before cross-functional teams
-  S.D=derive(S.doc); S.D.people.forEach(p=>{ p.family=famOf(p.roleName); }); indexSkills(); indexXF();
+  S.D=derive(S.doc); S.all=S.D.people; S.all.forEach(p=>{ p.family=famOf(p.roleName); }); indexSkills(); indexXF();
   S.tagc={}; allTags(S.doc).forEach((t,i)=>{ S.tagc[t]=PALETTE[i%PALETTE.length]; });
   S.mgr=mgrCheck(S.doc);
-  S.hrCols=[['hrdir','hrDir'],['hrstream','hrStream'],['hrprog','hrProg']].filter(([,f])=>S.D.people.some(p=>p[f].length)).map(([k])=>k);   // the HR groupings anyone has
+  S.hrCols=[['hrdir','hrDir'],['hrstream','hrStream'],['hrprog','hrProg']].filter(([,f])=>S.all.some(p=>p[f].length)).map(([k])=>k);   // the HR groupings anyone has
   document.querySelectorAll('[data-hrpf]').forEach(e=>e.classList.toggle('hidden',!S.hrCols.includes(e.dataset.hrpf)));
   $('#pftagwrap').classList.toggle('hidden',!Object.keys(S.tagc).length);
   setSel([...S.many].filter(id=>S.doc.nodes[id]),S.doc.nodes[S.sel]?S.sel:undefined);
+  applyDirs(); if([...S.many].some(id=>S.scope&&!S.scope.shown.has(id)&&!S.scope.line.has(id))){ F.dirs.clear(); applyDirs(); }   // an edit never hides what it was made to
   renderHL(); renderChart(); drawTab();
   updateBar();
   try{ localStorage.setItem(STORE,JSON.stringify(S.doc)); localStorage.setItem(SKSTORE,JSON.stringify(S.skills)); }catch(e){}
 }
+// The directorates picked beside the tabs narrow the whole app: S.D.people is everyone in them and S.all is everyone, while
+// S.scope (null for no picks) says what the chart keeps. The document itself is never narrowed, so saving saves it all.
+function applyDirs(){
+  const dirs=seatDirs(S.doc), c={}; S.all.forEach(p=>dirs[p.id].forEach(d=>{ c[d]=(c[d]||0)+1; }));
+  F.dirs.forEach(d=>{ if(!c[d]) F.dirs.delete(d); });
+  S.scope=F.dirs.size?scopeOf(S.doc,dirs,F.dirs):null; S.D.people=S.scope?S.all.filter(p=>S.scope.in.has(p.id)):S.all;
+  const vals=Object.keys(c).sort((a,b)=>(a===NO_DIR)-(b===NO_DIR)||c[b]-c[a]||a.localeCompare(b)), n=F.dirs.size, b=$('#dirbtn');
+  $('#dirwrap').classList.toggle('hidden',!S.hrCols.includes('hrdir'));
+  b.textContent=(n>1?n+' directorates':n?[...F.dirs][0]:'All directorates')+' ▾'; b.classList.toggle('on',n>0);
+  $('#dirpop').innerHTML=`<button class="mi opt${n?'':' on'}" data-dir=""><span class="ck">✓</span><span class="ol">All directorates</span><b>${S.all.length}</b></button><hr>`+
+    vals.map(d=>`<button class="mi opt${F.dirs.has(d)?' on':''}" data-dir="${esc(d)}"><span class="ck">✓</span><span class="ol">${esc(d)}</span><b>${c[d]}</b></button>`).join('');
+}
+const inDirs=id=>!S.scope||S.scope.in.has(id);
+// Anyone selected who is no longer shown is let go.
+function pickDirs(picks){ F.dirs=new Set(picks); applyDirs(); if(S.scope) setSel([...S.many].filter(id=>S.scope.shown.has(id))); }
+// The chart is a different size afterwards, so it is fitted again, on another tab when it is next opened.
+function refit(){ S.refit=S.tab!=='chart'; if(!S.refit) fit(); }
+$('#dirpop').onclick=e=>{ const b=e.target.closest('[data-dir]'); if(!b) return; const d=b.dataset.dir, on=new Set(d?F.dirs:[]); if(d) on.has(d)?on.delete(d):on.add(d);
+  pickDirs(on); renderHL(); renderChart(); drawTab(); updateBar(); refit(); track(); $(`#dirpop [data-dir="${CSS.escape(d)}"]`).focus(); };
 // The change count is measured against the last load or save.
 function updateBar(){
   const d=S.doc, c=changes(d), all=Object.values(d.nodes), teams=all.filter(n=>n.type==='team').length;
@@ -1556,7 +1635,7 @@ document.addEventListener('click',e=>{
 // A role left on its worked-out group is not stored, so a better title match later still applies to it.
 const fdlg=$('#fdlg'), fform=$('#fform');
 function openFamDlg(){
-  const n={}; S.D.people.forEach(p=>{ n[p.roleName]=(n[p.roleName]||0)+1; });
+  const n={}; S.all.forEach(p=>{ n[p.roleName]=(n[p.roleName]||0)+1; });
   const roles=[...new Set(Object.values(S.doc.nodes).filter(x=>x.type!=='team').map(x=>roleName(x.title)))].filter(Boolean)
     .sort((a,b)=>FAMS.findIndex(f=>f.k===famOf(a))-FAMS.findIndex(f=>f.k===famOf(b))||(n[b]||0)-(n[a]||0)||a.localeCompare(b));
   $('#fbody').innerHTML=roles.map(r=>{ const auto=autoFam(r), set=FAM[FAM_SET[r]]?FAM_SET[r]:'';
@@ -1676,7 +1755,7 @@ function bulkXT(t){ const ids=selSeats(), all=ids.every(id=>S.D.info[id].xf.some
 
 /* ---------- filters: one set of picks drives the chart highlight and the People list ---------- */
 // Picked values within a group are alternatives; groups combine. A group with nothing picked does not filter.
-const F={q:'',vacant:false,all:false,sel:{family:new Set(),loc:new Set(),role:new Set(),stream:new Set(),team:new Set(),hrdir:new Set(),hrstream:new Set(),hrprog:new Set(),xteam:new Set(),status:new Set(),tag:new Set(),skill:new Set()}};
+const F={q:'',vacant:false,all:false,dirs:new Set(),sel:{family:new Set(),loc:new Set(),role:new Set(),stream:new Set(),team:new Set(),hrdir:new Set(),hrstream:new Set(),hrprog:new Set(),xteam:new Set(),status:new Set(),tag:new Set(),skill:new Set()}};
 const isChanged=p=>{ const o=S.doc.orig[p.id]; return !o||o.sup!==S.doc.nodes[p.id].sup; };
 const DIMS=[['family','Role group',p=>[FAM[p.family].label]],['loc','Location',p=>[p.loc||'(not set)']],['role','Role',p=>[p.roleName]],['stream','Stream',p=>[p.stream]],['team','Team',p=>[p.team]],
   ['hrdir','Directorate',p=>p.hrDir],['hrstream','HR stream',p=>p.hrStream],['hrprog','Program',p=>p.hrProg],   // from HR; open seats have none
@@ -1702,7 +1781,7 @@ function facet(base,[key,,get]){
 }
 function renderHL(){
   const all=S.D.people, base=peopleBase();
-  DIMS.forEach(([k,,get])=>{ const have=new Set(all.flatMap(get)); [...F.sel[k]].forEach(v=>{ if(!have.has(v)) F.sel[k].delete(v); }); });
+  DIMS.forEach(([k,,get])=>{ const have=new Set(S.all.flatMap(get)); [...F.sel[k]].forEach(v=>{ if(!have.has(v)) F.sel[k].delete(v); }); });
   const opt=(cls,k,v,n,inner)=>`<button class="${cls}${F.sel[k].has(v)?' on':''}${n?'':' zero'}" data-dim="${k}" data-val="${esc(v)}">${inner}</button>`;
   const mode=`<button class="mode" data-mode="1" title="When several tags or several skills are picked: match people with any of them, or only people with all of them">Match ${F.all?'all':'any'}</button>`;
   $('#hlchips').innerHTML=DIMS.map(d=>{ const {vals,n}=facet(all,d); if(!vals.length) return '';
@@ -1710,7 +1789,7 @@ function renderHL(){
     if(d[0]!=='skill') return `<div class="hlabel">${d[1]}${d[0]==='tag'?mode:''}</div>`+chips(vals);
     return skillGroups().map((g,i)=>{ const vs=vals.filter(v=>S.skills.groups[v]===g); return vs.length?`<div class="hlabel">Skill · ${esc(g)}${i?'':mode}</div>`+chips(vs):''; }).join('');
   }).join('');
-  DIMS.forEach(d=>{ const {vals,n}=facet(base,d), k=d[0], size=F.sel[k].size, b=$(`[data-pop="pf-${k}"]`);
+  DIMS.forEach(d=>{ const {vals,n}=facet(base,d), k=d[0], size=F.sel[k].size, b=$(`[data-pop="pf-${k}"]`); if(!b) return;   // directorates have their own menu, beside the tabs
     $('#pf-'+k).innerHTML=vals.map(v=>opt('mi opt',k,v,n[v],`<span class="ck">✓</span><span class="ol">${esc(v)}</span><b>${n[v]}</b>`)).join('')||'<div class="mlabel">Nothing to pick</div>';
     if(k==='skill'||k==='tag') $('#pf-'+k).insertAdjacentHTML('afterbegin',`<div class="mlabel">${mode}</div>`);
     b.textContent=d[1]+(size?' · '+size:'')+' ▾'; b.classList.toggle('on',!!size); });
@@ -1739,9 +1818,22 @@ document.addEventListener('click',e=>{
   if(!ch||!ch.closest('#hlchips,.picks,.pfpop,#skpanel,#rolekey')) return;
   if(ch.dataset.q){ F.q=F.rawq=''; }
   else{ const sel=F.sel[ch.dataset.dim], v=ch.dataset.val; sel.has(v)?sel.delete(v):sel.add(v); }
-  filtersChanged();
+  const menu=ch===document.activeElement&&ch.closest('#hlchips,.pfpop'); filtersChanged();   // redrawn, so the keyboard's place is found again
+  const again=menu&&[...menu.querySelectorAll('[data-dim]')].find(b=>b.dataset.dim===ch.dataset.dim&&b.dataset.val===ch.dataset.val); if(again) again.focus({preventScroll:true});
 });
 ['#hlq','#pq'].forEach(id=>$(id).addEventListener('input',e=>{ F.rawq=e.target.value; F.q=F.rawq.trim().toLowerCase(); filtersChanged(); }));
+// Enter goes to each match on the chart in turn, in chart order; Shift+Enter goes back.
+function stepMatch(back){
+  const ids=hlActive()?S.D.people.filter(hlMatch).map(p=>p.id):[], n=ids.length; if(!n) return;
+  const at=ids.indexOf(S.sel), i=at<0?(back?n-1:0):(at+(back?n-1:1))%n;
+  focusNode(ids[i]); $('#hlcount').textContent=`${i+1} of ${n} match${n===1?'':'es'}`; $('#hlq').focus();
+}
+['#hlq','#pq'].forEach(id=>$(id).addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); stepMatch(e.shiftKey); }
+  else if(e.key==='Escape'){ e.preventDefault(); if(F.rawq){ F.q=F.rawq=''; filtersChanged(); } e.target.blur(); }
+}));
+// The chart and People have a search box each, sharing one search. The other tabs go to People.
+function goFind(){ if(S.tab!=='chart') setTab('people'); const b=$(S.tab==='chart'?'#hlq':'#pq'); b.focus(); b.select(); }
 const clearPicks=()=>{ F.q=F.rawq=''; DIMS.forEach(([k])=>F.sel[k].clear()); };
 document.querySelectorAll('.fclear').forEach(b=>b.onclick=()=>{ clearPicks(); filtersChanged(); });
 $('#pvac').onchange=e=>{ F.vacant=e.target.checked; filtersChanged(); };
@@ -1756,8 +1848,8 @@ const probTag=p=>(p.prob3ISO&&p.prob3ISO<p.probISO?`<span class="tag prob" title
 // A seat's card. o: flag (tags marking changes) and tog (the collapse button) for the plan;
 // xt (which cross-functional team this copy of the card is listed under) and meta (tags it adds) for the logical one.
 function seatCard(n,axis,o){
-  const p=S.D.info[n.id], hl=hlActive();
-  return `<div class="card${p.vacant?' vac':''}${S.many.has(n.id)?' sel':''}${p.endTag?' leaver':p.startTag?' starter':''}${hl?(hlMatch(p)?' hit':' dim'):''}" data-id="${esc(n.id)}" data-axis="${axis}"${o.xt!=null?` data-xt="${esc(o.xt)}"`:''} style="--role:var(--f-${p.family});--role-ink:var(--fi-${p.family},var(--panel))">`+
+  const p=S.D.info[n.id], ctx=!inDirs(n.id), hl=!ctx&&hlActive();
+  return `<div class="card${ctx?' ctx':''}${p.vacant?' vac':''}${S.many.has(n.id)?' sel':''}${p.endTag?' leaver':p.startTag?' starter':''}${hl?(hlMatch(p)?' hit':' dim'):''}" data-id="${esc(n.id)}" data-axis="${axis}"${ctx?' title="Not in the directorates picked. Shown because they are above someone who is."':''}${o.xt!=null?` data-xt="${esc(o.xt)}"`:''} style="--role:var(--f-${p.family});--role-ink:var(--fi-${p.family},var(--panel))">`+
     `<div class="nm">${SHOW.badge&&FAM[p.family].mono?`<span class="mono" title="${FAM[p.family].label}">${FAM[p.family].mono}</span>`:''}<span${SHOW.title?'':` title="${esc(n.title)}"`}>${esc(n.person||'(no name)')}</span></div>${SHOW.title?`<div class="ti">${esc(n.title)}</div>`:''}`+   // a hidden title still shows on hover
     `<div class="meta">${o.meta||''}${SHOW.loc&&n.loc?`<span class="tag loc">${esc(n.loc)}</span>`:''}${SHOW.hrdir&&S.view!=='dir'&&p.hrDir.length?`<span class="tag">${hrShort(p.hrDir,'directorates')}</span>`:''}${SHOW.hrstream&&S.view!=='dir'&&p.hrStream.length?`<span class="tag">${hrShort(p.hrStream,'HR streams')}</span>`:''}${p.vacant&&!VOCAB.vacant.test(n.person)?'<span class="tag vac">Hiring</span>':''}${SHOW.dates&&p.startTag?`<span class="tag nz">${esc(p.startTag)}</span>`:''}${SHOW.dates&&p.endTag?`<span class="tag gap">${esc(p.endTag)}</span>`:''}${SHOW.prob&&p.onProb?probTag(p):''}${SHOW.tags?p.tags.map(t=>tagChip(t)).join(''):''}${SHOW.skills&&p.skills.length?`<span class="tag sk" title="${esc(p.skills.join(', '))}">${p.skills.length} skill${p.skills.length>1?'s':''}</span>`:''}${o.flag||''}</div>`+
     (SHOW.notes&&n.notes?`<div class="nt">${esc(n.notes)}</div>`:'')+(o.tog||'')+'</div>';
@@ -1768,7 +1860,7 @@ const fmtFte=v=>String(Math.round(v*10)/10);
 // Everyone in none comes last, grouped by their reporting team, ready to be dragged in.
 function renderLogical(){
   const d=S.doc, N=d.nodes, x=d.xf, info=S.D.info, hl=hlActive();
-  const by={}; x.rows.forEach(r=>{ if(info[r.id]) (by[r.team]=by[r.team]||[]).push(r); });
+  const by={}; x.rows.forEach(r=>{ if(info[r.id]&&inDirs(r.id)) (by[r.team]=by[r.team]||[]).push(r); });
   const tog=key=>`<button class="tog" data-tog="${esc(key)}" title="${S.collapsed.has(key)?'Expand':'Collapse'}">${S.collapsed.has(key)?'+':'–'}</button>`;
   const order=(a,b)=>{ const p=info[a.id], q=info[b.id]; return (!a.role-!b.role)||a.role.localeCompare(b.role)||p.roleName.localeCompare(q.roleName)||p.vacant-q.vacant||p.person.localeCompare(q.person); };
   const fte=(rows,vac)=>rows.reduce((s,r)=>s+(vac(r)?0:r.pct),0)/100;
@@ -1791,9 +1883,10 @@ function renderLogical(){
       (t.purpose&&!S.collapsed.has(key)?`<div class="xp">${esc(t.purpose)}</div>`:'')+
       (S.collapsed.has(key)?'':`<div class="tbody">${ms.map(member).join('')||'<div class="empty">Drop people here</div>'}</div>`)+'</div>'; };
   // Teams without a group stand alone; a group's teams are boxed together where its first team is.
-  const out=[], seen=new Set();
-  x.teams.forEach(t=>{ if(!t.group) return out.push(column(t)); if(seen.has(t.group)) return; seen.add(t.group);
-    const ts=x.teams.filter(u=>u.group===t.group), ids=new Set(ts.flatMap(u=>(by[u.name]||[]).map(r=>r.id))), key='xg:'+t.group;
+  // With directorates picked, teams with none of their people are left out.
+  const T=S.scope?x.teams.filter(t=>by[t.name]||!x.rows.some(r=>r.team===t.name)):x.teams, out=[], seen=new Set();
+  T.forEach(t=>{ if(!t.group) return out.push(column(t)); if(seen.has(t.group)) return; seen.add(t.group);
+    const ts=T.filter(u=>u.group===t.group), ids=new Set(ts.flatMap(u=>(by[u.name]||[]).map(r=>r.id))), key='xg:'+t.group;
     const f=fte(ts.flatMap(u=>by[u.name]||[]),r=>info[r.id].vacant);
     out.push(`<div class="team group"><div class="thead"><span class="tn">${esc(t.group)}</span>${tog(key)}<span class="tc">${ts.length} team${ts.length>1?'s':''} · ${[...ids].filter(id=>!info[id].vacant).length} people · ${fmtFte(f)} FTE</span></div>`+
       (S.collapsed.has(key)?'':`<div class="gbody">${ts.map(column).join('')}<button class="tb xadd" data-xadd="${esc(t.group)}" title="Add a team to ${esc(t.group)}">+ Team</button></div>`)+'</div>'); });
@@ -1828,8 +1921,8 @@ function hrOpenSeats(){
 // chart has under someone else. A manager who is not on the chart heads their line as a dashed card that cannot be picked.
 function renderHRLines(){
   const N=S.doc.nodes, info=S.D.info;
-  if(!S.D.people.some(p=>N[p.id].hrMgr)){ cv.innerHTML=hrIntro('HR reporting lines','They come from the HR system. Run <b>Update from HR</b> with a CSV export that has the <b>Primary manager</b> column, and everyone it finds gets their manager.'); return; }
-  const L=hrLines(S.doc), people=n=>n+(n===1?' person':' people');
+  if(!S.all.some(p=>N[p.id].hrMgr)){ cv.innerHTML=hrIntro('HR reporting lines','They come from the HR system. Run <b>Update from HR</b> with a CSV export that has the <b>Primary manager</b> column, and everyone it finds gets their manager.'); return; }
+  const L=hrLines(S.doc,S.scope&&S.scope.line), people=n=>n+(n===1?' person':' people');
   const under=ids=>ids.reduce((s,k)=>s+1+under(L.kids[k]||[]),0);
   const differs=id=>{ const m=S.mgr[id]; if(!m||!m.differs) return ''; const a=N[m.chart], note=mgrNote(id);
     return `<span class="tag move" title="Their manager in the plan: ${esc(bossName(a))}${note?' · '+esc(note):''}">Plan: ${!a?'nobody above':isVacant(a)?'open seat':esc(a.person)}</span>`; };
@@ -1865,26 +1958,27 @@ function renderChart(){
   if(S.view==='hr') return renderHRLines();
   if(S.view==='dir') return renderDirView();
   const d=S.doc, N=d.nodes, info=S.D.info, hl=hlActive();
-  const seatsUnder=n=>n.kids.reduce((s,k)=>s+(N[k].type==='team'?0:1)+seatsUnder(N[k]),0);
-  const tog=n=>n.kids.length?`<button class="tog" data-tog="${esc(n.id)}" title="${S.collapsed.has(n.id)?'Expand':'Collapse'}">${S.collapsed.has(n.id)?'+'+seatsUnder(n):'–'}</button>`:'';
+  const some=ids=>S.scope?ids.filter(k=>S.scope.shown.has(k)):ids, kids=n=>some(n.kids);   // only what the directorates picked leave
+  const seatsUnder=n=>kids(n).reduce((s,k)=>s+(N[k].type==='team'?0:1)+seatsUnder(N[k]),0);
+  const tog=n=>kids(n).length?`<button class="tog" data-tog="${esc(n.id)}" title="${S.collapsed.has(n.id)?'Expand':'Collapse'}">${S.collapsed.has(n.id)?'+'+seatsUnder(n):'–'}</button>`:'';
   const flag=n=>{ const o=d.orig[n.id]; if(!o) return '<span class="tag nz">new</span>';
     return o.sup!==n.sup?`<span class="tag move" title="Was under ${esc(o.sup&&N[o.sup]?(N[o.sup].type==='team'?N[o.sup].title:N[o.sup].person):'nobody')}">moved</span>`:''; };
   const card=(n,axis)=>seatCard(n,axis,{flag:spanTag(n)+flag(n),tog:tog(n)});
-  const team=(n,axis)=>{ const seats=[]; (function go(x){x.kids.forEach(k=>{ if(N[k].type!=='team') seats.push(info[k]); go(N[k]); });})(n);
+  const team=(n,axis)=>{ const seats=[]; (function go(x){kids(x).forEach(k=>{ if(N[k].type!=='team'&&inDirs(k)) seats.push(info[k]); go(N[k]); });})(n);
     // With a skill picked, each team shows its coverage: how many hold it, how many of those are staying, and a tint for none or one.
     // The count is of people matching the whole highlight, the same people that are ringed. The none / one border is only
     // drawn when skills are the only thing picked, so narrowing by stream, tag or location does not paint other teams as gaps.
     const vac=seats.filter(p=>p.vacant).length, cov=F.sel.skill.size>0&&seats.length>vac, pure=cov&&!F.q&&DIMS.every(([k])=>k==='skill'||!F.sel[k].size), hit=hl?seats.filter(hlMatch):[], hits=hit.length, stay=hit.filter(stays).length;
     const tag=cov?`<span class="tag ${hits?'vac':'gap'}" title="People in this team matching the highlight">${hits} of ${seats.length-vac}${stay<hits?` · ${stay} staying`:''}</span>`:hits?`<span class="tag vac" title="Highlighted in this team">${hits}</span>`:'';
-    const items=S.collapsed.has(n.id)?[]:n.kids, grp=isGroup(n);
+    const items=S.collapsed.has(n.id)?[]:kids(n), grp=isGroup(n);
     return `<div class="team${grp?' group':''}${S.many.has(n.id)?' sel':''}${pure&&hits<2?' cov'+hits:''}" data-team="${esc(n.id)}"><div class="thead" data-id="${esc(n.id)}" data-axis="${axis}">`+
       `<span class="tn">${esc(n.title||'(unnamed team)')}</span>${spanTag(n)}${flag(n)}${tag}<span class="tc">${seats.length-vac}${vac?' + '+vac+' vacant':''}</span>${tog(n)}</div>`+
       (S.collapsed.has(n.id)?'':grp?`<div class="gbody">${columns(items).join('')}</div>`
         :`<div class="tbody">${items.map(k=>list(N[k])).join('')||'<div class="empty">Drop people here</div>'}</div>`)+'</div>'; };
   // A team holding a lead (someone with reports) is a group, such as a stream: its contents are laid out like the chart
   // itself, leads side by side with their teams beneath, rather than as one long list.
-  const isGroup=n=>n.kids.some(k=>N[k].type!=='team'&&N[k].kids.length>0);
-  const branch=k=>N[k].type==='team'||N[k].kids.length>0;
+  const isGroup=n=>kids(n).some(k=>N[k].type!=='team'&&kids(N[k]).length>0);
+  const branch=k=>N[k].type==='team'||kids(N[k]).length>0;
   // Leads and teams each get a column; runs of people without reports between them stack in one column.
   const columns=items=>{ const cols=[];let run=[];
     const flush=()=>{ if(run.length) cols.push(run.length===1?card(N[run[0]],'h'):`<div class="stack">${run.map(k=>card(N[k],'v')).join('')}</div>`); run=[]; };
@@ -1892,18 +1986,18 @@ function renderChart(){
     return cols; };
   // Inside a team everything is an indented list.
   const list=n=>{ if(n.type==='team') return team(n,'v');
-    const items=S.collapsed.has(n.id)?[]:n.kids;
+    const items=S.collapsed.has(n.id)?[]:kids(n);
     return card(n,'v')+(items.length?`<div class="sub">${items.map(k=>list(N[k])).join('')}</div>`:''); };
   // Outside teams: leads and teams sit side by side, runs of people without reports stack in one column.
   const tree=(n,axis)=>{
     if(n.type==='team') return `<div class="node">${team(n,axis)}</div>`;
     let h=`<div class="node">${card(n,axis)}`;
-    const items=S.collapsed.has(n.id)?[]:n.kids;
+    const items=S.collapsed.has(n.id)?[]:kids(n);
     if(items.length) h+=items.some(branch)?`<div class="kids h">${columns(items).map(c=>`<div class="col">${c}</div>`).join('')}</div>`
       :`<div class="kids v">${items.map(k=>card(N[k],'v')).join('')}</div>`;
     return h+'</div>';
   };
-  cv.innerHTML=d.roots.map(k=>tree(N[k],'h')).join('')||'<button class="tb first" id="firstseat">+ Add the first person</button>';
+  cv.innerHTML=some(d.roots).map(k=>tree(N[k],'h')).join('')||'<button class="tb first" id="firstseat">+ Add the first person</button>';
 }
 
 /* ---------- pan & zoom ---------- */
@@ -2218,7 +2312,7 @@ $('#collapse').onclick=()=>{
   else Object.values(S.doc.nodes).forEach(n=>{ if(n.type==='team') S.collapsed.add(n.id); });
   renderChart(); applyView(); };
 $('#expand').onclick=()=>{ S.collapsed.clear(); renderChart(); applyView(); };
-$('#help').onclick=()=>$('#hint').classList.toggle('hidden');
+$('#help').onclick=$('#keys').onclick=()=>$('#kdlg').showModal();
 document.querySelectorAll('[data-show]').forEach(c=>{ c.checked=SHOW[c.dataset.show];
   c.onchange=()=>{ SHOW[c.dataset.show]=c.checked; try{ localStorage.setItem(SHOW_KEY,JSON.stringify(SHOW)); }catch(e){} if(S.doc){ renderChart(); applyView(); } }; });
 
@@ -2228,26 +2322,66 @@ document.querySelectorAll('[data-pop]').forEach(b=>b.onclick=()=>{ const p=$('#'
 document.addEventListener('pointerdown',e=>{ if(!e.target.closest('.menu-wrap')) closePops(); });
 document.querySelectorAll('.pop .mi').forEach(b=>b.addEventListener('click',()=>closePops()));
 $('#zin').onclick=()=>zoomMid(1.25); $('#zout').onclick=()=>zoomMid(.8); $('#zfit').onclick=()=>fit();
+// Opens a menu with the keyboard in it, on the first thing picked.
+function openPop(b){ b.click(); const p=$('#'+b.dataset.pop), to=p.querySelector('.on')||p.querySelector('button,input'); if(p.checkVisibility()&&to) to.focus(); }
+// The card or team header an arrow key goes to from the selected one, or undefined. Up is the one above in the same column,
+// or else the manager or team they are under; down is the first one under them, or else the next in the column; left and
+// right are the nearest to that side. It goes by what is drawn, so it works in every layout.
+function cardTo(key){
+  const all=[...cv.querySelectorAll('.card[data-id],.thead[data-id]')], mine=all.filter(e=>e.dataset.id===S.sel), cur=mine.find(e=>e.dataset.xt===S.xt)||mine[0]; if(!cur) return;
+  const box=e=>e.getBoundingClientRect(), c=box(cur), i=all.indexOf(cur);
+  const heads=(a,b)=>a.parentElement.matches('.node,.team')&&a.parentElement.contains(b), column=r=>Math.min(r.right,c.right)-Math.max(r.left,c.left)>1;
+  if(key==='arrowup') return all.slice(0,i).reverse().find(e=>heads(e,cur)||column(box(e))&&box(e).bottom<=c.top+1);
+  if(key==='arrowdown') return all.slice(i+1).find(e=>heads(cur,e)||column(box(e))&&box(e).top>=c.bottom-1);
+  let best, least=Infinity;
+  all.forEach(e=>{ const r=box(e), dx=key==='arrowright'?r.left-c.right:c.left-r.right, dy=Math.max(0,r.top-c.bottom,c.top-r.bottom); if(dx<-1||dy>300*V.k) return;
+    const far=dx+(dy?dy*3+100*V.k:0); if(far<least){ least=far; best=e; } });
+  return best;
+}
+// Selects a card and slides the chart just far enough to show it, clear of the strip along the top.
+function goCard(el){
+  S.xt=el.dataset.xt; setSel([el.dataset.id]); markSel(); updateBar();
+  const r=el.getBoundingClientRect(), v=vp.getBoundingClientRect(), by=(lo,hi,a,b)=>lo<a?a-lo:hi>b?Math.max(b-hi,a-lo):0;
+  V.x+=by(r.left,r.right,v.left+24,v.right-24); V.y+=by(r.top,r.bottom,v.top+64,v.bottom-24); applyView();
+}
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&drag) return cancelDrag();
-  if(e.key==='Escape') closePops();
   if(e.key==='Control'&&drag){ setCopy(true); return updateDrag(drag.cx,drag.cy); }
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&S.doc){ e.preventDefault(); if(!hrdlg.open) saveBook(e.shiftKey); return; }
-  if(!S.doc||dlg.open||cdlg.open||sdlg.open||xdlg.open||fdlg.open||hrdlg.open||$('#ndlg').open||mdlg.open||/^(input|select|textarea)$/i.test(e.target.tagName)) return;
-  const mod=e.ctrlKey||e.metaKey, k=e.key.toLowerCase();
+  const mod=e.ctrlKey||e.metaKey, k=e.key.toLowerCase(), open=document.querySelector('dialog[open]');
+  if(mod&&k==='s'&&S.doc){ e.preventDefault(); if(!hrdlg.open) saveBook(e.shiftKey); return; }
+  if(!S.doc||open||e.altKey) return;   // Alt+Left and Alt+Right are the browser's Back and Forward
+  if(mod&&k==='f'&&!e.shiftKey){ e.preventDefault(); closePops(); return goFind(); }
+  // In a menu, the arrows move through it and Escape puts the keyboard back on its button.
+  const pop=[...document.querySelectorAll('.pop')].find(p=>p.checkVisibility()), opener=pop&&$(`[data-pop="${pop.id}"]`);
+  if(pop&&k==='escape'){ const inside=pop.contains(document.activeElement); closePops(); if(inside) opener.focus(); return; }
+  if(pop&&(pop.contains(e.target)||e.target===opener)&&!mod){
+    const step={arrowdown:1,arrowright:1,arrowup:-1,arrowleft:-1}[k]; if(!step) return;
+    e.preventDefault(); const xs=[...pop.querySelectorAll('button,input')].filter(x=>x.checkVisibility()), i=xs.indexOf(document.activeElement), to=xs[i<0?0:(i+step+xs.length)%xs.length]; if(to) to.focus(); return; }
+  if(/^(input|select|textarea)$/i.test(e.target.tagName)) return;
+  const view=e.shiftKey&&/^Digit([1-4])$/.exec(e.code);
   if(mod&&k==='z'){ e.preventDefault(); e.shiftKey?step(S.redo,S.undo):step(S.undo,S.redo); }
   else if(mod&&k==='y'){ e.preventDefault(); step(S.redo,S.undo); }
   else if(mod&&k==='a'&&S.tab==='chart'){ e.preventDefault(); selectAll(); }
   else if(mod&&k==='d'&&S.tab==='chart'){ e.preventDefault(); dupSel(); }
-  else if(mod||S.tab!=='chart') return;
+  else if(mod) return;
+  else if(k==='/'){ e.preventDefault(); goFind(); }
+  else if(k==='?'){ e.preventDefault(); $('#kdlg').showModal(); }
+  else if(/^[1-4]$/.test(k)) document.querySelectorAll('#tabs button')[k-1].click();
+  else if(view){ if(S.tab!=='chart') setTab('chart'); document.querySelectorAll('#viewsw button')[view[1]-1].click(); }
+  else if(k==='f'){ if($('#dirbtn').checkVisibility()){ e.preventDefault(); openPop($('#dirbtn')); } }
+  else if(S.tab!=='chart') return;
+  else if(k==='h'){ e.preventDefault(); openPop($('#hlbtn')); }
   else if(k==='escape'){ if(S.sel) select(null); }
   else if(k==='delete'||k==='backspace') delSel();
+  else if(k==='n'){ if(S.view==='org'&&!isMulti()&&(S.sel||!S.doc.roots.length)){ e.preventDefault(); addNode('seat'); } }
   else if(k==='m'){ if(S.sel){ e.preventDefault(); moveSel(); } }
   else if(k==='enter'||k==='f2'){ if(S.sel&&!(k==='enter'&&e.target.closest('#skpanel'))){ e.preventDefault(); openEdit(); } }
   else if(k==='+'||k==='=') zoomMid(1.25);
   else if(k==='-') zoomMid(.8);
   else if(k==='0') fit();
-  else if(k.startsWith('arrow')){ e.preventDefault(); const s=80; V.x+=k==='arrowleft'?s:k==='arrowright'?-s:0; V.y+=k==='arrowup'?s:k==='arrowdown'?-s:0; applyView(); }
+  else if(k.startsWith('arrow')){ e.preventDefault(); const to=S.sel&&!e.shiftKey&&cardTo(k); if(to) return goCard(to);
+    if(S.sel&&!e.shiftKey&&cv.querySelector(`[data-id="${CSS.escape(S.sel)}"]`)) return;   // the end of the line
+    const s=80; V.x+=k==='arrowleft'?s:k==='arrowright'?-s:0; V.y+=k==='arrowup'?s:k==='arrowdown'?-s:0; applyView(); }
 });
 
 document.addEventListener('keyup',e=>{ if(e.key==='Control'&&drag){ setCopy(false); updateDrag(drag.cx,drag.cy); } });
@@ -2264,7 +2398,7 @@ function renderHead(){
   const cells=(r,s,t)=>`<td class="bar"><div class="hbar">${[['hs',r.filled-r.leaving],['hl',r.leaving],['hv',r.vacant]].map(([c,v])=>v?`<i class="${c}" style="width:${v/max*100}%"></i>`:'').join('')}</div></td>`+
     ['seats','filled','vacant','leaving'].map(k=>`<td class="num${r[k]?'':' dim'}">${num(r[k],k,s,t)}</td>`).join('');
   const sum=k=>R.reduce((n,r)=>n+r[k],0), tot=k=>num(sum(k),k,'','').replace('·','0');
-  $('#hctot').innerHTML=`<b>${tot('seats')}</b> seats = ${tot('filled')} filled + ${tot('vacant')} vacant · ${tot('leaving')} leaving`;
+  $('#hctot').innerHTML=`<b>${tot('seats')}</b> seat${sum('seats')===1?'':'s'} = ${tot('filled')} filled + ${tot('vacant')} vacant · ${tot('leaving')} leaving`;
   $('#hcall').textContent=all?'Hide teams':'Show all teams'; $('#hcall').classList.toggle('hidden',!can.length);
   $('#hcall').onclick=()=>{ can.forEach(r=>all?HO.delete(r.name):HO.add(r.name)); renderHead(); };
   $('#hcbody').innerHTML='<div class="tbl"><table class="htable"><tr><th>Stream</th><th class="bar"></th><th class="num">Seats</th><th class="num">Filled</th><th class="num">Vacant</th><th class="num">Leaving</th></tr>'+
@@ -2374,9 +2508,11 @@ $('#loc-body').addEventListener('click',e=>{
 });
 function focusNode(id){
   if(!S.doc.nodes[id]) return;
+  if(S.scope&&!inDirs(id)&&!(S.view==='org'&&S.scope.shown.has(id))&&!(S.view==='hr'&&S.scope.line.has(id))){ pickDirs([]); renderHL(); }
   for(let a=S.doc.nodes[id].sup;a;a=S.doc.nodes[a].sup) S.collapsed.delete(a);
   const [hd,hs]=S.D.info[id]?dirOf(S.D.info[id]):[]; ['d:'+hd,'d:'+hd+'|'+hs,'d:'].forEach(k=>S.collapsed.delete(k));
   S.collapsed.delete('xt:'); S.doc.xf.rows.forEach(r=>{ if(r.id===id){ S.collapsed.delete('xt:'+r.team); const t=xfTeam(S.doc.xf,r.team); if(t) S.collapsed.delete('xg:'+t.group); } });
+  if(S.view==='hr'){ const seat=hrSeats(S.doc), seen=new Set(); let a=id; for(;a&&!seen.has(a);a=seat[S.doc.nodes[a].hrMgrId]){ seen.add(a); if(a!==id) S.collapsed.delete('h:'+a); S.collapsed.delete('h:@'+S.doc.nodes[a].hrMgr); } S.collapsed.delete('h:'); }
   setTab('chart'); renderChart(); if(V.k<.8) V.k=.8; applyView();
   const c=cv.querySelector(`[data-id="${CSS.escape(id)}"]`); if(!c) return select(id);
   const r=c.getBoundingClientRect(), v=vp.getBoundingClientRect();
@@ -2598,7 +2734,8 @@ $('#hrevery').onchange=e=>{ H.every=e.target.checked; drawHR(); };
 $('#hrno').onclick=()=>hrdlg.close();
 $('#hrok').onclick=()=>{
   const P=hrPlan(); hrdlg.close();
-  commit(()=>{ applyHR(S.doc,P); S.skills.rows=S.skills.rows.filter(r=>P.left[r.id]!=='vacant'); });   // skills go with the person
+  commit(()=>{ if(P.add.length) F.dirs.clear();   // so the people added are in view
+    applyHR(S.doc,P); S.skills.rows=S.skills.rows.filter(r=>P.left[r.id]!=='vacant'); });   // skills go with the person
   if(S.tab==='chart'&&(P.add.length||followsHR())) fit();
 };
 hrdlg.addEventListener('close',()=>{ if(hrdlg.open) return; H=null; hrbody.innerHTML=''; });   // it can arrive after the next update has opened
@@ -2613,13 +2750,13 @@ function setTab(tab){
   $('#chartview').classList.toggle('hidden',tab!=='chart'); $('#tools').classList.toggle('hidden',tab!=='chart'); $('#hlstrip').classList.toggle('hidden',tab!=='chart'||!hlActive());
   $('#out').classList.toggle('hidden',tab!=='head'); $('#people').classList.toggle('hidden',tab!=='people'); $('#skills').classList.toggle('hidden',tab!=='skills');
   drawTab();
-  if(chart) applyView();
+  if(chart){ if(S.refit) refit(); else applyView(); }
   track();
 }
 // The browser's Back and Forward step through the tabs, the chart's views and the statuses listed in People. Each step keeps
 // its filters and sorting; changing only those updates the step you are on. Anything that moves around calls track(), and
 // however many times one click does, it makes one step.
-const place=()=>({tab:S.tab,view:S.view,q:F.rawq||'',all:F.all,vacant:F.vacant,sel:Object.fromEntries(DIMS.map(([k])=>[k,[...F.sel[k]]])),sort:{...PS}});
+const place=()=>({tab:S.tab,view:S.view,q:F.rawq||'',all:F.all,vacant:F.vacant,dirs:[...F.dirs],sel:Object.fromEntries(DIMS.map(([k])=>[k,[...F.sel[k]]])),sort:{...PS}});
 const stepOf=p=>[p.tab,p.tab==='chart'?p.view:p.tab==='people'?p.sel.status.join('|'):''].join();
 const scrolls=new Map();   // step -> how far down it was scrolled when it was left
 let stepId=Date.now(), stay=true, tracking=false;   // stay: update the current step whatever has changed, as when the page opens or on Back
@@ -2639,12 +2776,13 @@ addEventListener('popstate',e=>{
   scrolls.set(stepId,scrollY);
   const {id,at}=e.state, top=scrolls.get(id)||0; stepId=id; stay=true;
   F.rawq=at.q; F.q=at.q.trim().toLowerCase(); F.all=at.all; $('#pvac').checked=F.vacant=at.vacant; DIMS.forEach(([k])=>{ F.sel[k]=new Set(at.sel[k]); }); Object.assign(PS,at.sort);
+  const dirs=at.dirs||[], moved=dirs.join('|')!==[...F.dirs].join('|'); if(moved) pickDirs(dirs);
   setTab(at.tab); if(at.tab==='chart'&&at.view!==S.view) setView(at.view);
-  filtersChanged(); scrollTo(0,top);
+  filtersChanged(); if(moved) refit(); scrollTo(0,top);
 });
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 function setDoc(doc){
-  S.doc=doc; S.undo=[]; S.redo=[]; S.base=0; setSel([]); S.collapsed=new Set(); S.editSk=false; S.handle=null;
+  S.doc=doc; S.undo=[]; S.redo=[]; S.base=0; setSel([]); S.collapsed=new Set(); S.editSk=false; S.handle=null; F.dirs.clear();
   if(!S.skills) S.skills=blankSkills();
   ['#app','#tabs','#status','#morewrap','#exportwrap'].forEach(s=>$(s).classList.remove('hidden')); ['#drop','#pick','#droperr'].forEach(s=>$(s).classList.add('hidden'));
   setTab('chart'); refresh(); fit(true);
@@ -2754,7 +2892,7 @@ $('#clear').onclick=()=>S.undo.length?ask('Clear the chart?','Changes that have 
 function clearDoc(){
   try{ localStorage.removeItem(STORE); localStorage.removeItem(SKSTORE); }catch(e){}
   S.doc=S.skills=null; F.sel.skill.clear(); document.body.classList.remove('chart-mode');
-  ['#app','#tabs','#status','#tools','#morewrap','#exportwrap'].forEach(s=>$(s).classList.add('hidden')); ['#drop','#pick'].forEach(s=>$(s).classList.remove('hidden'));
+  ['#app','#tabs','#dirwrap','#status','#tools','#morewrap','#exportwrap'].forEach(s=>$(s).classList.add('hidden')); ['#drop','#pick'].forEach(s=>$(s).classList.remove('hidden'));
 }
 const dropEl=$('#drop');
 ['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.add('over');}));

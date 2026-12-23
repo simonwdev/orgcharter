@@ -1,7 +1,7 @@
 // Updating the chart from an HR extract: reading it, finding each person, what is offered, and what applying it does.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseCSV, toDoc, toCSV, readHR, isHRHead, matchHR, hrChanges, hrNew, hrPlaces, applyHR, pruneHR, copy, changes, move, byDir, mgrCheck, hrLines, ehUrl, onProbation, threeMonths, derive, isoDay, upgradeDoc, SIG_KEYS, HR_FIELDS } = require('./core');
+const { parseCSV, toDoc, toCSV, readHR, isHRHead, matchHR, hrChanges, hrNew, hrPlaces, seatDirs, scopeOf, applyHR, pruneHR, copy, changes, move, byDir, mgrCheck, hrLines, ehUrl, onProbation, threeMonths, derive, isoDay, upgradeDoc, SIG_KEYS, HR_FIELDS } = require('./core');
 
 const TODAY = '2026-12-22';
 const HEAD = 'First name,Last name,Member ID,Employment start date,Termination date,Job title,Groups,Location,Tenure,Probation end date';
@@ -181,6 +181,20 @@ test('people are grouped by directorate and stream, each listed once, biggest fi
   ]);
 });
 
+// ---------- showing only some directorates ----------
+
+test('seats count with the nearest person above when HR has no directorate for them', () => {
+  // Jo (Tech) > Alex (Product) > open seat, team > Matt; Jo > open seat; Priya, at the top, has none.
+  const doc = toDoc('PersonID,SupervisorID,Name,Job Title,Hiring,HR ID,HR Directorate\n1,,Jo,CTO,,1,Tech\n2,1,Alex,Lead,,2,Product; Design\n3,2,Vacant,Engineer,Yes,,\n4,2,(TEAM),Core,,,\n5,4,Matt,Engineer,,,\n6,1,Vacant,Lead,Yes,,\n7,,Priya,Adviser,,7,\n8,1,(TEAM),Empty,,,\n', 't.csv');
+  const dirs = seatDirs(doc);
+  assert.deepEqual(dirs, { 1: ['Tech'], 2: ['Product', 'Design'], 3: ['Product', 'Design'], 4: ['Product', 'Design'], 5: ['Product', 'Design'], 6: ['Tech'], 7: ['No directorate'], 8: ['Tech'] });
+  const scope = (...d) => { const s = scopeOf(doc, dirs, new Set(d)); return [[...s.in].sort().join(''), [...s.shown].sort().join('')]; };
+  assert.deepEqual(scope('Design'), ['235', '12345'], 'with the people above them');
+  assert.deepEqual(scope('Tech'), ['16', '168'], 'and an empty team, but not one whose people are elsewhere');
+  assert.deepEqual(scope('Tech', 'Product'), ['12356', '1234568']);
+  assert.deepEqual(scope('No directorate'), ['7', '7']);
+});
+
 // ---------- managers ----------
 
 const MHEAD = 'First name,Last name,Member ID,Employment start date,Termination date,Job title,Location,Primary manager';
@@ -230,6 +244,14 @@ test('reporting lines follow HR, not the chart, and keep a manager who is not on
   assert.deepEqual(hrLines(doc), { tops: [{ id: '', name: 'Zed Out', known: true, kids: ['1'], n: 6 }], kids: { 1: ['3', '5', '6', '8'], 5: ['4'] }, none: [], open: ['7'] });
   move(doc, '4', '3');
   assert.deepEqual(hrLines(doc).kids, { 1: ['3', '5', '6', '8'], 5: ['4'] });
+});
+
+test('reporting lines can be cut down to some directorates and the managers above them', () => {
+  const doc = withManagers(); doc.nodes['4'].hrDir = 'Sales'; ['1', '3', '5', '6', '8'].forEach(id => { doc.nodes[id].hrDir = 'Tech'; });
+  const { line } = scopeOf(doc, seatDirs(doc), new Set(['Sales']));   // Cy Wu, under Dee Fox in HR
+  assert.deepEqual([...line].sort(), ['1', '4', '5']);
+  const L = hrLines(doc, line);
+  assert.deepEqual([L.tops, L.kids, L.none], [[{ id: '', name: 'Zed Out', known: true, kids: ['1'], n: 3 }], { 1: ['5'], 5: ['4'] }, []]);
 });
 
 test('people without a manager in HR are listed apart, unless they manage someone', () => {

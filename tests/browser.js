@@ -13,7 +13,8 @@ async function until(what, fn, ms = 15000) {
   for (const end = Date.now() + ms; ;) { const v = await fn(); if (v) return v; if (Date.now() > end) throw new Error('Gave up waiting for ' + what); await sleep(50); }
 }
 
-// -> {run(fn, ...args): runs fn in the page and returns its result, size(w, h), reload(), errors, close()}
+// -> {run(fn, ...args): runs fn in the page and returns its result, press(...keys): real key presses, such as 'a', 'Enter',
+// 'Ctrl+f' or 'Shift+1', size(w, h), reload(), errors, close()}
 async function openPage(file = path.join(__dirname, '..', 'index.html')) {
   const exe = PLACES.find(p => p && fs.existsSync(p));
   if (!exe) throw new Error('No Edge or Chrome found. Set BROWSER to the path of one.');
@@ -43,6 +44,12 @@ async function openPage(file = path.join(__dirname, '..', 'index.html')) {
       if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
       return r.result.value;
     };
+    const NAMED = { Enter: 13, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Delete: 46 }, SHIFTED = { 1: '!', 2: '@', 3: '#', 4: '$', '/': '?' };
+    const press = async (...keys) => { for (const combo of keys) {
+      const parts = combo.split('+'), base = parts.pop(), ctrl = parts.includes('Ctrl'), shift = parts.includes('Shift'), key = shift && SHIFTED[base] || base;
+      const code = NAMED[base] ? base : /\d/.test(base) ? 'Digit' + base : base === '/' ? 'Slash' : 'Key' + base.toUpperCase(), vk = NAMED[base] || (base === '/' ? 191 : base.toUpperCase().charCodeAt(0));
+      const text = ctrl ? undefined : base === 'Enter' ? '\r' : NAMED[base] ? undefined : key, ev = { key, code, windowsVirtualKeyCode: vk, modifiers: (parts.includes('Alt') ? 1 : 0) + (ctrl ? 2 : 0) + (shift ? 8 : 0) };
+      await send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', ...ev, text }); await send('Input.dispatchKeyEvent', { type: 'keyUp', ...ev }); } };
     // Marks the page being left, so that one is never taken for the new one.
     const go = async (method, params) => {
       await run(() => { window.leaving = true; }); await send(method, params);
@@ -50,7 +57,7 @@ async function openPage(file = path.join(__dirname, '..', 'index.html')) {
     };
     await send('Page.enable'); await send('Runtime.enable');
     await go('Page.navigate', { url: pathToFileURL(file).href });
-    return { run, errors, close, reload: () => go('Page.reload'), size: (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }) };
+    return { run, press, errors, close, reload: () => go('Page.reload'), size: (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }) };
   } catch (e) { await close(); throw e; }
 }
 module.exports = { openPage, until };
