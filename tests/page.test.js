@@ -240,6 +240,28 @@ test('the page draws and works in a browser', async t => {
     assert.equal((await cards('')).length, all); assert.equal(await status(), was); await page.run(click, '#skclose');
   });
 
+  await t.test('one person and their reports can be shown alone, on every tab', async () => {
+    const cards = sel => page.run(sel => [...document.querySelectorAll('#canvas .card[data-id]' + sel)].map(c => c.dataset.id).sort((a, b) => a - b), sel), btn = () => page.run($text, '#treebtn');
+    const under = [11, 31, 35, ...people.flatMap((p, i) => p.stream === 1 ? [100 + i] : [])].sort((a, b) => a - b).map(String);   // Lead Person B, their open seats and their people
+    await page.size(1200, 900); await page.press('1', 'Shift+1'); await page.run(() => document.activeElement.blur());
+    const all = (await cards('')).length, was = await status(); assert.equal(await btn(), 'Everyone ▾');
+    // From the list: typing narrows it, Enter takes the first.
+    await page.press('p'); assert.equal(await page.run(() => document.activeElement.id), 'treeq'); assert.deepEqual(await page.run(() => [...document.querySelectorAll('#treelist .ol')].slice(0, 3).map(e => e.firstChild.textContent)), ['Everyone', 'Zoe Head', 'Lead Person A']); await clean('the list of managers');
+    await page.press(...'person', 'ArrowDown', 'ArrowDown', 'Enter'); assert.equal(await btn(), 'Lead Person B + reports ▾');
+    assert.deepEqual(await cards(''), under, 'nobody above them'); assert.equal((await cards('.ctx')).length, 0); await clean('one person\'s reports');
+    for (const v of ['2', '3', '4']) { await page.press('Shift+' + v); assert.deepEqual([...new Set(await cards(':not(.ctx)'))].sort((a, b) => a - b), under, v); await clean('one person in view ' + v); }
+    await page.press('2'); assert.match(await page.run($text, '#hctot'), new RegExp(`^${under.length} seats`)); await page.press('3'); await page.run(() => { const v = document.querySelector('#pvac'); if (v.checked) v.click(); }); assert.equal((await listed()).length, people.filter(p => p.stream === 1).length + 1);
+    // With a directorate as well: both have to fit, and the menu counts within the person's reports.
+    await page.run(click, `#dirpop [data-dir="${people[1].dir}"]`); assert.deepEqual((await listed()).map(r => r.Name).sort(), people.filter(p => p.stream === 1 && p.dir === people[1].dir).map(p => p.name).sort());
+    await page.press('p', ...'person a', 'Enter'); assert.equal((await listed()).length, 0); await page.press('1'); assert.match(await page.run($text, '#canvas'), /^Nobody to show/); await page.run(click, '[data-unscope]');
+    assert.equal((await cards('')).length, all); assert.deepEqual([await btn(), await page.run($text, '#dirbtn')], ['Everyone ▾', 'All directorates ▾']);
+    // From the chart: T, or the button, on whoever is selected, and again for everyone.
+    await page.press('Shift+1'); await page.run(() => { document.activeElement.blur(); const o = { bubbles: true, button: 0, pointerId: 1, clientX: 5, clientY: 5 }; ['pointerdown', 'pointerup', 'click'].forEach(k => document.querySelector('#canvas [data-id="21"]').dispatchEvent(new PointerEvent(k, o))); });
+    assert.equal(await page.run($text, '#onlytree'), 'Show only these'); await page.press('t'); assert.equal(await btn(), 'Team 2 ▾'); assert.equal(await page.run($text, '#onlytree'), 'Show everyone'); assert.ok(!(await cards('')).includes('11')); await clean('one team');
+    await page.press('t'); assert.equal(await btn(), 'Everyone ▾'); await page.press('t', 'Escape', 't'); assert.equal(await btn(), 'Everyone ▾', 'with nothing selected it shows everyone');
+    assert.equal((await cards('')).length, all); assert.equal(await status(), was);
+  });
+
   await t.test('Headcount compares the streams, and each number lists its seats', async () => {
     await page.size(1500, 950); await page.run(click, '#tabs [data-tab=head]');
     assert.equal(await page.run($text, '#hctot'), '53 seats = 44 filled + 9 vacant · 4 leaving');

@@ -254,6 +254,21 @@ test('reporting lines can be cut down to some directorates and the managers abov
   assert.deepEqual([L.tops, L.kids, L.none], [[{ id: '', name: 'Zed Out', known: true, kids: ['1'], n: 3 }], { 1: ['5'], 5: ['4'] }, []]);
 });
 
+test('one person and everyone under them, with nobody above', () => {
+  const doc = withManagers(), dirs = seatDirs(doc), none = new Set(), ids = s => [...s].sort().join('');
+  const dee = scopeOf(doc, dirs, none, '5');   // Dee Fox > Ed Ray, who reports to Ann in HR
+  assert.deepEqual([ids(dee.in), ids(dee.shown), ids(dee.line)], ['56', '56', '156'], 'and in HR, a manager outside them, but no further');
+  assert.deepEqual(hrLines(doc, dee.line).tops, [{ id: '', name: 'Zed Out', known: true, kids: ['1'], n: 3 }], 'someone who is not on the chart is still named');
+  const core = scopeOf(doc, dirs, none, '2');
+  assert.deepEqual([ids(core.in), ids(core.shown)], ['34', '234'], 'a team can be picked too');
+  doc.nodes['6'].hrMgrId = '13';
+  assert.deepEqual(hrLines(doc, scopeOf(doc, dirs, none, '5').line).tops, [{ id: '5', kids: ['6'], n: 1 }], 'whoever Dee Fox reports to is left out');
+  doc.nodes['4'].hrDir = 'Sales'; doc.nodes['6'].hrDir = 'Sales';
+  const both = scopeOf(doc, seatDirs(doc), new Set(['Sales']), '2');
+  assert.deepEqual([ids(both.in), ids(both.shown)], ['4', '24'], 'with a directorate, both have to fit');
+  assert.equal(scopeOf(doc, seatDirs(doc), new Set(['Sales']), '3').in.size, 0);
+});
+
 test('people without a manager in HR are listed apart, unless they manage someone', () => {
   const doc = withManagers(); doc.nodes['1'].hrMgr = doc.nodes['1'].hrMgrId = '';
   ['3', '8'].forEach(id => { doc.nodes[id].hrMgr = doc.nodes[id].hrMgrId = ''; });
