@@ -44,7 +44,7 @@ async function openPage(file = path.join(__dirname, '..', 'index.html')) {
       if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
       return r.result.value;
     };
-    const NAMED = { Enter: 13, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Delete: 46 }, SHIFTED = { 1: '!', 2: '@', 3: '#', 4: '$', '/': '?' };
+    const NAMED = { Backspace: 8, Enter: 13, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Delete: 46 }, SHIFTED = { 1: '!', 2: '@', 3: '#', 4: '$', '/': '?' };
     const press = async (...keys) => { for (const combo of keys) {
       const parts = combo.split('+'), base = parts.pop(), ctrl = parts.includes('Ctrl'), shift = parts.includes('Shift'), key = shift && SHIFTED[base] || base;
       const code = NAMED[base] ? base : /\d/.test(base) ? 'Digit' + base : base === '/' ? 'Slash' : 'Key' + base.toUpperCase(), vk = NAMED[base] || (base === '/' ? 191 : base.toUpperCase().charCodeAt(0));

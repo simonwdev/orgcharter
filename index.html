@@ -177,6 +177,7 @@ body.chart-mode #app{flex:1;min-height:0;display:flex;flex-direction:column}
 .dragging{opacity:.35}
 .card.dim{opacity:.15}
 .card.hit{box-shadow:0 0 0 3px var(--amber)}
+.card.found:not(.sel){outline:3px solid var(--marine);outline-offset:4px}   /* the match the search has moved to */
 body.famspot .card.hit{box-shadow:0 0 0 3px var(--role)}   /* spotlighting a role family rings in its colour */
 /* role families: a badge before the name, a mix bar in team headers, and the key on the chart */
 .card .nm{display:flex;align-items:baseline;gap:.3rem}
@@ -682,7 +683,7 @@ td.dim{color:var(--rule)}
       <div class="kr"><span><kbd>Ctrl+Z</kbd> <kbd>Ctrl+Y</kbd></span><span>Undo, redo</span></div>
       <div class="kr"><span><kbd>?</kbd></span><span>This list</span></div>
       <h4>In the search box</h4>
-      <div class="kr"><span><kbd>Enter</kbd></span><span>Next match on the chart; <kbd>Shift+Enter</kbd> for the one before</span></div>
+      <div class="kr"><span><kbd>Enter</kbd></span><span>Select the match, then the next one; <kbd>Shift+Enter</kbd> for the one before</span></div>
       <div class="kr"><span><kbd>Esc</kbd></span><span>Clear it</span></div>
       <h4>In a menu</h4>
       <div class="kr"><span><kbd>↑</kbd> <kbd>↓</kbd></span><span>Move through it; <kbd>Enter</kbd> picks, <kbd>Esc</kbd> closes</span></div>
@@ -1766,6 +1767,7 @@ function setSel(ids,primary){
 }
 // add (Ctrl or Shift held) toggles id in the selection instead of replacing it.
 function select(id,add){
+  if(id) opened=null;   // what a search unfolded stays open once someone there is picked
   if(add&&id){ const m=[...S.many]; if(S.many.has(id)){ const rest=m.filter(x=>x!==id); setSel(rest,S.sel===id?rest[rest.length-1]||null:S.sel); } else setSel([...m,id],id); }
   else setSel(id?[id]:[]);
   markSel(); updateBar(); if(id&&!add) reveal(id);
@@ -1777,10 +1779,9 @@ function reveal(id){
   clearTimeout(revealing);
   revealing=setTimeout(()=>{ const c=cv.querySelector(`.sel[data-id="${CSS.escape(id)}"],.sel>[data-id="${CSS.escape(id)}"]`);
     if(S.sel!==id||drag||pan||pend||!c||!c.checkVisibility()||document.querySelector('dialog[open]')) return;
-    const r=c.getBoundingClientRect(), v=vp.getBoundingClientRect(), below=$('#skpanel').getBoundingClientRect().top>=v.bottom-1;   // on a phone the panel is underneath
+    settle(); const r=c.getBoundingClientRect(), v=vp.getBoundingClientRect(), below=$('#skpanel').getBoundingClientRect().top>=v.bottom-1;   // on a phone the panel is underneath
     const by=below?Math.min(r.bottom-v.bottom+16,r.top-v.top-16):Math.min(r.right-v.right+16,r.left-v.left-16); if(by<=0) return;
-    if(!matchMedia('(prefers-reduced-motion:reduce)').matches){ cv.style.transition='transform .25s'; setTimeout(()=>{ cv.style.transition=''; },300); }
-    V[below?'y':'x']-=by; applyView(); },350);
+    V[below?'y':'x']-=by; applyView(true); },350);
 }
 function markSel(){ cv.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
   S.many.forEach(id=>cv.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(e=>(e.closest('.thead')?e.parentElement:e).classList.add('sel'))); }   // the logical layout can list someone more than once
@@ -1876,7 +1877,7 @@ function renderRoleKey(){
     `<i></i>${f.label}<b>${c[f.k]}</b></button>`).join('')+'<button class="rkedit" data-famedit="1" title="Change which group a role is in">Edit…</button>';
   document.body.classList.toggle('famspot',F.sel.family.size>0);
 }
-function filtersChanged(){ renderHL(); renderChart(); placeSel(); renderPanel(); if(S.tab==='people') renderPeople(); track(); }
+function filtersChanged(){ if(opened&&opened.q!==F.q){ opened.keys.forEach(k=>S.collapsed.add(k)); opened=null; } renderHL(); renderChart(); placeSel(); renderPanel(); if(S.tab==='people') renderPeople(); track(); }
 document.addEventListener('click',e=>{
   const ch=e.target.closest('[data-dim],[data-q]'); if(e.target.closest('[data-mode]')){ F.all=!F.all; return filtersChanged(); }
   if(!ch||!ch.closest('#hlchips,.picks,.pfpop,#skpanel,#rolekey')) return;
@@ -1885,12 +1886,24 @@ document.addEventListener('click',e=>{
   const menu=ch===document.activeElement&&ch.closest('#hlchips,.pfpop'); filtersChanged();   // redrawn, so the keyboard's place is found again
   const again=menu&&[...menu.querySelectorAll('[data-dim]')].find(b=>b.dataset.dim===ch.dataset.dim&&b.dataset.val===ch.dataset.val); if(again) again.focus({preventScroll:true});
 });
-['#hlq','#pq'].forEach(id=>$(id).addEventListener('input',e=>{ F.rawq=e.target.value; F.q=F.rawq.trim().toLowerCase(); filtersChanged(); }));
+['#hlq','#pq'].forEach(id=>$(id).addEventListener('input',e=>{ F.rawq=e.target.value; F.q=F.rawq.trim().toLowerCase(); filtersChanged(); clearTimeout(finding); if(id==='#hlq') finding=setTimeout(showMatch,250); }));
+const matchIds=()=>hlActive()?S.D.people.filter(hlMatch).map(p=>p.id):[];
+const countMatch=(i,n)=>{ $('#hlcount').textContent=`${i+1} of ${n} match${n===1?'':'es'}`; };
+// Once typing pauses, the chart moves to the first match (or to the one selected, if it matches). Nobody is selected, so the
+// side panel stays as it is until Enter. What had to be unfolded is kept in opened, to fold again if the search moves on.
+let finding=0, opened=null;
+function showMatch(){
+  if(S.tab!=='chart'||F.q.length<2||document.querySelector('dialog[open]')||drag||pan) return;
+  const ids=matchIds(), i=Math.max(0,ids.indexOf(S.sel)), was=[...S.collapsed]; if(!ids.length) return;
+  openTo(ids[i]); const keys=was.filter(k=>!S.collapsed.has(k)); if(keys.length){ opened={q:F.q,keys}; renderChart(); }
+  const c=cv.querySelector(`.card[data-id="${CSS.escape(ids[i])}"]`); if(!c) return;
+  cv.querySelectorAll('.found').forEach(e=>e.classList.remove('found')); c.classList.add('found'); centre(c,true); countMatch(i,ids.length);
+}
 // Enter goes to each match on the chart in turn, in chart order; Shift+Enter goes back.
 function stepMatch(back){
-  const ids=hlActive()?S.D.people.filter(hlMatch).map(p=>p.id):[], n=ids.length; if(!n) return;
+  clearTimeout(finding); const ids=matchIds(), n=ids.length; if(!n) return;
   const at=ids.indexOf(S.sel), i=at<0?(back?n-1:0):(at+(back?n-1:1))%n;
-  focusNode(ids[i]); $('#hlcount').textContent=`${i+1} of ${n} match${n===1?'':'es'}`; $('#hlq').focus();
+  focusNode(ids[i]); countMatch(i,n); $('#hlq').focus();
 }
 ['#hlq','#pq'].forEach(id=>$(id).addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); stepMatch(e.shiftKey); }
@@ -2066,7 +2079,10 @@ function renderChart(){
 }
 
 /* ---------- pan & zoom ---------- */
-function applyView(){
+// Moves are instant unless smooth is asked for. V holds where the chart is going, so anything that measures cards calls settle() first.
+const settle=()=>{ cv.style.transition='none'; };
+function applyView(smooth){
+  cv.style.transition=smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'transform .3s':'none';
   const w=cv.offsetWidth*V.k,h=cv.offsetHeight*V.k,vw=vp.clientWidth,vh=vp.clientHeight,m=120;
   V.x=Math.min(vw-m,Math.max(m-w,V.x)); V.y=Math.min(vh-m,Math.max(m-h,V.y));
   cv.style.transform=`translate(${V.x}px,${V.y}px) scale(${V.k})`;
@@ -2407,7 +2423,7 @@ function cardTo(key){
 // Selects a card and slides the chart just far enough to show it, clear of the strip along the top.
 function goCard(el){
   S.xt=el.dataset.xt; setSel([el.dataset.id]); markSel(); updateBar();
-  const r=el.getBoundingClientRect(), v=vp.getBoundingClientRect(), by=(lo,hi,a,b)=>lo<a?a-lo:hi>b?Math.max(b-hi,a-lo):0;
+  settle(); const r=el.getBoundingClientRect(), v=vp.getBoundingClientRect(), by=(lo,hi,a,b)=>lo<a?a-lo:hi>b?Math.max(b-hi,a-lo):0;
   V.x+=by(r.left,r.right,v.left+24,v.right-24); V.y+=by(r.top,r.bottom,$('#charttop').getBoundingClientRect().bottom+12,v.bottom-24); applyView();
 }
 document.addEventListener('keydown',e=>{
@@ -2577,14 +2593,20 @@ $('#loc-body').addEventListener('click',e=>{
 function focusNode(id){
   if(!S.doc.nodes[id]) return;
   if(S.scope&&!inScope(id)&&!(S.view==='org'&&S.scope.shown.has(id))&&!(S.view==='hr'&&S.scope.line.has(id))){ setScope([],''); renderHL(); }
+  openTo(id); setTab('chart'); renderChart();
+  const c=cv.querySelector(`[data-id="${CSS.escape(id)}"]`); if(c) centre(c); select(id);
+}
+// Unfolds whatever hides a seat in the view that is showing.
+function openTo(id){
   for(let a=S.doc.nodes[id].sup;a;a=S.doc.nodes[a].sup) S.collapsed.delete(a);
   const [hd,hs]=S.D.info[id]?dirOf(S.D.info[id]):[]; ['d:'+hd,'d:'+hd+'|'+hs,'d:'].forEach(k=>S.collapsed.delete(k));
   S.collapsed.delete('xt:'); S.doc.xf.rows.forEach(r=>{ if(r.id===id){ S.collapsed.delete('xt:'+r.team); const t=xfTeam(S.doc.xf,r.team); if(t) S.collapsed.delete('xg:'+t.group); } });
   if(S.view==='hr'){ const seat=hrSeats(S.doc), seen=new Set(); let a=id; for(;a&&!seen.has(a);a=seat[S.doc.nodes[a].hrMgrId]){ seen.add(a); if(a!==id) S.collapsed.delete('h:'+a); S.collapsed.delete('h:@'+S.doc.nodes[a].hrMgr); } S.collapsed.delete('h:'); }
-  setTab('chart'); renderChart(); if(V.k<.8) V.k=.8; applyView();
-  const c=cv.querySelector(`[data-id="${CSS.escape(id)}"]`); if(!c) return select(id);
-  const r=c.getBoundingClientRect(), v=vp.getBoundingClientRect();
-  V.x+=v.left+v.width/2-(r.left+r.width/2); V.y+=v.top+v.height/2-(r.top+r.height/2); applyView(); select(id);
+}
+// Puts a card in the middle of the chart, large enough to read.
+function centre(c,smooth){
+  settle(); const r=c.getBoundingClientRect(), o=cv.getBoundingClientRect(), was=o.width/cv.offsetWidth; V.k=Math.max(V.k,.8);
+  V.x=vp.clientWidth/2-((r.left+r.right)/2-o.left)/was*V.k; V.y=vp.clientHeight/2-((r.top+r.bottom)/2-o.top)/was*V.k; applyView(smooth);
 }
 
 /* ---------- skills grid ---------- */
@@ -2850,7 +2872,7 @@ addEventListener('popstate',e=>{
 });
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 function setDoc(doc){
-  S.doc=doc; S.undo=[]; S.redo=[]; S.base=0; setSel([]); S.collapsed=new Set(); S.editSk=false; S.handle=null; clearScope(); $('#treewrap').classList.remove('hidden');
+  opened=null; S.doc=doc; S.undo=[]; S.redo=[]; S.base=0; setSel([]); S.collapsed=new Set(); S.editSk=false; S.handle=null; clearScope(); $('#treewrap').classList.remove('hidden');
   if(!S.skills) S.skills=blankSkills();
   ['#app','#tabs','#status','#tools','#morewrap','#exportwrap'].forEach(s=>$(s).classList.remove('hidden')); ['#drop','#pick','#droperr'].forEach(s=>$(s).classList.add('hidden'));
   setTab('chart'); refresh(); fit(true);

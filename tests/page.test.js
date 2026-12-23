@@ -201,6 +201,24 @@ test('the page draws and works in a browser', async t => {
     await page.press('2', 'Shift+/'); assert.equal(await page.run(() => document.querySelector('#kdlg').open), true); await clean('the list of keys'); await page.press('3'); assert.equal((await at())[0], 'head'); await page.press('Escape'); assert.equal(await page.run(() => document.querySelector('#kdlg').open), false);
   });
 
+  await t.test('typing a search moves the chart to the match', async () => {
+    const card = () => page.run(() => { const c = document.querySelector('#canvas .found'); if (!c) return null; const r = c.getBoundingClientRect(), v = document.querySelector('#vp').getBoundingClientRect();
+      return { name: c.querySelector('.nm').textContent.trim(), off: Math.round(Math.hypot((r.left + r.right - v.left - v.right) / 2, (r.top + r.bottom - v.top - v.bottom) / 2)), wide: r.width }; });
+    const middle = name => until(name + ' in the middle', async () => { const c = await card(); return c && c.name.includes(name) && c.off < 3; }), open = () => page.run(() => document.querySelector('#skpanel').checkVisibility());
+    const shut = () => page.run(() => document.querySelectorAll('#canvas .card[data-id]').length);
+    await page.size(1200, 900); await page.run(click, '#tabs [data-tab=chart]');
+    for (const view of ['org', 'logical', 'hr', 'dir']) { await page.run(click, `[data-view=${view}]`); await page.run(click, '#zfit'); await page.press('Escape', '/', ...'esme m'); await middle('Esme Marsh');
+      assert.equal(await open(), false, 'nobody is selected yet'); assert.equal(await page.run($text, '#hlcount'), '1 of 1 match'); assert.equal(await page.run(() => document.activeElement.id), 'hlq'); await clean('found in ' + view); await page.press('Escape'); }
+    // Changing the search moves on, and Enter selects the one it is at.
+    await page.run(click, '[data-view=org]'); await page.press('/', ...'zoe'); await middle('Zoe Head'); await page.press('Backspace', 'Backspace', 'Backspace', ...'jude pike'); await middle('Jude Pike');
+    await page.press('Enter'); assert.equal(await page.run(() => document.querySelector('#skpanel h4').textContent), 'Jude Pike'); await page.press('Escape', 'Escape');
+    // Folded teams open for a match, fold again when the search goes, and stay open once someone is picked.
+    await page.run(click, '#collapse'); const few = await shut(); await page.press('/', ...'esme m'); await middle('Esme Marsh'); assert.ok(await shut() > few); await page.press('Escape'); assert.equal(await shut(), few);
+    await page.press('/', ...'esme m'); await middle('Esme Marsh'); await page.press('Enter', 'Escape'); assert.ok(await shut() > few); await page.press('Escape'); await page.run(click, '#expand'); await page.run(click, '#zfit');
+    // Nothing found, or one letter: the chart stays where it is.
+    const where = () => page.run(() => document.querySelector('#canvas').style.transform), was = await where(); for (const q of ['q', 'zzzz']) { await page.press('/', ...q); await new Promise(r => setTimeout(r, 400)); assert.equal(await where(), was, q); await page.press('Escape'); }
+  });
+
   await t.test('arrow keys go from card to card', async () => {
     const sel = () => page.run(() => document.querySelector('#skpanel h4')?.textContent), go = async (...keys) => { await page.press(...keys); return sel(); }, where = () => page.run(() => document.querySelector('#canvas').style.transform);
     const pick = id => page.run(id => { const o = { bubbles: true, button: 0, pointerId: 1, clientX: 5, clientY: 5 }; ['pointerdown', 'pointerup', 'click'].forEach(k => document.querySelector(`#canvas [data-id="${id}"]`).dispatchEvent(new PointerEvent(k, o))); }, id);
